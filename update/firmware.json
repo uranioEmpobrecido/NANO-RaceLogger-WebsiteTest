@@ -1,25 +1,25 @@
 {
   "product": "NANO RaceLogger",
   "chip": "ESP32-S3",
-  "version": "20k",
+  "version": "20l",
   "date": "2026-12-20",
   "notes": [
-    "The session viewer that the RaceLogger puts on its USB drive has NANO Motorsport's new look: the red accent, the same lettering as the screen, and the NANO Motorsport logo.",
-    "In the viewer, lap B is now drawn in ice blue, so it stands apart from lap A in red.",
+    "SAVE TO SHARE in the session viewer: one click saves a session as a .zip to send by email or chat.",
+    "A .zip like that opens in the viewer as it is: drop it on the page.",
     "Updating from this page keeps your settings and cars."
   ],
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_20k_bootloader.bin",
+      "path": "Firmware/RaceLogger_20l_bootloader.bin",
       "offset": 0,
       "size": 20880,
-      "md5": "8b85caff08b4b75791d8db6deabc6e75",
-      "sha256": "800a2cb97286cbe297fe4bbe03718c576384282450958f232d98330c4d9f556f"
+      "md5": "fdf9df760803819d6559d2fce9fb60c0",
+      "sha256": "64753b427bc45f701e9acff00d630231a1bfec1cd21295054a60be572dc19801"
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_20k_partitions.bin",
+      "path": "Firmware/RaceLogger_20l_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "0df2c2c6687bac883c725683085a576b",
@@ -27,11 +27,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_20k_app.bin",
+      "path": "Firmware/RaceLogger_20l_app.bin",
       "offset": 65536,
-      "size": 1280240,
-      "md5": "0702c043e964d4135ba7415fadf9d116",
-      "sha256": "a5b704a67989bbf5fb39df2db11d937f9ce96c324ead5fbe0841fabab27f8c33"
+      "size": 1289088,
+      "md5": "a1a8f4d38a7ed0b1c5257c8583ff5b60",
+      "sha256": "5cf1a5a3b46ad22f540134d9d001d1ecd11e52f80017f3be186b8adc41d864fe"
     }
   ],
   "wipe": {

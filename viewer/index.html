@@ -98,6 +98,8 @@ main { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100% - 
 .head .sub { font-family: var(--disp); color: var(--dim); font-size: 16px; font-weight: 500; margin-top: 4px; }
 .head .meta { font-family: var(--disp); color: var(--off); font-size: 13.5px; font-weight: 500; letter-spacing: .02em; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .head .meta b { color: var(--ink); font-weight: 600; }
+.head .share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
+.head .share .hint { margin: 0; font-size: 13px; color: var(--off); }
 .big { text-align: right; flex: none; font-family: var(--disp); }
 .big .l { font-size: 12px; font-weight: 600; letter-spacing: .18em; color: var(--off); }
 .big .v { font-size: 52px; line-height: 1.02; font-weight: 700; color: var(--acc); }
@@ -194,7 +196,7 @@ tr.ideal td { color: var(--off); border-bottom: 0; }
     <button type="button" class="btn" id="openVbo" title="Recordings from another device (Dragy, RaceChrono, VBOX…), added to the list">ADD VBO</button>
     <button type="button" class="btn primary" id="open" title="Choose the RACELOGGER drive (or its RL folder) to see its sessions">CHOOSE DRIVE</button>
     <input type="file" id="pickDir" webkitdirectory directory multiple hidden>
-    <input type="file" id="pickFiles" multiple hidden accept=".LOG,.SUM,.BST,.VBO,.log,.sum,.bst,.vbo">
+    <input type="file" id="pickFiles" multiple hidden accept=".LOG,.SUM,.BST,.VBO,.ZIP,.log,.sum,.bst,.vbo,.zip">
     <input type="file" id="pickVbo" multiple hidden accept=".vbo,.VBO">
   </div>
 </header>
@@ -216,16 +218,17 @@ tr.ideal td { color: var(--off); border-bottom: 0; }
     </div>
     <p class="note">Everything stays on this computer: the page reads the files where they are and sends nothing anywhere. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
     <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the RaceLogger recorded the same laps, the two are set side by side lap by lap.</p>
+    <p class="note">A session someone sent you as a <b>.zip</b> (SAVE TO SHARE, on any session) opens here as it is: drop it on the page, or open single files and choose it.</p>
   </section>
   <aside id="list" class="list" hidden></aside>
   <section id="view" class="view" hidden></section>
 </main>
 
-<div id="drop" class="drop" hidden><div>Drop the RL folder or VBO files here</div></div>
+<div id="drop" class="drop" hidden><div>Drop the RL folder, a .zip or VBO files here</div></div>
 <div id="toast" class="toast" hidden></div>
 
 <script>/* NANO-RaceLogger viewer - the data: reading the device's files (FILE_FORMAT.md), the laps (the device's own lap timer,
- * as WebAssembly: Core/viewer_core.c), distances, deltas, DRAG's runs, and the exports. No page here: the same file runs
+ * as WebAssembly: Core/viewer_core.c), distances, deltas, DRAG's runs, the exports, and a session as a .zip. No page here: the same file runs
  * in the browser and in Node (Tools/test_data.js). */
 const RL = (() => {
   'use strict';
@@ -771,7 +774,69 @@ const RL = (() => {
     }
     return out.join('\r\n') + '\r\n';
   }
-  return { init, readSum, readLog, readBst, readVBO, pairLaps, bstName, tracks, laps, session, delta, dragRuns, toCSV, toGPX, toVBO, onFixes };
+  /* ---------------------------------------------------------------- a session's files as a .zip, and a .zip read (20l)
+     To send one session to someone (SAVE TO SHARE): its .SUM, .LOG and the track's record with that car (.BST), in an RL
+     folder, so the .zip itself opens in the viewer. Deflate where the browser has it (CompressionStream, every current
+     browser and Node), else stored. Reading takes stored and deflated entries, whoever made the .zip (Finder, Windows, zip) */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  async function through(b, stream) { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(stream)).arrayBuffer()); }
+  async function deflateRaw(b) {
+    if (typeof CompressionStream !== 'function') return null;
+    try { return await through(b, new CompressionStream('deflate-raw')); } catch (e) { return null; }
+  }
+  /* files: [{name: 'RL/S0000009.LOG', data: Uint8Array, time: Date?}] -> the .zip's bytes */
+  async function zip(files) {
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), crc = crc32(f.data);
+      let comp = await deflateRaw(f.data), method = 8;
+      if (!comp || comp.length >= f.data.length) { comp = f.data; method = 0; }
+      const t = f.time instanceof Date && !isNaN(f.time.getTime()) ? f.time : new Date();
+      const dosT = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1);
+      const dosD = ((Math.max(1980, t.getFullYear()) - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate();
+      const lh = new DataView(new ArrayBuffer(30 + name.length)), ch = new DataView(new ArrayBuffer(46 + name.length));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, method, true);
+      lh.setUint16(10, dosT, true); lh.setUint16(12, dosD, true); lh.setUint32(14, crc, true); lh.setUint32(18, comp.length, true);
+      lh.setUint32(22, f.data.length, true); lh.setUint16(26, name.length, true); new Uint8Array(lh.buffer).set(name, 30);
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, method, true);
+      ch.setUint16(12, dosT, true); ch.setUint16(14, dosD, true); ch.setUint32(16, crc, true); ch.setUint32(20, comp.length, true);
+      ch.setUint32(24, f.data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, off, true); new Uint8Array(ch.buffer).set(name, 46);
+      parts.push(new Uint8Array(lh.buffer), comp); central.push(new Uint8Array(ch.buffer));
+      off += 30 + name.length + comp.length;
+    }
+    const size = central.reduce((p, c) => p + c.length, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, off, true);
+    const all = [...parts, ...central, new Uint8Array(end.buffer)], out = new Uint8Array(off + size + 22); let p = 0;
+    for (const a of all) { out.set(a, p); p += a.length; }
+    return out;
+  }
+  /* a .zip's bytes -> [{path, name, data, time}]: its files (not folders, not the Mac's __MACOSX copies); null if it is no .zip.
+     Sizes from the central directory, so entries written with a data descriptor (Finder's) read the same */
+  async function unzip(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), dec = new TextDecoder();
+    let e = b.length - 22; while (e >= 0 && e > b.length - 22 - 65557 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0 || dv.getUint32(e, true) !== 0x06054b50) return null;
+    const n = dv.getUint16(e + 10, true), out = []; let p = dv.getUint32(e + 16, true);
+    for (let i = 0; i < n && p + 46 <= b.length && dv.getUint32(p, true) === 0x02014b50; i++) {
+      const method = dv.getUint16(p + 10, true), dosT = dv.getUint16(p + 12, true), dosD = dv.getUint16(p + 14, true);
+      const csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nlen = dv.getUint16(p + 28, true);
+      const xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const path = dec.decode(b.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
+      const name = path.split('/').pop();
+      if (!name || /(^|\/)__MACOSX\//.test(path) || name.startsWith('._') || lo + 30 > b.length || dv.getUint32(lo, true) !== 0x04034b50) continue;
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = b.subarray(start, start + csize);
+      let data = null;
+      if (method === 0) data = raw;
+      else if (method === 8 && typeof DecompressionStream === 'function') { try { data = await through(raw, new DecompressionStream('deflate-raw')); } catch (er) { data = null; } }
+      if (!data || data.length !== usize) continue;
+      const time = new Date(1980 + (dosD >> 9), ((dosD >> 5) & 15) - 1, dosD & 31, dosT >> 11, (dosT >> 5) & 63, (dosT & 31) * 2);
+      out.push({ path, name, data, time });
+    }
+    return out;
+  }
+  return { init, readSum, readLog, readBst, readVBO, pairLaps, bstName, tracks, laps, session, delta, dragRuns, toCSV, toGPX, toVBO, onFixes, zip, unzip };
 })();
 if (typeof module !== 'undefined') module.exports = RL;
 </script>
@@ -820,10 +885,21 @@ if (typeof module !== 'undefined') module.exports = RL;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
 
   /* ---------------------------------------------------------------- opening the drive: a folder (the drive, or its RL), or files */
-  const OURS = /^(S\d{7}\.(LOG|SUM)|T[0-9A-F]{7}\.BST)$/i, VBO = /\.vbo$/i;   /* the device's files; another device's recordings */
-  const wanted = (name) => OURS.test(name) || VBO.test(name);
+  const OURS = /^(S\d{7}\.(LOG|SUM)|T[0-9A-F]{7}\.BST)$/i, VBO = /\.vbo$/i, ZIP = /\.zip$/i;   /* the device's files; another device's recordings; a .zip of either (20l) */
+  const wanted = (name) => OURS.test(name) || VBO.test(name) || ZIP.test(name);
+  async function unzipped(files) {                         /* a .zip's files in its place: a session sent with SAVE TO SHARE, or any .zip of them */
+    const out = [];
+    for (const f of files) {
+      if (!ZIP.test(f.name)) { out.push(f); continue; }
+      const z = await RL.unzip(new Uint8Array(await f.file.arrayBuffer()));
+      if (!z) { toast('Not a .zip this page can open: ' + f.name); continue; }
+      for (const e of z) if (OURS.test(e.name) || VBO.test(e.name)) out.push({ name: e.name, path: e.path, file: new File([e.data], e.name, { lastModified: e.time.getTime() }) });
+    }
+    return out;
+  }
   async function take(files) {                             /* files: [{name, path, file}]. The drive's files replace the ones open; VBOs add */
     const m = new Map(), v = [], bad = [];
+    files = await unzipped(files);
     for (const f of files) {
       const n = f.name.toUpperCase();
       if (VBO.test(n)) { v.push(f); continue; }
@@ -831,12 +907,12 @@ if (typeof module !== 'undefined') module.exports = RL;
       const inRL = /(^|\/)RL\//i.test(f.path || '');
       if (!m.has(n) || inRL) m.set(n, f.file);
     }
-    if (!m.size && !v.length) { toast('No sessions there: choose the RACELOGGER drive or its RL folder, or .vbo files'); return; }
+    if (!m.size && !v.length) { toast('No sessions there: choose the RACELOGGER drive or its RL folder, a .zip of a session, or .vbo files'); return; }
     if (m.size) { S.files = m; cache.clear(); }
     let first = null;
     for (const f of v) {
       let r = null; try { r = RL.readVBO(await f.file.text(), f.name); } catch (e) { r = null; }
-      if (r) { S.vbos.set(f.name, r); cache.delete('V:' + f.name); first = first || 'V:' + f.name; } else bad.push(f.name);
+      if (r) { r.file = f.file; S.vbos.set(f.name, r); cache.delete('V:' + f.name); first = first || 'V:' + f.name; } else bad.push(f.name);
     }
     if (bad.length) toast('Not a recording this page can read: ' + bad.join(', '));
     await loadList(m.size ? null : first);
@@ -985,6 +1061,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     if (s.sum.kind === 0) viewTrack(V, s, data, twins);
     else if (s.sum.kind === 1) viewStage(V, s, data);
     else viewDrag(V, s, data);
+    shareRow(V, s);
     V.scrollTop = 0; window.scrollTo(0, 0);
   }
   function head(V, title, sub, meta, bigL, bigV, bigS) {
@@ -1212,9 +1289,41 @@ if (typeof module !== 'undefined') module.exports = RL;
     const a = h('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
+  const baseName = (s) => (s.vbo ? s.vbo.info.stem.replace(/[^\w.-]+/g, '-')
+    : 'RaceLogger_' + (s.sum.kind === 0 ? s.sum.track : KIND[s.sum.kind]).replace(/\s+/g, '-') + '_' + s.sum.date.replace(/\s+/g, '') + '_S' + String(s.id).padStart(7, '0'));
+  /* SAVE TO SHARE (20l): the session's own files as a .zip, to send to someone, a tester's sessions to NANO, a friend's to the
+     friend; the .zip opens in this viewer as it is. A RaceLogger session: its .SUM, its .LOG and, on a track, the record of that
+     track with that car (.BST, where the sectors are cut), in an RL folder. Another device's: its .vbo. A finish line moved
+     here by hand is not in the files: the one who opens it moves it again */
+  function shareRow(V, s) {
+    const left = V.querySelector('.head > div'); if (!left) return;
+    const row = h('div', 'share'), b = h('button', 'btn small primary', 'SAVE TO SHARE'); b.type = 'button';
+    b.title = 'Saves a .zip with this session\'s own files. Send it: it opens in this viewer on any computer.';
+    b.addEventListener('click', () => shareSession(s, b));
+    row.append(b, h('span', 'hint', 'a .zip of this session to send: it opens in this viewer on any computer'));
+    left.append(row);
+  }
+  async function shareSession(s, b) {
+    b.disabled = true;
+    try {
+      const files = [];
+      const add = async (name, f) => { if (f) files.push({ name, data: new Uint8Array(await f.arrayBuffer()), time: f.lastModified ? new Date(f.lastModified) : null }); };
+      if (s.vbo) await add(s.vbo.file ? s.vbo.file.name : s.vbo.info.file, s.vbo.file);
+      else {
+        const stem = 'S' + String(s.id).padStart(7, '0');
+        await add('RL/' + stem + '.SUM', S.files.get(stem + '.SUM'));
+        await add('RL/' + stem + '.LOG', S.files.get(stem + '.LOG'));
+        if (s.sum.kind === 0) { const bn = RL.bstName(s.sum.track, s.sum.carUid); await add('RL/' + bn, S.files.get(bn)); }
+      }
+      if (!files.length) { toast('This session\'s files are not open here any more: choose the drive again'); return; }
+      const name = baseName(s) + '.zip';
+      save(name, await RL.zip(files), 'application/zip');
+      toast('Saved ' + name + '. Send it: whoever gets it drops it on this viewer.');
+    } catch (e) { toast('Could not make the .zip: ' + (e && e.message ? e.message : e)); }
+    finally { b.disabled = false; }
+  }
   function exportsBar(V, s, d, lap) {
-    const m = s.sum, base = s.vbo ? s.vbo.info.stem.replace(/[^\w.-]+/g, '-')
-      : 'RaceLogger_' + (m.kind === 0 ? m.track : KIND[m.kind]).replace(/\s+/g, '-') + '_' + m.date.replace(/\s+/g, '') + '_S' + String(s.id).padStart(7, '0');
+    const base = baseName(s);
     const bar = h('div', 'exports'); V.append(bar);
     bar.append(h('span', 'l', 'EXPORT'));
     const btn = (label, fn) => { const b = h('button', 'btn small', label); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
