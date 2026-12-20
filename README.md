@@ -4,7 +4,8 @@ The public website of the NANO RaceLogger, served by GitHub Pages at https://ura
 
 | Path | What |
 |---|---|
-| `/` | What the RaceLogger is and what it does, for the people who help test it |
+| `/` | What the RaceLogger is and what it does, for the people who help test it (English) |
+| `/es/` | The same page in Spanish |
 | `/viewer/` | The session viewer: the same page the device carries on its memory. It reads the sessions in the browser and sends nothing anywhere |
 | `/update/` | The firmware installer: updates a RaceLogger from Chrome or Edge over its USB cable, keeping its settings and cars |
 

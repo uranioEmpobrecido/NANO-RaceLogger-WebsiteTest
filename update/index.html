@@ -4,59 +4,80 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
 <title>NANO RaceLogger · Firmware update</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230b0d10%22/%3E%3Cpath d=%22M3 11 L8 4 L13 11%22 stroke=%22%239fd8ff%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E">
+<link rel="icon" href="../favicon.svg">
 <!-- NANO-RaceLogger web installer (Software/Web/Installer). It writes the firmware's three parts over USB with esptool-js
      (Lib/, pinned), each at its own address, and never the gap between them where the settings live: an update keeps
      SETTINGS and the GARAGE. firmware.json says which version and where each part goes (Tools/make_installer.py). -->
 <style>
+  /* NANO Motorsport's look (20 Dec 2026), as on the website and the viewer. On the website the fonts come from its Fonts/
+     folder; opened from elsewhere the page falls back to the computer's own fonts */
+  @font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url(../Fonts/chakra-petch-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap; src: url(../Fonts/chakra-petch-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Chakra Petch"; font-weight: 700; font-display: swap; src: url(../Fonts/chakra-petch-latin-700-normal.woff2) format("woff2"); }
   :root {
-    --bg: #0b0d10; --panel: #14181d; --line: #262c34; --ink: #e9eef3; --dim: #8b96a3; --acc: #9fd8ff; --acc-ink: #06141d;
-    --ok: #5ee0a8; --bad: #ff7a6b;
+    --bg: #0b0b0c; --panel: #141417; --track: #232329; --line: #26262b; --ink: #ffffff; --text: #c9c9ce; --dim: #8e8e94;
+    --acc: #ff514a; --acc-ink: #0b0b0c; --ok: #4df2b0; --bad: #ff7466;
+    --disp: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+    --cham: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    --cham-s: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; }
-  .brand { letter-spacing: .18em; font-size: 12px; color: var(--dim); text-transform: uppercase; }
-  h1 { font-size: 28px; margin: 6px 0 2px; letter-spacing: .02em; }
-  .sub { color: var(--dim); margin: 0 0 28px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin: 0 0 16px; }
-  .card h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; font-weight: 600; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 680px; margin: 0 auto; padding: 0 20px 60px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0; border-bottom: 1px solid #1e1e24; margin: 0 0 40px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-family: var(--disp); font-weight: 700; font-size: 15px; letter-spacing: .2em; color: var(--ink); text-decoration: none; }
+  .brand svg { width: auto; height: 30px; color: var(--acc); flex: none; }
+  .top .back { font-family: var(--disp); font-weight: 600; font-size: 13px; letter-spacing: .14em; color: var(--dim); text-decoration: none; }
+  .top .back:hover { color: var(--ink); }
+  .eyebrow { font-family: var(--disp); font-weight: 600; font-size: 14px; letter-spacing: .2em; color: var(--acc); }
+  h1 { font-family: var(--disp); font-weight: 600; font-size: 40px; line-height: 1.1; color: var(--ink); margin: 8px 0 6px; }
+  .sub { color: var(--dim); margin: 0 0 30px; font-family: var(--disp); font-weight: 500; letter-spacing: .04em; }
+  b { color: var(--ink); font-weight: 600; }
+  .card { background: var(--panel); clip-path: var(--cham); padding: 22px 24px 24px; margin: 0 0 16px; }
+  .card h2 { font-family: var(--disp); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; font-weight: 600; }
   ul.notes { margin: 0; padding-left: 20px; }
   ul.notes li { margin: 4px 0; }
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 18px 40px; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 20px 46px; }
   ol.steps > li:last-child { padding-bottom: 0; }
-  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%;
-    border: 1px solid var(--acc); color: var(--acc); font-size: 14px; display: grid; place-items: center; }
-  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 10px 18px; cursor: pointer; border: 1px solid var(--acc);
-    background: var(--acc); color: var(--acc-ink); }
-  button.ghost { background: transparent; color: var(--acc); }
-  button:disabled { opacity: .35; cursor: default; }
-  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 30px; height: 30px; background: var(--acc); color: var(--acc-ink);
+    font-family: var(--disp); font-size: 15px; font-weight: 700; display: grid; place-items: center; clip-path: var(--cham-s); }
+  button { font-family: var(--disp); font-weight: 600; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; padding: 11px 22px; cursor: pointer;
+    border: 0; background: var(--acc); color: var(--acc-ink); clip-path: var(--cham-s); }
+  button:hover { background: #ff6c66; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  button.ghost { background: var(--track); color: var(--ink); }
+  button.ghost:hover { background: #2d2d34; }
+  button:disabled, button:disabled:hover { opacity: .35; cursor: default; background: var(--acc); }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
   .state { color: var(--dim); font-size: 14px; }
   .state.ok { color: var(--ok); } .state.bad { color: var(--bad); }
   label.wipe { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; color: var(--dim); font-size: 14px; cursor: pointer; }
-  label.wipe input { margin-top: 4px; accent-color: var(--bad); }
-  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 14px; display: none; }
+  label.wipe input { margin-top: 4px; accent-color: var(--acc); }
+  .bar { height: 8px; background: var(--track); overflow: hidden; margin-top: 14px; display: none; }
   .bar > div { height: 100%; width: 0; background: var(--acc); transition: width .2s; }
-  .done { display: none; border-color: var(--ok); }
+  .done { display: none; background: #0f1a16; }
   .done h2 { color: var(--ok); }
-  .unsupported { display: none; border-color: var(--bad); }
+  .unsupported { display: none; background: #1d1113; }
   .unsupported h2 { color: var(--bad); }
-  details { margin-top: 8px; }
+  details { margin-top: 10px; }
   summary { cursor: pointer; color: var(--dim); font-size: 14px; }
+  summary:hover { color: var(--ink); }
   details ul { color: var(--dim); font-size: 14px; padding-left: 20px; }
-  pre.log { background: #090b0d; border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; color: var(--dim);
+  pre.log { background: var(--bg); border: 1px solid var(--line); padding: 10px; font-size: 12px; color: var(--dim);
     max-height: 240px; overflow: auto; white-space: pre-wrap; margin: 10px 0 0; }
-  footer { color: var(--dim); font-size: 12px; margin-top: 28px; }
+  footer { color: var(--dim); font-size: 12.5px; margin-top: 30px; }
   footer a, .card a { color: var(--acc); }
-  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 13px; }
+  kbd { border: 1px solid #3a3a40; border-bottom-width: 2px; padding: 0 5px; font-size: 13px; color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="brand">NANO Motorsport · RaceLogger</div>
+  <header class="top"><a class="brand" href="../"><svg aria-hidden="true" viewBox="0 0 1084.68 1114.64"><g><polygon points="361.23 872.06 456.94 949.3 201.55 949.3 105.84 872.06 361.23 872.06" fill="currentColor"></polygon><path d="M450.15,872.06L634.48,872.06L624.99,949.3L545.86,949.3L450.15,872.06Z M842.4,353.76L842.4,683.06C834.91,686.08 827.51,689.29 820.05,692.38C807.84,697.45 793.88,703.27 780.38,702.43C774.02,702.03 768.15,699.72 762.59,696.76L762.59,275.17L842.4,353.76Z M700.36,232.03L700.36,640.68C698.36,640.43 696.39,640.15 694.42,639.74C692.59,639.36 690.87,638.69 688.99,638.55C687.58,638.44 686.19,638.64 684.79,638.64C683.03,638.64 681.26,638.55 679.52,638.89C674.22,639.93 670.76,643.37 666.48,646.49C665.34,647.32 664.08,647.97 662.97,648.84C661.75,649.79 660.72,650.97 659.52,651.96C654.65,655.97 651.48,658.93 650.66,665.55C650.19,669.41 648.2,680.12 648.23,686.89C648.25,691.32 650.67,694.85 651.93,698.96C653.67,704.6 654.2,710.27 653.62,716.15C650.52,747.46 645.95,778.62 642.11,809.85L431.16,809.85L431.16,372.2L360.17,372.2L360.17,809.85L90.97,809.85L90.97,232.03L214.02,112.93L577.3,112.93L700.36,232.03Z" fill="currentColor"></path></g><g><path d="M867.49,805.75L872.97,761.19C894.94,754.23 910.72,752.23 933.07,759.12L927.74,802.52C905.23,796.06 889.37,798.43 867.49,805.75Z M744.14,835.6L749.89,788.74C772.24,795.62 788.02,793.63 809.99,786.67L804.38,832.38C782.5,839.7 766.65,842.07 744.14,835.6Z M993.71,752.65L972.95,921.66C950.46,904.81 926.85,887 897.48,886.43C844.4,885.41 800.73,936.42 747.27,931.97C720.12,929.71 697.79,912.76 676.75,896.99L663.9,1001.71L636.1,998.29L673.14,696.68L665.21,686.54L667.58,667.28L682.51,655.62L701.77,657.98L713.43,672.91L711.07,692.17L700.93,700.09L700.33,704.93C723.51,724.45 748.15,745.55 780,746.63C828.79,748.3 869.87,706.49 918.99,711.28C948.54,714.16 971.93,734.31 993.71,752.65Z M809.99,786.67L812.96,762.51C793.35,767.6 772.6,768.5 753.16,762.11L749.89,788.74C735.67,783.43 724.93,776.59 712.79,767.6L706.94,815.23C719.14,823.99 729.89,830.58 744.14,835.6L738.38,882.46C761.05,888.51 776.98,885.76 798.77,878.08L795.96,900.93C817.01,891.36 837.25,879.98 859.27,872.69L862.02,850.3C883.81,842.63 899.74,839.88 922.41,845.93L927.74,802.52C941.98,807.54 952.73,814.14 964.93,822.9L970.17,780.25C958.03,771.27 947.29,764.43 933.07,759.12L935.87,736.25C932.07,734.72 928.32,733.29 924.31,732.37C907.75,728.58 891.29,733.1 875.72,738.74L872.97,761.19C851.57,768.7 831.39,779.15 809.99,786.67Z M922.41,845.93L919.53,869.34C932.95,872.64 945.54,878.65 957.18,886.04L959.7,865.54C947.42,857.01 936.67,850.65 922.41,845.93Z M738.38,882.46C724.12,877.74 713.37,871.38 701.09,862.85L698.02,887.9C710,896.59 721.1,904.08 735.11,909.15L738.38,882.46Z M798.77,878.08L804.38,832.38C825.83,824.47 846.04,813.66 867.49,805.75L862.02,850.3C840.51,858.61 820.28,869.78 798.77,878.08Z" fill="currentColor"></path></g></svg>NANO RACELOGGER</a><a class="back" href="../">← BACK</a></header>
+  <div class="eyebrow">NANO MOTORSPORT · RACELOGGER</div>
   <h1>Firmware update</h1>
   <p class="sub" id="version">Loading…</p>
 
