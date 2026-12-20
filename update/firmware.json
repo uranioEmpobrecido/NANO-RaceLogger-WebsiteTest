@@ -1,25 +1,25 @@
 {
   "product": "NANO RaceLogger",
   "chip": "ESP32-S3",
-  "version": "20l",
+  "version": "20m",
   "date": "2026-12-20",
   "notes": [
-    "SAVE TO SHARE in the session viewer: one click saves a session as a .zip to send by email or chat.",
-    "A .zip like that opens in the viewer as it is: drop it on the page.",
+    "The RaceLogger now keeps an eye on its own temperature while it is on. If it gets too hot (60 °C, where a LiPo battery's use stops), the whole screen says DEVICE TOO HOT. Take it out of the sun; a push sends the warning away, and it comes back if it keeps getting hotter.",
+    "Each time it starts after a while switched off, it checks its sensor against a second one, so the reading gets more accurate with use.",
     "Updating from this page keeps your settings and cars."
   ],
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_20l_bootloader.bin",
+      "path": "Firmware/RaceLogger_20m_bootloader.bin",
       "offset": 0,
       "size": 20880,
-      "md5": "fdf9df760803819d6559d2fce9fb60c0",
-      "sha256": "64753b427bc45f701e9acff00d630231a1bfec1cd21295054a60be572dc19801"
+      "md5": "f51cbccecaf85d43e729cb5f12717105",
+      "sha256": "351a63e3849e1967259bb6cd480a62d3c1b6dc896ab950d18d80111baaaa2412"
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_20l_partitions.bin",
+      "path": "Firmware/RaceLogger_20m_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "0df2c2c6687bac883c725683085a576b",
@@ -27,11 +27,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_20l_app.bin",
+      "path": "Firmware/RaceLogger_20m_app.bin",
       "offset": 65536,
-      "size": 1289088,
-      "md5": "a1a8f4d38a7ed0b1c5257c8583ff5b60",
-      "sha256": "5cf1a5a3b46ad22f540134d9d001d1ecd11e52f80017f3be186b8adc41d864fe"
+      "size": 1294512,
+      "md5": "f6ccb1c423f7683d1abe200ffd229e5a",
+      "sha256": "779d08e9570065897ca098c94cf64cfb9cf43a294b8c72f0957f00b4679441d9"
     }
   ],
   "wipe": {
