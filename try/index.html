@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the RaceLogger · NANO Motorsport</title>
+<meta name="description" content="The RaceLogger's own firmware running in your browser, on real recordings: a session at Cheste, a road drive and a launch.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<!-- NANO-RaceLogger's TRY IT page, written by Software/Web/Tools/make_try.py: do not edit here. The device's own core (screens,
+     lap timer) and the simulator's world, compiled to WebAssembly (sim.wasm), with three recordings made by a RaceLogger. -->
+<style>
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(../Fonts/chakra-petch-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(../Fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url(../Fonts/chakra-petch-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url(../Fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../Fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../Fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../Fonts/inter-latin-600-normal.woff2) format('woff2')}
+body{margin:0;background:#0b0b0c;color:#C9C9CE;font:17px/1.6 Inter,system-ui,sans-serif}
+a{color:#FF514A}a:hover{color:#FF7466}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:17px;letter-spacing:.22em;color:#fff;text-decoration:none}
+.brand:hover{color:#fff}.brand svg{display:block;width:auto;height:32px;color:#FF514A;flex:none}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 28px;padding:24px 0;border-bottom:1px solid #1E1E24}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:14px;letter-spacing:.16em}
+.nav>a{color:#C9C9CE;text-decoration:none}.nav>a:hover,.nav>a[aria-current]{color:#FF514A}
+.lang{display:flex;gap:2px;padding:3px;background:#1E1E24;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.lang a{padding:3px 9px;color:#8E8E94;text-decoration:none;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.lang a:hover{color:#fff}.lang a[aria-current]{background:#FF514A;color:#0B0B0C}
+a:focus-visible,button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ch{clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.ch8{clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.hero{padding:56px 0 28px;max-width:860px}
+.eyebrow{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:15px;letter-spacing:.2em;color:#FF514A}
+h1{margin:12px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:clamp(44px,7vw,84px);line-height:.98;color:#fff}
+.lead{margin:20px 0 0;max-width:760px}
+.dev{max-width:1080px}
+.stage{position:relative;margin:8px 0 0;background:#1f1f1f}
+.stage img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+#lcd{position:absolute;left:15.9524%;top:25.2459%;width:54.1071%;height:49.5082%;background:#000;image-rendering:auto;touch-action:manipulation}
+.knob{position:absolute;left:79.5060%;top:37.8197%;width:10.3333%;height:28.4590%;border-radius:50%;cursor:grab;touch-action:none}
+.knob svg{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none;overflow:visible}
+.knob .dot{transition:transform .12s}.knob.down{box-shadow:inset 0 0 0 999px rgba(0,0,0,.18);transform:scale(.97)}
+.loading{position:absolute;left:15.9524%;top:25.2459%;width:54.1071%;height:49.5082%;display:flex;align-items:center;justify-content:center;
+  font-family:'Chakra Petch',sans-serif;font-weight:600;letter-spacing:.12em;color:#8E8E94;font-size:clamp(11px,1.6vw,18px);text-align:center;padding:0 4%}
+.hint{margin:14px 0 0;min-height:28px;font-family:'Chakra Petch',sans-serif;font-weight:500;font-size:18px;color:#E6E6EA}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{appearance:none;border:0;background:#1E1E24;color:#E6E6EA;font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:15px;letter-spacing:.12em;
+  padding:13px 16px;min-height:48px;cursor:pointer;touch-action:manipulation;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+button:hover{background:#26262D}button:active{background:#30303A}
+button.on{background:#FF514A;color:#0B0B0C}button:disabled{opacity:.35;cursor:default}
+.enc button{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
+.enc button.main{background:#FF514A;color:#0B0B0C}
+.panel{margin-top:22px;display:grid;grid-template-columns:1fr;gap:14px}
+.box{background:#141417;padding:18px 20px 20px}
+.lab{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:13px;letter-spacing:.16em;color:#8E8E94}
+.clock{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:18px;color:#fff;font-variant-numeric:tabular-nums;margin-left:auto}
+input[type=range]{width:100%;accent-color:#FF514A;height:30px;margin:10px 0 0}
+.laps{margin-top:10px;font-family:'Chakra Petch',sans-serif;font-size:16px;font-variant-numeric:tabular-nums;color:#8E8E94;min-height:26px}
+.laps b{color:#fff;font-weight:600}.laps b.best{color:#47E5A6}
+.extras button{font-size:13px;min-height:42px;padding:10px 14px}
+.keys{margin:12px 0 0;font-size:14px;color:#8E8E94}
+@media (hover:none){.keys{display:none}}
+.cols{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media (min-width:900px){.cols{grid-template-columns:1.1fr 1fr}}
+h2{margin:0 0 14px;font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:15px;letter-spacing:.2em;color:#FF514A}
+ol.try{margin:0;padding:0 0 0 0;list-style:none;counter-reset:s}
+ol.try li{counter-increment:s;position:relative;padding:0 0 14px 46px}
+ol.try li::before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#1E1E24;color:#FF514A;
+  font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:15px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+b{color:#fff;font-weight:600}
+.about p{margin:0 0 12px;font-size:16px}
+footer{border-top:1px solid #1E1E24;padding:26px 0 40px;margin-top:24px;font-family:'Chakra Petch',sans-serif;font-weight:600;letter-spacing:.12em;font-size:14px}
+footer a{text-decoration:none}
+@media (max-width:640px){.wrap{padding:0 16px}.hero{padding-top:36px}.box{padding:14px}button{font-size:14px;letter-spacing:.08em}.hint{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="../"><svg aria-hidden="true" viewBox="0 0 1084.68 1114.64"><g id="n"> <polygon points="361.23 872.06 456.94 949.3 201.55 949.3 105.84 872.06 361.23 872.06" fill="currentColor"></polygon> <path d="M450.15,872.06L634.48,872.06L624.99,949.3L545.86,949.3L450.15,872.06Z M842.4,353.76L842.4,683.06C834.91,686.08 827.51,689.29 820.05,692.38C807.84,697.45 793.88,703.27 780.38,702.43C774.02,702.03 768.15,699.72 762.59,696.76L762.59,275.17L842.4,353.76Z M700.36,232.03L700.36,640.68C698.36,640.43 696.39,640.15 694.42,639.74C692.59,639.36 690.87,638.69 688.99,638.55C687.58,638.44 686.19,638.64 684.79,638.64C683.03,638.64 681.26,638.55 679.52,638.89C674.22,639.93 670.76,643.37 666.48,646.49C665.34,647.32 664.08,647.97 662.97,648.84C661.75,649.79 660.72,650.97 659.52,651.96C654.65,655.97 651.48,658.93 650.66,665.55C650.19,669.41 648.2,680.12 648.23,686.89C648.25,691.32 650.67,694.85 651.93,698.96C653.67,704.6 654.2,710.27 653.62,716.15C650.52,747.46 645.95,778.62 642.11,809.85L431.16,809.85L431.16,372.2L360.17,372.2L360.17,809.85L90.97,809.85L90.97,232.03L214.02,112.93L577.3,112.93L700.36,232.03Z" fill="currentColor"></path> </g> <g id="bandera"> <path d="M867.49,805.75L872.97,761.19C894.94,754.23 910.72,752.23 933.07,759.12L927.74,802.52C905.23,796.06 889.37,798.43 867.49,805.75Z M744.14,835.6L749.89,788.74C772.24,795.62 788.02,793.63 809.99,786.67L804.38,832.38C782.5,839.7 766.65,842.07 744.14,835.6Z M993.71,752.65L972.95,921.66C950.46,904.81 926.85,887 897.48,886.43C844.4,885.41 800.73,936.42 747.27,931.97C720.12,929.71 697.79,912.76 676.75,896.99L663.9,1001.71L636.1,998.29L673.14,696.68L665.21,686.54L667.58,667.28L682.51,655.62L701.77,657.98L713.43,672.91L711.07,692.17L700.93,700.09L700.33,704.93C723.51,724.45 748.15,745.55 780,746.63C828.79,748.3 869.87,706.49 918.99,711.28C948.54,714.16 971.93,734.31 993.71,752.65Z M809.99,786.67L812.96,762.51C793.35,767.6 772.6,768.5 753.16,762.11L749.89,788.74C735.67,783.43 724.93,776.59 712.79,767.6L706.94,815.23C719.14,823.99 729.89,830.58 744.14,835.6L738.38,882.46C761.05,888.51 776.98,885.76 798.77,878.08L795.96,900.93C817.01,891.36 837.25,879.98 859.27,872.69L862.02,850.3C883.81,842.63 899.74,839.88 922.41,845.93L927.74,802.52C941.98,807.54 952.73,814.14 964.93,822.9L970.17,780.25C958.03,771.27 947.29,764.43 933.07,759.12L935.87,736.25C932.07,734.72 928.32,733.29 924.31,732.37C907.75,728.58 891.29,733.1 875.72,738.74L872.97,761.19C851.57,768.7 831.39,779.15 809.99,786.67Z M922.41,845.93L919.53,869.34C932.95,872.64 945.54,878.65 957.18,886.04L959.7,865.54C947.42,857.01 936.67,850.65 922.41,845.93Z M738.38,882.46C724.12,877.74 713.37,871.38 701.09,862.85L698.02,887.9C710,896.59 721.1,904.08 735.11,909.15L738.38,882.46Z M798.77,878.08L804.38,832.38C825.83,824.47 846.04,813.66 867.49,805.75L862.02,850.3C840.51,858.61 820.28,869.78 798.77,878.08Z" fill="currentColor"></path> </g></svg>
+NANO MOTORSPORT</a>
+<nav class="nav" aria-label="Site"><a href="../viewer/">VIEWER</a><a href="../update/">UPDATE</a><a href="../testing/">TESTING</a><a href="./" aria-current="page">TRY IT</a><span class="lang"><a href="../try/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../es/try/" lang="es" hreflang="es">ES</a></span></nav></header>
+
+<section class="hero">
+<div class="eyebrow">THE REAL FIRMWARE, IN YOUR BROWSER</div>
+<h1>Try the RaceLogger</h1>
+<p class="lead">This is the device's own program, the same one it runs in the car, fed with real recordings: a session at Cheste, a drive on the road with the car's own data, and a launch to 150 km/h. Use the knob as you would on the windscreen.</p>
+</section>
+
+<div class="dev">
+<div class="stage ch">
+<img src="../Images/device_front_blank.jpg" width="1680" height="610" alt="The RaceLogger from the front: silver aluminium case, the live display, the knob on the right" draggable="false">
+<canvas id="lcd" width="1712" height="568" aria-label="RaceLogger display, 2.66 inch, 428 x 142"></canvas>
+<div class="loading" id="loading">Loading the firmware…</div>
+<div class="knob" id="knob" role="button" tabindex="0" aria-label="The knob: click to push, hold to go back, turn with the mouse wheel or by dragging">
+<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="58" fill="none" stroke="#FF514A" stroke-width="5" stroke-dasharray="0 400" id="ring" transform="rotate(-90)"/><g class="dot" id="dot"><circle cx="0" cy="-58" r="5" fill="#FF514A"/></g></svg>
+</div>
+</div>
+<p class="hint" id="hint" aria-live="polite"></p>
+<div class="row enc">
+<button id="ccw" aria-label="Turn the knob left">◀ TURN</button>
+<button id="push" class="main" aria-label="Push the knob">PUSH</button>
+<button id="hold" aria-label="Hold the knob down (back)">HOLD</button>
+<button id="cw" aria-label="Turn the knob right">TURN ▶</button>
+</div>
+<p class="keys">Keyboard: ← → turn · Enter push · Backspace hold · Space pause · 1 2 3 speed</p>
+
+<div class="panel">
+<div class="box ch8">
+<div class="row" style="margin-top:0"><span class="lab">TIME</span>
+<button id="play" class="on">PAUSE</button>
+<button class="spd on" data-speed="1">×1</button><button class="spd" data-speed="5">×5</button><button class="spd" data-speed="20">×20</button>
+<span class="clock" id="clock"></span></div>
+<input id="seek" type="range" min="0" max="100" step="1" value="0" aria-label="Position in the recording" disabled>
+<div class="laps" id="laps"></div>
+</div>
+<div class="box ch8 extras"><div class="lab">ALSO TRY</div>
+<div class="row"><button id="hot" title="The car's water 28 °C hotter: the warning (on the Cheste session, whose engine figures are simulated)">ENGINE TOO HOT</button><button id="sun" title="The device itself at 64 °C, as if left on the windscreen in the sun: its own warning">DEVICE IN THE SUN</button><button id="usb" title="Unplug the USB: it runs on its battery, dims when parked and switches itself off">ON THE BATTERY</button></div>
+</div>
+</div>
+
+</div>
+<div class="cols">
+<section><h2>WHAT TO TRY</h2><ol class="try"><li><b>Switch on.</b> It finds the satellites and the car, then push for <b>LET'S GO</b>.</li><li><b>TRACK › START.</b> A real session at Cheste: lap times, delta and sectors live. Turn the knob to change pages; ×20 gets through it fast.</li><li><b>Hold the knob</b> for the menu: CONTINUE, MENU, SAVE or DISCARD. Saved, it goes to HISTORY with its laps.</li><li><b>STREET.</b> A drive on the road with the car's own revs, throttle and temperatures. On STAGE, push to start and stop a timed stretch.</li><li><b>DRAG.</b> A real launch, 0–100 km/h in 6.2 s, played over and over: wait for READY.</li><li><b>SETTINGS.</b> Units, the cars in the garage, the warnings: everything as on the device.</li></ol></section>
+<section class="about"><h2>WHAT IT PLAYS</h2><p>It is the RaceLogger's firmware (build 20M): the screens and the lap timer, compiled to run in the browser. Nothing is sent anywhere.</p><p><b>TRACK:</b> a friend's session at Cheste on 19 Dec 2026, recorded by a RaceLogger (best lap 2:05.317). That car had no OBD reader, so its engine figures are simulated.</p><p><b>STREET:</b> eight minutes of a road drive in a Mercedes C350, with its OBD data.</p><p><b>DRAG:</b> a launch to 150 km/h in the same car, with a few seconds standing still added before and after so it can play again. The brake test is simulated.</p></section>
+</div>
+<footer><a href="../">← RaceLogger</a></footer>
+</div>
+<script>
+const WASM_URL = "sim.wasm", T = {"play": "PAUSE", "resume": "PLAY", "no_laps": "No complete lap yet", "failed": "The simulator could not start in this browser: ", "state": {"0": "Starting…", "1": "Finding the satellites and the car. Then push the knob: LET'S GO.", "2": "Turn to choose a mode, push to enter. Hold to switch off.", "3": "A real session at Cheste. Turn: pages. Hold: the menu. Try ×20.", "4": "Turn and push: CONTINUE, MENU, SAVE or DISCARD.", "5": "Its laps. Push for REPLAY: driven again.", "6": "The saved sessions: push one to see it.", "7": "Driven again from its recording. Turn: pages. Hold: the menu.", "8": "Settings, as on the device. Hold: back.", "9": "Turn to change, push to keep.", "10": "A real launch, played over and over: wait for READY.", "11": "Power off? Push to confirm.", "12": "Off. Push the knob to switch it on.", "13": "A road drive with the car's own data. Turn: pages. On STAGE, push to start and stop.", "14": "Cheste is found: push START.", "15": "The tracks it knows: turn, push to choose.", "other": "Turn, push, hold: the knob does everything."}};
+(async () => {
+  const $ = id => document.getElementById(id);
+  let bin;
+  const r = await fetch(WASM_URL); if (!r.ok) throw new Error('HTTP ' + r.status); bin = await r.arrayBuffer();
+  const mod = await WebAssembly.compile(bin), imports = {};
+  for (const i of WebAssembly.Module.imports(mod)) (imports[i.module] ??= {})[i.name] = () => 52;
+  const x = (await WebAssembly.instantiate(mod, imports)).exports;
+  if (x._initialize) x._initialize();
+  x.web_init(); window.racelogger = x;
+  $('loading').remove();
+  /* the panel drawn at its own size, then enlarged 4x with hard pixels; the browser scales that down smoothly */
+  const ZOOM = 4, PW = 428, PH = 142, cv = $('lcd'), vctx = cv.getContext('2d'), off = document.createElement('canvas'), ctx = off.getContext('2d');
+  x.web_display(PW, PH); off.width = PW; off.height = PH; const img = ctx.createImageData(PW, PH), STRIDE = x.web_stride();
+  const seek = $('seek'), clock = $('clock'), lapsEl = $('laps'), play = $('play'), hint = $('hint');
+  let speed = 1, running = true, last = performance.now(), dragging = false, was = null, hintKey = null;
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const lapfmt = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(3).padStart(6, '0');
+  function paint() {
+    x.web_draw();
+    const fb = new Uint16Array(x.memory.buffer, x.web_fb(), STRIDE * PH), d = img.data;
+    for (let y = 0, j = 0; y < PH; y++) for (let i = y * STRIDE, e = i + PW; i < e; i++, j += 4) {
+      const p = fb[i], r = p >> 11, g = (p >> 5) & 63, b = p & 31;
+      d[j] = (r << 3) | (r >> 2); d[j + 1] = (g << 2) | (g >> 4); d[j + 2] = (b << 3) | (b >> 2); d[j + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0); vctx.imageSmoothingEnabled = false; vctx.drawImage(off, 0, 0, PW * ZOOM, PH * ZOOM);
+    cv.style.filter = 'brightness(' + (0.25 + 0.75 * x.web_brightness() / 100) + ')';
+    const playing = !!x.web_playing(), t = x.web_time(), D = x.web_duration(), st = x.web_state();
+    if (playing !== was) { was = playing; seek.disabled = !playing; }
+    seek.max = Math.floor(D);
+    clock.textContent = playing ? mmss(t) + ' / ' + mmss(D) : '';
+    if (!dragging) seek.value = playing ? Math.floor(t) : 0;
+    const n = playing ? x.web_laps() : 0; let best = 1e9; for (let i = 0; i < n; i++) best = Math.min(best, x.web_lap_time(i));
+    const key = playing + ':' + n;
+    if (lapsEl.dataset.k !== key) {
+      let s = ''; for (let i = 0; i < n; i++) { const v = x.web_lap_time(i); s += (i ? ' · ' : '') + 'L' + (i + 1) + ' <b' + (v === best && n > 1 ? ' class="best"' : '') + '>' + lapfmt(v) + '</b>'; }
+      lapsEl.innerHTML = playing && x.web_slot() === 0 ? (s || T.no_laps) : ''; lapsEl.dataset.k = key;
+    }
+    const hk = String(st); if (hk !== hintKey) { hintKey = hk; hint.textContent = T.state[hk] || T.state.other; }
+  }
+  function frame(now) {
+    const dt = Math.min(0.25, (now - last) / 1000); last = now;
+    /* the speed is the drive's: the menus and the dialogs run at ×1, so a double push (SAVE, DISCARD) is not too quick for the device's clock */
+    const st = x.web_state(), drive = st === 3 || st === 7 || st === 10 || st === 13;
+    if (running) { let left = dt * (drive ? speed : 1); while (left > 1e-6) { const s = Math.min(0.02, left); x.web_advance(s); left -= s; } }
+    paint(); requestAnimationFrame(frame);
+  }
+  function setRun(on) { running = on; play.textContent = on ? T.play : T.resume; play.classList.toggle('on', on); }
+  function setSpeed(v) { speed = v; document.querySelectorAll('.spd').forEach(b => b.classList.toggle('on', Number(b.dataset.speed) === v)); }
+  /* the knob: a red dot shows where it is turned to; pushing dips it; holding fills the ring, and at 0.7 s it is a hold, as on the device */
+  const knob = $('knob'), dot = $('dot'), ring = $('ring'); let angle = 0, holdT = null, holdStart = 0, held = false, drag = null, moved = 0;
+  const turn = dir => { x.web_input(dir > 0 ? 1 : 2); angle += dir * 18; dot.style.transform = 'rotate(' + angle + 'deg)'; };
+  const pushIn = () => x.web_input(3), holdIn = () => x.web_input(4);
+  function ringAnim() { if (!holdT) { ring.setAttribute('stroke-dasharray', '0 400'); return; } const f = Math.min(1, (performance.now() - holdStart) / 700);
+    ring.setAttribute('stroke-dasharray', (f * 364) + ' 400'); requestAnimationFrame(ringAnim); }
+  const centre = () => { const b = knob.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  knob.addEventListener('pointerdown', e => { e.preventDefault(); knob.setPointerCapture(e.pointerId); knob.classList.add('down'); held = false; moved = 0;
+    const [cx, cy] = centre(); drag = Math.atan2(e.clientY - cy, e.clientX - cx);
+    holdStart = performance.now(); holdT = setTimeout(() => { held = true; holdT = null; holdIn(); knob.classList.remove('down'); }, 700); ringAnim(); });
+  knob.addEventListener('pointermove', e => { if (drag === null) return; const [cx, cy] = centre(); const a = Math.atan2(e.clientY - cy, e.clientX - cx);
+    let d = a - drag; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    if (Math.abs(d) > 0.31) { turn(d > 0 ? 1 : -1); drag = a; moved++; if (holdT) { clearTimeout(holdT); holdT = null; } knob.classList.remove('down'); } });
+  const up = () => { if (drag === null) return; drag = null; knob.classList.remove('down'); if (holdT) { clearTimeout(holdT); holdT = null; if (!moved) pushIn(); } };
+  knob.addEventListener('pointerup', up); knob.addEventListener('pointercancel', () => { drag = null; if (holdT) { clearTimeout(holdT); holdT = null; } knob.classList.remove('down'); });
+  let wheel = 0; knob.addEventListener('wheel', e => { e.preventDefault(); wheel += e.deltaY; while (Math.abs(wheel) >= 40) { turn(wheel > 0 ? 1 : -1); wheel -= 40 * Math.sign(wheel); } }, { passive: false });
+  knob.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pushIn(); } });
+  $('cw').onclick = () => turn(1); $('ccw').onclick = () => turn(-1); $('push').onclick = pushIn; $('hold').onclick = holdIn;
+  play.onclick = () => setRun(!running);
+  document.querySelectorAll('.spd').forEach(b => b.onclick = () => setSpeed(Number(b.dataset.speed)));
+  seek.oninput = () => { dragging = true; x.web_seek(Number(seek.value)); }; seek.onchange = () => { dragging = false; };
+  $('hot').onclick = e => { const on = !e.currentTarget.classList.contains('on'); e.currentTarget.classList.toggle('on', on); x.web_overheat(on ? 1 : 0); };
+  let sunT = null; $('sun').onclick = e => { const b = e.currentTarget, on = !b.classList.contains('on'); b.classList.toggle('on', on);
+    clearInterval(sunT); const c = on ? 64 : 35; x.web_dev_temp(c); sunT = setInterval(() => x.web_dev_temp(c), 1000); };
+  $('usb').onclick = e => { const on = !e.currentTarget.classList.contains('on'); e.currentTarget.classList.toggle('on', on); x.web_usb(on ? 0 : 1); };
+  /* the buzzer: the core's beeps as the board's 2.7 kHz square wave at its VOLUME; a browser plays sound only after a first click */
+  let actx = null, beepSeen = x.web_beep_n();
+  addEventListener('pointerdown', () => { if (!actx) try { actx = new AudioContext(); } catch (e) {} });
+  setInterval(() => { const n = x.web_beep_n(); if (n === beepSeen) return; beepSeen = n;
+    const lvl = [0, 0.03, 0.12, 0.35][x.web_volume()] || 0; if (!actx || !lvl) return;
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = 2700; g.gain.value = lvl;
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + x.web_beep_ms() / 1000); }, 30);
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+    const k = e.key;
+    if (k === 'ArrowRight') turn(1); else if (k === 'ArrowLeft') turn(-1);
+    else if (k === 'Enter') { e.preventDefault(); pushIn(); } else if (k === 'Backspace') { e.preventDefault(); holdIn(); }
+    else if (k === ' ') { e.preventDefault(); setRun(!running); }
+    else if (k === '1') setSpeed(1); else if (k === '2') setSpeed(5); else if (k === '3') setSpeed(20);
+  });
+  requestAnimationFrame(frame);
+})().catch(e => { const l = document.getElementById('loading'); if (l) l.textContent = T.failed + e.message; console.error(e); });
+</script>
+</body>
+</html>
