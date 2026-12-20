@@ -36,7 +36,7 @@ a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 /* ---- the site around the guide */
 .site{color:#C9C9CE;font:17px/1.6 Inter,system-ui,sans-serif}
-.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.wrap{box-sizing:content-box;max-width:1200px;margin:0 auto;padding:0 32px}   /* as the landing's: 1200 px of content */
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 28px;padding:24px 0;border-bottom:1px solid #1E1E24}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--d);font-weight:700;font-size:17px;letter-spacing:.22em;color:#fff;text-decoration:none}
 .brand svg{display:block;width:auto;height:32px;flex:none}
@@ -147,7 +147,7 @@ ol.toc .t{display:flex;align-items:center;gap:7px}
 .idx-dev{display:block;width:88%;margin:6px 0 0 6%}
 
 @media screen and (max-width:840px){
-  .wrap{padding:0 20px}
+  /* .wrap keeps 32 px a side on phones too, as the landing: the top bar does not move from page to page */
   .sheets{padding:28px 0 56px;gap:18px}
   .sheet{width:100%;min-height:0;box-shadow:none}
   .sheet .in{padding:40px 20px 66px}
