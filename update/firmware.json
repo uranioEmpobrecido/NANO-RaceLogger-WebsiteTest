@@ -1,0 +1,41 @@
+{
+  "product": "NANO RaceLogger",
+  "chip": "ESP32-S3",
+  "version": "20j",
+  "date": "2026-12-20",
+  "notes": [
+    "DRAG laid out like the other modes: the run's time under the speed (the deceleration in the brake test), the labels all one size, the times of a finished run as tiles of three by three, the last line shared by both columns.",
+    "Updating from this page keeps your settings and cars."
+  ],
+  "parts": [
+    {
+      "name": "bootloader",
+      "path": "Firmware/RaceLogger_20j_bootloader.bin",
+      "offset": 0,
+      "size": 20880,
+      "md5": "13320d97bcc95a4e6070fd7b1416f343",
+      "sha256": "7b4def8fda673672c58003507f3c9a1bb35b712305201b22f6e2d5353a0bcaea"
+    },
+    {
+      "name": "partitions",
+      "path": "Firmware/RaceLogger_20j_partitions.bin",
+      "offset": 32768,
+      "size": 3072,
+      "md5": "0df2c2c6687bac883c725683085a576b",
+      "sha256": "5295e8c42d6fb5f95e4e8a185932c6191d27cfc5078322475347e40e71af815a"
+    },
+    {
+      "name": "app",
+      "path": "Firmware/RaceLogger_20j_app.bin",
+      "offset": 65536,
+      "size": 1214352,
+      "md5": "a994cec3341df7c81c0d19116120350e",
+      "sha256": "651d05df24f9ef4eec1f2e0c9aaf1a49b405494dfdbdcc1141ee9dc97b3e58ad"
+    }
+  ],
+  "wipe": {
+    "offset": 36864,
+    "size": 28672,
+    "what": "SETTINGS, the GARAGE, the paired reader and ZERO G (sessions, records and MY TRACKS stay; from 19c the device offers them back from its copy on the memory)"
+  }
+}

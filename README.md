@@ -1,0 +1,15 @@
+# NANO RaceLogger · website
+
+The public website of the NANO RaceLogger, served by GitHub Pages at https://uranioempobrecido.github.io/NANO-RaceLogger-WebsiteTest/.
+
+| Path | What |
+|---|---|
+| `/` | What the RaceLogger is and what it does, for the people who help test it |
+| `/viewer/` | The session viewer: the same page the device carries on its memory. It reads the sessions in the browser and sends nothing anywhere |
+| `/update/` | The firmware installer: updates a RaceLogger from Chrome or Edge over its USB cable, keeping its settings and cars |
+
+**Generated: do not edit here.** Everything is built from the NANO-RaceLogger repository with
+`Software/Web/Tools/make_site.py`; a change made here is lost at the next build.
+
+Fonts: Chakra Petch and Inter, SIL Open Font License 1.1 (`Fonts/`). The installer uses esptool-js (Espressif,
+Apache 2.0, `update/Lib/`). The track data in the firmware: © OpenStreetMap contributors, ODbL 1.0.

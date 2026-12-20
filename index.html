@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANO RaceLogger · Cronómetro de vueltas GPS</title>
+<meta name="description" content="El primer producto de NANO Motorsport: un cronómetro de vueltas GPS con pantalla, para el circuito, la calle y las aceleraciones. Prototipo en pruebas.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NANO RaceLogger">
+<meta property="og:description" content="Un cronómetro de vueltas GPS con pantalla, para el circuito, la calle y las aceleraciones. Prototipo en pruebas: buscamos gente que lo pruebe.">
+<meta property="og:image" content="https://uranioempobrecido.github.io/NANO-RaceLogger-WebsiteTest/Images/render_front_race.jpg">
+<meta property="og:url" content="https://uranioempobrecido.github.io/NANO-RaceLogger-WebsiteTest/">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- NANO-RaceLogger's landing page (Software/Web/Site/index.html), made from the design canvas "Presentación del RaceLogger"
+     (20 Dec 2026). Fonts are served from here (Fonts/, SIL OFL 1.1), so the page asks nothing of any other site. -->
+<style>
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(Fonts/chakra-petch-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(Fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url(Fonts/chakra-petch-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url(Fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(Fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(Fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(Fonts/inter-latin-600-normal.woff2) format('woff2')}
+body{margin:0;background:#0b0b0c}
+a{color:#FF514A}a:hover{color:#FF7466}
+img{display:block;width:100%;height:auto}
+.ch{clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.ch8{clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:13px 0;border-bottom:1px solid #26262B;text-align:left;vertical-align:top}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<div style="background: #0b0b0c; color: #C9C9CE; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+
+<!-- top bar -->
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 28px 0; border-bottom: 1px solid #1E1E24">
+<div style="display: flex; align-items: center; gap: 12px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: 0.22em; color: #FFFFFF"><span class="ch8" style="display: inline-block; width: 14px; height: 14px; background: #FF514A"></span>NANO MOTORSPORT</div>
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0.16em; color: #8E8E94">PROTOTIPO · DICIEMBRE 2026</div>
+</header>
+
+<!-- hero -->
+<section style="padding: 88px 0 72px">
+<div style="max-width: 820px">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">EL PRIMER PRODUCTO DE NANO MOTORSPORT</div>
+<h1 style="margin: 14px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(60px, 10vw, 124px); line-height: 0.95; letter-spacing: -0.01em; color: #FFFFFF">RaceLogger</h1>
+<p style="margin: 22px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 500; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; color: #E6E6EA">Un cronómetro de vueltas GPS con pantalla, para el circuito, para la calle y para medir aceleraciones.</p>
+<p style="margin: 22px 0 0; max-width: 700px">Va colgado del parabrisas, se maneja con un solo mando y lee los datos del coche por Bluetooth. Enseña en directo lo que importa mientras conduces y lo graba todo para verlo después en el ordenador. Sin app, sin cuenta y sin cables al coche.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-top: 40px">
+<div class="ch8" style="background: #141417; padding: 16px 18px"><div style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; letter-spacing: 0.16em; color: #8E8E94">GPS</div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: #FFFFFF">25 veces por segundo</div></div>
+<div class="ch8" style="background: #141417; padding: 16px 18px"><div style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; letter-spacing: 0.16em; color: #8E8E94">PANTALLA</div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: #FFFFFF">2,66″ · 428 × 142</div></div>
+<div class="ch8" style="background: #141417; padding: 16px 18px"><div style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; letter-spacing: 0.16em; color: #8E8E94">CIRCUITOS</div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: #FFFFFF">29 de España, y los tuyos</div></div>
+<div class="ch8" style="background: #141417; padding: 16px 18px"><div style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; letter-spacing: 0.16em; color: #8E8E94">MODOS</div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: #FFFFFF">TRACK · STREET · DRAG</div></div>
+</div>
+<figure style="margin: 48px 0 0">
+<img width="1680" height="610" src="Images/render_front_race.jpg" alt="El RaceLogger de frente: carcasa de aluminio plateado, la pantalla con la página RACE (delta −3,29 en verde, vuelta 3, sectores) y el mando a la derecha">
+<figcaption style="margin-top: 12px; font-size: 14px; color: #8E8E94">Render del diseño final, con la pantalla tal como es hoy. Los prototipos que funcionan ahora llevan una carcasa impresa en 3D.</figcaption>
+</figure>
+</section>
+
+<!-- what it is -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">QUÉ ES</div>
+<h2 style="margin: 12px 0 0; max-width: 860px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; color: #FFFFFF">Un instrumento para el coche, pensado para mirarlo de reojo</h2>
+<p style="margin: 20px 0 0; max-width: 760px">Lo diseñamos y lo fabricamos en NANO, en Valencia, donde hasta ahora hacíamos instrumentos de audio. Es pequeño, se lee de un vistazo y pide poco al conductor: lo enciendes, reconoce el circuito y cronometra cada vuelta solo.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; margin-top: 44px">
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FF514A">01</div><h3 style="margin: 10px 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">Va en el parabrisas</h3><p style="margin: 0; font-size: 16px">Colgado de una ventosa, de cara al conductor, con la antena GPS dentro. Si lo montas al revés, la imagen se da la vuelta sola.</p></div>
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FF514A">02</div><h3 style="margin: 10px 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">Un solo mando</h3><p style="margin: 0; font-size: 16px">Girar cambia de página, pulsar elige, mantener vuelve atrás. Ni pantalla táctil ni botones pequeños.</p></div>
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FF514A">03</div><h3 style="margin: 10px 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">Lee el coche</h3><p style="margin: 0; font-size: 16px">Con un lector OBD Bluetooth en la toma del coche: revoluciones, acelerador y temperaturas de agua, aceite y admisión. Sin él, todo lo del GPS y el acelerómetro funciona igual.</p></div>
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FF514A">04</div><h3 style="margin: 10px 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">Lo graba todo</h3><p style="margin: 0; font-size: 16px">Cada sesión se queda en su memoria: la posición 25 veces por segundo, las fuerzas G y los datos del coche. Pasa al ordenador por el USB-C, como un disco.</p></div>
+</div>
+</section>
+
+<!-- how it is used -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">CÓMO SE USA</div>
+<h2 style="margin: 12px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; color: #FFFFFF">Encender, elegir, conducir</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px; margin-top: 44px">
+<div style="display: flex; flex-direction: column; gap: 16px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 10px"><img loading="lazy" width="1284" height="426" src="Images/startup_ready.png" alt="Pantalla de arranque con el botón LET'S GO entre dos banderas a cuadros"></div></div><div><h3 style="margin: 0 0 6px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF"><span style="color: #FF514A">1</span> · Enciendes</h3><p style="margin: 0; font-size: 16px">Busca satélites y el lector del coche, y te avisa cuando está listo: LET'S GO.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 10px"><img loading="lazy" width="1284" height="426" src="Images/menu_track.png" alt="Menú con cinco iconos: TRACK, STREET, DRAG, HISTORY y SETTINGS"></div></div><div><h3 style="margin: 0 0 6px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF"><span style="color: #FF514A">2</span> · Eliges el modo</h3><p style="margin: 0; font-size: 16px">TRACK, STREET o DRAG. En el mismo menú, el historial de sesiones y los ajustes.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 10px"><img loading="lazy" width="1284" height="426" src="Images/track_detected.png" alt="Circuito detectado: CHESTE, Circuit Ricardo Tormo, con su trazado, la mejor vuelta y el botón START"></div></div><div><h3 style="margin: 0 0 6px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF"><span style="color: #FF514A">3</span> · A rodar</h3><p style="margin: 0; font-size: 16px">En el circuito sabe dónde estás y te lo propone con tu mejor vuelta. START, y cada vuelta se cronometra sola.</p></div></div>
+</div>
+</section>
+
+<!-- TRACK -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h2 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(48px, 6vw, 72px); line-height: 1; color: #FFFFFF">TRACK</h2><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">MODO 1 · EN CIRCUITO</div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px 48px; margin-top: 24px">
+<p style="margin: 0">Vueltas, delta en directo y sectores. Conoce 29 circuitos de España, 24 de coches y 5 de karts, con su trazado y su línea de meta. En cualquier otro sitio, NEW TRACK encuentra la meta en la primera vuelta, o la pones tú pulsando el mando, y lo guardas con su nombre.</p>
+<p style="margin: 0">El delta se mide contra tu mejor vuelta de la sesión, la mejor del día o tu récord en ese circuito con ese coche. Al cruzar la meta pita, y el pitido ya te dice cómo ha ido la vuelta.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 40px 32px; margin-top: 48px">
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/race.png" alt="Página RACE: delta −3,29 en verde, vuelta 3 en 1:13.6, prevista 2:09.48 y los sectores"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">1 · RACE</div><p style="margin: 4px 0 0; font-size: 16px">El delta en grande, la vuelta en curso, la vuelta prevista y los sectores, en verde si ganas y en rojo si pierdes.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/laps.png" alt="Página LAPS: la última vuelta 2:12.77 con NEW BEST, los cuatro sectores y la vuelta ideal"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">2 · LAPS</div><p style="margin: 4px 0 0; font-size: 16px">La vuelta que acabas de dar y sus sectores. Sale sola al cruzar la meta, y abajo la vuelta ideal: tus mejores sectores sumados.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/trace.png" alt="Página TRACE: la velocidad de esta vuelta contra la de referencia y el delta acumulado"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">3 · TRACE</div><p style="margin: 4px 0 0; font-size: 16px">Tu velocidad contra la de tu vuelta de referencia a lo largo de la vuelta, y dónde vas ganando o perdiendo tiempo.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/dash.png" alt="Página DASH: velocidad 74 km/h, 2600 rpm, la bola de G, temperaturas de agua, aceite y admisión, acelerador y freno"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">4 · DASH</div><p style="margin: 4px 0 0; font-size: 16px">Velocidad, revoluciones con su barra, la bola de fuerzas G, las temperaturas del motor, el acelerador y el freno.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/track.png" alt="Página TRACK: el mapa de Cheste con la vuelta coloreada, la bola de G y las últimas vueltas"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">5 · TRACK</div><p style="margin: 4px 0 0; font-size: 16px">El mapa del circuito con la vuelta coloreada por sectores, dónde estás, las fuerzas G y tus últimas vueltas.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/session.png" alt="Página SESSION: 9:20 en pista, velocidad máxima, G máxima, vueltas, mejor, ideal, hoy y récord"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">6 · SESSION</div><p style="margin: 4px 0 0; font-size: 16px">Cómo va la tanda: tiempo en pista, velocidad y G máximas, mejor vuelta, ideal, mejor del día y récord.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/data.png" alt="Página DATA: doce cifras, de la velocidad y las revoluciones a la G máxima y la velocidad máxima"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">7 · DATA</div><p style="margin: 4px 0 0; font-size: 16px">Doce cifras a la vez, para cuando lo quieres ver todo.</p></div></div>
+<div class="ch" style="background: #141417; padding: 28px 28px 30px; align-self: start"><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">Y EN TODAS LAS PÁGINAS</div><ul style="margin: 12px 0 0; padding-left: 20px; font-size: 16px; display: flex; flex-direction: column; gap: 8px"><li>SHIFT en la cabecera al régimen que elijas.</li><li>Alarmas de temperatura de agua y aceite.</li><li>Récords por circuito y por coche: el garaje guarda varios coches.</li><li>Las vueltas de boxes, marcadas aparte.</li></ul></div>
+</div>
+</section>
+
+<!-- STREET -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h2 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(48px, 6vw, 72px); line-height: 1; color: #FFFFFF">STREET</h2><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">MODO 2 · EN LA CALLE</div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px 48px; margin-top: 24px">
+<p style="margin: 0">Para cuando no estás en un circuito pero quieres ver qué hace el coche: el viaje, el último minuto en gráficas, el rumbo y la altura, y un aviso si pasas de la velocidad que elijas.</p>
+<p style="margin: 0">Y tramos cronometrados a mano: pulsas al empezar y al acabar, y te da el tiempo, la distancia, las medias, la G máxima y lo que has subido. Se guardan como una sesión más.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 40px 32px; margin-top: 48px">
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/stage_running.png" alt="Página STAGE con un tramo en marcha: 1:00.02, G máxima, desnivel, distancia, velocidad, media y máxima, y el botón STOP"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">1 · STAGE</div><p style="margin: 4px 0 0; font-size: 16px">Tramos a mano: START y STOP con el mando. Mientras corre, la G máxima y el desnivel se van poniendo al día.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/trends.png" alt="Página TRENDS: gráficas del último minuto de velocidad y revoluciones, y de acelerador y freno"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">3 · TRENDS</div><p style="margin: 4px 0 0; font-size: 16px">El último minuto en gráficas: la velocidad con las revoluciones, y el acelerador y el freno.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/road.png" alt="Página ROAD: la brújula con el rumbo, la altura, el desnivel acumulado y el perfil de los últimos 5 km"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">4 · ROAD</div><p style="margin: 4px 0 0; font-size: 16px">El rumbo, la altura, lo que llevas subido y el perfil de los últimos 5 km.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/trip.png" alt="Página TRIP: distancia, tiempo, media, velocidad máxima, G máxima y el último 80-120"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">5 · TRIP</div><p style="margin: 4px 0 0; font-size: 16px">El viaje: distancia, tiempo, media, velocidad y G máximas, y el 80-120, que se mide solo cada vez que lo haces.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/data_street.png" alt="Página DATA de STREET: doce cifras, con la altura, el rumbo y el viaje"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">6 · DATA</div><p style="margin: 4px 0 0; font-size: 16px">Las doce cifras a la vez, con la altura, el rumbo y el viaje.</p></div></div>
+<div class="ch" style="background: #141417; padding: 28px 28px 30px; align-self: start"><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">2 · DASH</div><p style="margin: 12px 0 0; font-size: 16px">El mismo DASH de TRACK. En la calle, además, la velocidad se pone en rojo si pasas del aviso que hayas puesto, y la cabecera dice ENGINE COLD mientras el motor está frío.</p></div>
+</div>
+</section>
+
+<!-- DRAG -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h2 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(48px, 6vw, 72px); line-height: 1; color: #FFFFFF">DRAG</h2><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">MODO 3 · ACELERACIONES Y FRENADAS</div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px 48px; margin-top: 24px">
+<p style="margin: 0">Paras el coche, esperas a READY y sales: mide solo, desde que el coche pasa de 0,8 km/h y sin rollout, el criterio de Racelogic. Te da el 0-50, 0-100, 0-150, 0-200 y así cada 50 km/h, el 100-200, el cuarto de milla con su velocidad y la velocidad máxima. Las marcas aparecen a medida que las alcanzas.</p>
+<p style="margin: 0">En la prueba de frenada eliges desde qué velocidad, aceleras hasta pasarla y frenas: tiempo, distancia y G máxima. Cada coche guarda su mejor 0-100.</p>
+</div>
+<div class="ch8" style="margin-top: 28px; background: #1A1012; padding: 14px 18px; font-size: 16px; color: #E6E6EA"><span style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; letter-spacing: 0.12em; color: #FF7466">OJO · </span>Las aceleraciones y las frenadas, solo en circuito o en un sitio cerrado al tráfico.</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 40px 32px; margin-top: 48px">
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/accel_ready.png" alt="DRAG esperando la salida: READY en rojo, LAUNCH TO START, velocidad 0"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">READY</div><p style="margin: 4px 0 0; font-size: 16px">Parado y listo: la siguiente salida empieza a medir sola.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/accel_running.png" alt="DRAG en marcha: 124 km/h, tiempo 9,00 s, 0-100 en 6,44 s, la siguiente marca 0-150 y el 0-50 en 2,36 s"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">EN MARCHA</div><p style="margin: 4px 0 0; font-size: 16px">La velocidad, el tiempo, la última marca en grande y la siguiente que te queda.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/accel_done.png" alt="DRAG terminado: nueve casillas con 0-50, 0-100, 0-150, cuarto de milla, 0-200, 100-200, velocidad en el cuarto de milla y velocidad máxima"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">TERMINADA</div><p style="margin: 4px 0 0; font-size: 16px">Todas las marcas de la pasada, en el orden en que llegaron.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div class="ch8" style="background: #2A2A2E; padding: 1px"><div class="ch8" style="background: #000000; padding: 12px"><img loading="lazy" width="1284" height="426" src="Images/brake_done.png" alt="Frenada terminada: desde 150 km/h, 4,33 s, 90,4 m y 0,98 G de pico"></div></div><div><div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; color: #FF514A">FRENADA</div><p style="margin: 4px 0 0; font-size: 16px">Desde la velocidad que elegiste: el tiempo, los metros y la G de pico.</p></div></div>
+</div>
+</section>
+
+<!-- hardware -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">EL APARATO</div>
+<h2 style="margin: 12px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; color: #FFFFFF">Lo que lleva dentro</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 40px 56px; margin-top: 40px; align-items: start">
+<figure style="margin: 0"><img loading="lazy" width="1460" height="820" src="Images/render_34_track.jpg" alt="El RaceLogger de tres cuartos, con la página TRACK en pantalla, el mando y el USB-C en el lateral"><figcaption style="margin-top: 12px; font-size: 14px; color: #8E8E94">Render del acabado previsto: aluminio mecanizado plateado, con los cantos achaflanados, como el ISO-F1 de NANO Performance.</figcaption></figure>
+<table class="t" style="font-size: 16px">
+<tbody>
+<tr><th scope="row" style="width: 34%; padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">TAMAÑO</th><td style="width: 66%; color: #E6E6EA">108 × 37,5 × 21,8 mm, más el mando</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">PANTALLA</th><td style="color: #E6E6EA">2,66″, 428 × 142 píxeles, con cristal pegado por fuera</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">GPS</th><td style="color: #E6E6EA">u-blox NEO-M9N, 25 posiciones por segundo, con la antena dentro</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">ACELERÓMETRO</th><td style="color: #E6E6EA">LSM6DS3TR: fuerzas G y frenada; se nivela solo</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">PROCESADOR</th><td style="color: #E6E6EA">ESP32-S3, con Bluetooth</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">COCHE</th><td style="color: #E6E6EA">Un lector OBD Bluetooth (ELM327 BLE); probado con un Veepeak OBDCheck BLE+</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">MEMORIA</th><td style="color: #E6E6EA">Interna; una hora de sesión ocupa unos 11 MB</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">ALIMENTACIÓN</th><td style="color: #E6E6EA">USB-C a 5 V, de un cargador de mechero, y batería de 500 mAh</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">SONIDO</th><td style="color: #E6E6EA">Zumbador: pitidos de vuelta y avisos</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">MONTAJE</th><td style="color: #E6E6EA">Ventosa al parabrisas; roscas de 1/4″ debajo y detrás</td></tr>
+<tr><th scope="row" style="padding-right: 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.12em; color: #8E8E94">CARCASA</th><td style="color: #E6E6EA">Prototipos impresos en 3D; la versión final, en aluminio</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- around the device -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">ADEMÁS DEL APARATO</div>
+<h2 style="margin: 12px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; color: #FFFFFF">Las sesiones, en el ordenador</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 40px">
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><h3 style="margin: 0 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF">Un visor que va dentro</h3><p style="margin: 0; font-size: 16px">En HISTORY › USB DRIVE el aparato se conecta al ordenador como un disco, y en él está la página que abre las sesiones: vueltas, sectores, mapa y gráficas. También está aquí. Sin internet: nada sale del ordenador.</p><p style="margin: 14px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 16px"><a href="viewer/">Abrir el visor →</a></p></div>
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><h3 style="margin: 0 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF">Comparar con otros</h3><p style="margin: 0; font-size: 16px">Abre las grabaciones de Dragy, RaceChrono o VBOX y las pone al lado de las suyas, vuelta a vuelta. Exporta a CSV, a VBO para Circuit Tools y a GPX.</p></div>
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><h3 style="margin: 0 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF">Se actualiza desde la web</h3><p style="margin: 0; font-size: 16px">Con Chrome o Edge y el cable USB, desde esta misma web. Se mantienen los ajustes y los coches.</p><p style="margin: 14px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 16px"><a href="update/">Actualizar el RaceLogger →</a></p></div>
+<div class="ch" style="background: #141417; padding: 26px 24px 28px"><h3 style="margin: 0 0 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 21px; color: #FFFFFF">A tu manera</h3><p style="margin: 0; font-size: 16px">Varios coches, cada uno con sus récords y sus alarmas. Kilómetros o millas, °C o °F, doce colores, y un brillo que sigue al sol.</p></div>
+</div>
+<p style="margin: 28px 0 0; max-width: 760px; font-size: 16px; color: #8E8E94">En desarrollo: vídeos con los datos encima, hechos a partir de la sesión grabada, con el mismo delta y los mismos tiempos que viste en la pantalla.</p>
+</section>
+
+<!-- help us test it -->
+<section style="padding: 88px 0; border-top: 1px solid #1E1E24">
+<div class="ch" style="background: #FF514A; padding: 2px"><div class="ch" style="background: #121214; padding: clamp(28px, 5vw, 56px)">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.2em; color: #FF514A">AYÚDANOS A PROBARLO</div>
+<h2 style="margin: 12px 0 0; max-width: 860px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; color: #FFFFFF">Ya funciona. Ahora tiene que usarlo más gente</h2>
+<p style="margin: 20px 0 0; max-width: 760px">Hay prototipos funcionando, probados en carretera y en una tanda en el Circuit Ricardo Tormo, en Cheste. Para que sea un buen producto hace falta rodarlo en más coches, en más circuitos y con más gente que no seamos nosotros.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px 56px; margin-top: 36px">
+<div><h3 style="margin: 0 0 12px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">Qué buscamos</h3><ul style="margin: 0; padding-left: 20px; font-size: 16px; display: flex; flex-direction: column; gap: 10px"><li>Tandas en circuito, en el que sea: en los de la lista y en los que no están.</li><li>Coches distintos con un lector OBD Bluetooth, para ver qué datos da cada uno.</li><li>Aceleraciones y frenadas en un sitio cerrado. Si tienes un Dragy u otro medidor, llévalo a la vez para comparar.</li><li>El uso de cada día: cómo se lee con sol, el montaje, la batería, lo que no se entiende.</li></ul></div>
+<div><h3 style="margin: 0 0 12px; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">Qué te pedimos</h3><ul style="margin: 0; padding-left: 20px; font-size: 16px; display: flex; flex-direction: column; gap: 10px"><li>Que nos pases las sesiones: salen por el USB en un momento.</li><li>Que nos cuentes lo que falla, lo que no entiendes y lo que echas en falta.</li><li>Un poco de paciencia: es un prototipo y todavía cambia cada semana.</li></ul></div>
+</div>
+<p style="margin: 36px 0 0; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 22px; color: #FFFFFF">¿Te apuntas? Escribe a Jorge: <a href="mailto:jorge@nanoindustri.es?subject=Probar%20el%20RaceLogger">jorge@nanoindustri.es</a></p>
+</div></div>
+</section>
+
+<!-- footer -->
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 32px 0 48px; border-top: 1px solid #1E1E24; font-size: 14px; color: #8E8E94">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; letter-spacing: 0.16em; color: #C9C9CE">NANO MOTORSPORT · NANO INDUSTRIES · VALENCIA</div>
+<div>Prototipo, diciembre de 2026: las pantallas y los datos pueden cambiar. Circuitos © colaboradores de OpenStreetMap (ODbL).</div>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

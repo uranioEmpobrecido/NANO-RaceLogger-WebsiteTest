@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANO RaceLogger</title>
+<style>/* NANO-RaceLogger viewer - the look of the device: black, thin grey rules, ICE for what matters, mint and coral for time
+   gained and lost (Software/Firmware/Core/rl_draw.h) */
+:root {
+  --bg: #000; --panel: #0b0b0e; --track: #1e1e24; --line: #2e2e34; --line2: #48484c;
+  --ink: #fff; --dim: #d2d2d6; --off: #8e8e94; --acc: #afdcfa; --b: #ffa21f; --gain: #4df2b0; --loss: #ff7466; --c: #c79bff;
+  --cham: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.cap { text-transform: uppercase; letter-spacing: .08em; }
+
+/* ---- the bar on top */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+       height: 52px; padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line2); }
+.brand { display: flex; align-items: center; gap: 10px; letter-spacing: .14em; font-size: 13px; }
+.brand b { font-weight: 800; }
+.brand span:last-child { color: var(--dim); }
+.flag { width: 18px; height: 18px; background: conic-gradient(var(--acc) 25%, #000 0 50%, var(--acc) 0 75%, #000 0) 0 0 / 9px 9px; clip-path: var(--cham); }
+.tools { display: flex; align-items: center; gap: 12px; }
+.btn { white-space: nowrap; border: 0; padding: 8px 16px; background: var(--track); color: var(--ink); font-weight: 700; font-size: 12px; letter-spacing: .1em; cursor: pointer; clip-path: var(--cham); }
+.btn:hover { background: #2a2a32; }
+.btn.primary { background: var(--acc); color: #000; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 6px 11px; font-size: 11px; }
+.link { background: none; border: 0; padding: 0; color: var(--acc); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.seg { display: flex; border: 1px solid var(--line2); }
+.seg button { background: none; border: 0; padding: 6px 10px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--off); cursor: pointer; }
+.seg button.on { background: var(--ink); color: #000; }
+
+/* ---- the page under it */
+main { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100% - 52px); }
+.welcome { grid-column: 1 / -1; max-width: 680px; margin: 9vh auto 40px; padding: 0 24px; }
+.welcome h1 { font-size: 30px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 28px; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 28px; }
+.steps li { counter-increment: s; position: relative; padding: 14px 0 14px 54px; border-top: 1px solid var(--line); color: var(--dim); font-size: 16px; }
+.steps li:last-child { border-bottom: 1px solid var(--line); }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 11px; width: 30px; height: 30px; display: grid; place-items: center;
+                    background: var(--acc); color: #000; font-weight: 800; clip-path: var(--cham); }
+.steps b { color: var(--ink); font-weight: 600; }
+.note { color: var(--off); font-size: 13px; margin: 0 0 10px; }
+.pick { margin: 0 0 30px; padding: 22px 0 4px 54px; }
+.btn.big { padding: 16px 30px; font-size: 15px; letter-spacing: .12em; }
+.hint { color: var(--dim); font-size: 14px; margin: 14px 0 0; }
+.hint b { color: var(--ink); font-weight: 600; }
+.hint .link { font-size: 14px; }
+
+/* ---- the sessions */
+.list { border-right: 1px solid var(--line2); overflow-y: auto; max-height: calc(100vh - 52px); position: sticky; top: 52px; }
+.list h2 { margin: 0; padding: 16px 18px 10px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--off); display: flex; justify-content: space-between; }
+.item { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 12px 18px 13px; cursor: pointer; }
+.item:hover { background: var(--panel); }
+.item.on { background: var(--track); box-shadow: inset 3px 0 0 var(--acc); }
+.item .r1, .item .r2 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.item .name { font-size: 16px; font-weight: 700; letter-spacing: .02em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .fig { font-size: 16px; font-weight: 600; white-space: nowrap; flex: none; }
+.item .r2 { margin-top: 3px; color: var(--off); font-size: 12px; }
+.item .r2 span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .r2 span:last-child { flex: none; }
+.tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .12em; padding: 2px 6px; margin-right: 8px; vertical-align: 2px; background: var(--track); color: var(--dim); clip-path: var(--cham); }
+.tag.k0 { background: var(--acc); color: #000; }
+.tag.k2 { background: var(--b); color: #000; }
+.tag.k3 { background: var(--c); color: #000; }                 /* another device's recording (a VBO) */
+
+/* ---- a session */
+.view { padding: 22px 26px 60px; min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line2); }
+.head h1 { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: .02em; }
+.head .sub { color: var(--dim); font-size: 14px; margin-top: 4px; }
+.head .meta { color: var(--off); font-size: 13px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.head .meta b { color: var(--dim); font-weight: 600; }
+.big { text-align: right; flex: none; }
+.big .l { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--off); }
+.big .v { font-size: 44px; line-height: 1.05; font-weight: 700; color: var(--acc); }
+.big .s { font-size: 12px; color: var(--off); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; margin-top: 20px; align-items: start; }
+.tablewrap { overflow-x: auto; }
+@media (max-width: 1360px) { .grid2 { grid-template-columns: 1fr; } }   /* the laps need their width: the map goes under them */
+@media (max-width: 1100px) { main { grid-template-columns: 240px 1fr; } }
+.panel { border: 1px solid var(--line2); background: var(--panel); min-width: 0; }
+.panel > h3 { margin: 0; padding: 10px 14px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--off); border-bottom: 1px solid var(--line);
+              display: flex; align-items: center; gap: 10px; }
+.panel > h3 .hint { margin-left: auto; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--off); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.stats div { padding: 12px 14px; border-right: 1px solid var(--line); }
+.stats .l { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--off); }
+.stats .v { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.stats .v small { font-size: 12px; color: var(--off); font-weight: 500; margin-left: 3px; }
+
+/* the laps */
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--off); text-align: right; padding: 8px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+tr.lap { cursor: pointer; }
+tr.lap:hover td { background: #121218; }
+tr.best td.t { color: var(--acc); font-weight: 700; }
+tr.pit td { color: var(--off); }
+td.sb { color: var(--acc); }
+td.gain { color: var(--gain); } td.loss { color: var(--loss); }
+td.muted, .muted { color: var(--off); }
+.ab { display: inline-flex; gap: 4px; margin-right: 8px; vertical-align: 1px; }
+.ab i { width: 18px; height: 18px; display: inline-grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; color: var(--off);
+        border: 1px solid var(--line2); cursor: pointer; }
+.ab i.a.on { background: var(--acc); border-color: var(--acc); color: #000; }
+.ab i.b.on { background: var(--b); border-color: var(--b); color: #000; }
+tr.ideal td { color: var(--off); border-bottom: 0; }
+
+/* the map and the charts */
+.map { position: relative; height: 380px; overflow: hidden; }
+.map canvas, .chart canvas { display: block; width: 100%; height: 100%; }
+.legend { position: absolute; left: 12px; bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--off); pointer-events: none; }
+.legend .ramp { width: 120px; height: 6px; }
+.maphint { position: absolute; right: 12px; bottom: 10px; font-size: 11px; color: var(--off); pointer-events: none; }
+.charts { margin-top: 22px; }
+.chart { position: relative; height: 150px; border-top: 1px solid var(--line); }
+.chart.tall { height: 210px; }
+.chart:first-child { border-top: 0; }
+.readout { position: absolute; left: 56px; top: 6px; font-size: 11px; color: var(--off); pointer-events: none; display: flex; gap: 14px; white-space: nowrap; }
+.readout b { font-weight: 700; letter-spacing: .12em; color: var(--dim); }
+.readout .a { color: var(--acc); } .readout .bb { color: var(--b); } .readout .g { color: var(--gain); } .readout .l { color: var(--loss); }
+.exports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line2); }
+.exports .l { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--off); margin-right: 6px; }
+.exports .hint { color: var(--off); font-size: 12px; margin-left: 8px; }
+.empty { padding: 26px 14px; color: var(--off); }
+
+/* dropping files, and a word for a moment */
+.drop { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .82); display: grid; place-items: center; }
+.drop div { border: 2px dashed var(--acc); color: var(--acc); padding: 40px 60px; font-size: 20px; font-weight: 700; letter-spacing: .08em; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 11; background: var(--track); color: var(--ink); padding: 10px 16px;
+         font-size: 13px; clip-path: var(--cham); }
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; row-gap: 10px; }                        /* the brand on one line, the buttons under it */
+  .tools { width: 100%; gap: 8px; }
+  .tools .btn { white-space: nowrap; padding: 8px 12px; }
+  .tools #open { margin-left: auto; }
+  main { grid-template-columns: 1fr; }
+  .list { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line2); }
+  .view { padding: 16px 14px 40px; }
+  .head { flex-direction: column; align-items: flex-start; }
+  .big { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="flag" aria-hidden="true"></span><b>NANO</b><span>RACELOGGER</span></div>
+  <div class="tools">
+    <div class="seg" id="units" role="group" aria-label="Units">
+      <button type="button" data-u="0">KM/H</button><button type="button" data-u="1">MPH</button>
+    </div>
+    <button type="button" class="btn" id="openVbo" title="Recordings from another device (Dragy, RaceChrono, VBOX…), added to the list">ADD VBO</button>
+    <button type="button" class="btn primary" id="open" title="Choose the RACELOGGER drive (or its RL folder) to see its sessions">CHOOSE DRIVE</button>
+    <input type="file" id="pickDir" webkitdirectory directory multiple hidden>
+    <input type="file" id="pickFiles" multiple hidden accept=".LOG,.SUM,.BST,.VBO,.log,.sum,.bst,.vbo">
+    <input type="file" id="pickVbo" multiple hidden accept=".vbo,.VBO">
+  </div>
+</header>
+
+<main id="app">
+  <section id="welcome" class="welcome">
+    <h1>Your sessions, from the RaceLogger</h1>
+    <ol class="steps">
+      <li><b>On the RaceLogger</b> open HISTORY and choose <b>USB DRIVE</b>.</li>
+      <li><b>Connect it to this computer</b> with a USB cable. A drive called <b>RACELOGGER</b> appears.</li>
+      <li><b>Choose that drive here:</b> press the button below and pick <b>RACELOGGER</b> in the window that opens.</li>
+    </ol>
+    <div class="pick">
+      <button type="button" class="btn primary big" id="openBig">CHOOSE THE RACELOGGER DRIVE</button>
+      <p class="hint" id="pickHint">In the window that opens, click <b>RACELOGGER</b>, then confirm.</p>
+      <p class="hint">Or drop its <b>RL</b> folder onto this page · <button type="button" class="link" id="openFiles">open single files instead</button></p>
+    </div>
+    <p class="note">Everything stays on this computer: the page reads the files where they are and sends nothing anywhere. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
+    <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the RaceLogger recorded the same laps, the two are set side by side lap by lap.</p>
+  </section>
+  <aside id="list" class="list" hidden></aside>
+  <section id="view" class="view" hidden></section>
+</main>
+
+<div id="drop" class="drop" hidden><div>Drop the RL folder or VBO files here</div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>/* NANO-RaceLogger viewer - the data: reading the device's files (FILE_FORMAT.md), the laps (the device's own lap timer,
+ * as WebAssembly: Core/viewer_core.c), distances, deltas, DRAG's runs, and the exports. No page here: the same file runs
+ * in the browser and in Node (Tools/test_data.js). */
+const RL = (() => {
+  'use strict';
+  let wasm = null, mem = null;
+
+  async function init(wasmBytes) {
+    const nanmin = (a, b) => (isNaN(a) ? b : isNaN(b) ? a : Math.min(a, b));
+    const nanmax = (a, b) => (isNaN(a) ? b : isNaN(b) ? a : Math.max(a, b));
+    const env = { sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2,
+                  exp: Math.exp, log: Math.log, pow: Math.pow, hypot: Math.hypot, fmod: (a, b) => a % b,
+                  fminf: nanmin, fmaxf: nanmax, fmin: nanmin, fmax: nanmax };
+    const { instance } = await WebAssembly.instantiate(wasmBytes, { env });
+    wasm = instance.exports; mem = wasm.memory;
+  }
+  const u8 = () => new Uint8Array(mem.buffer);
+  function cstr(p) { if (!p) return ''; const b = u8(); let e = p; while (b[e]) e++; return new TextDecoder().decode(b.subarray(p, e)); }
+  function put(arr) { const p = wasm.vc_alloc(arr.byteLength); u8().set(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), p); return p; }
+  function putStr(s) { const b = new TextEncoder().encode(s + '\0'); const p = wasm.vc_alloc(b.length); u8().set(b, p); return p; }
+
+  /* ---------------------------------------------------------------- the files */
+  function text(dv, off, n) { let s = ''; for (let i = 0; i < n; i++) { const c = dv.getUint8(off + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); }
+  function magic(dv, m) { return dv.byteLength >= 16 && text(dv, 0, 4) === m && dv.getUint32(4, true) === 1; }
+
+  function readSum(buf) {
+    const dv = new DataView(buf);
+    if (!magic(dv, 'RSUM')) return null;
+    const n = dv.getUint32(8, true), b = 16;
+    if (n < 220 || dv.byteLength < 16 + n) return null;
+    const f = (o) => (o + 4 <= n ? dv.getFloat32(b + o, true) : 0), i = (o) => (o + 4 <= n ? dv.getInt32(b + o, true) : 0);
+    const s = { date: text(dv, b, 8), track: text(dv, b + 8, 12), laps: i(20), bestLap: i(24), lap0: i(28), lapTimes: [],
+                best: f(192), vmax: f(196), gmax: f(200), duration: f(204), kind: i(208), dist: f(212), climb: f(216),
+                car: n >= 231 ? text(dv, b + 220, 11) : '', carUid: n >= 234 ? dv.getUint16(b + 232, true) : 0,
+                unit: n >= 235 ? dv.getInt8(b + 234) : 0, runs: i(236), stops: i(240), acc: [], acc100200: f(284), qm: f(288), qmSpeed: f(292),
+                brTarget: i(296), brDist: f(300), brTime: f(304),
+                utc: n >= 312 ? dv.getUint32(b + 308, true) : 0, utcT: f(312) };   /* from 16g: the UTC second at the session time utcT; 0 = not known */
+    if (n >= 337 && dv.getUint8(b + 316)) s.car = text(dv, b + 316, 21);          /* from 16g: the car's whole name (car keeps its first 10 letters) */
+    /* from 18e: the line of a track that is not in the table. lineKind 1 found by driving, 2 put by hand, 3 one of MY TRACKS (then
+       track is its name); 0 = the table's track, or none */
+    s.lineKind = n >= 392 ? dv.getInt8(b + 337) : 0;
+    if (s.lineKind > 0) {
+      s.lineKart = dv.getInt8(b + 338); s.lineHdg = f(344); s.lineKmh = f(348); s.lineLenKm = f(352);
+      s.line = [0, 1, 2, 3].map((k) => dv.getFloat64(b + 360 + 8 * k, true));        /* lat, lon of one end, then of the other */
+    }
+    for (let k = 0; k < Math.min(40, s.laps - s.lap0); k++) s.lapTimes.push(f(32 + 4 * k));
+    for (let k = 0; k < 10; k++) s.acc.push(f(244 + 4 * k));
+    return s;
+  }
+
+  /* LOG: the three kinds of record into columns. Records follow one another with no padding */
+  function readLog(buf) {
+    const dv = new DataView(buf);
+    if (!magic(dv, 'RLOG')) return null;
+    const gs = dv.getUint32(8, true) & 0xffff, is = dv.getUint32(8, true) >>> 16, cs = dv.getUint32(12, true);
+    if (gs < 42 || is < 16 || cs < 28) return null;
+    let ng = 0, ni = 0, nc = 0, p = 16;
+    while (p < dv.byteLength) {                              /* count first, so that the columns are typed arrays */
+      const t = dv.getUint8(p), n = t === 71 ? gs : t === 73 ? is : t === 67 ? cs : -1;
+      if (n < 0 || p + 1 + n > dv.byteLength) break;
+      if (t === 71) ng++; else if (t === 73) ni++; else nc++;
+      p += 1 + n;
+    }
+    const end = p;
+    const G = { t: new Float64Array(ng), lat: new Float64Array(ng), lon: new Float64Array(ng), spd: new Float32Array(ng), course: new Float32Array(ng),
+                hacc: new Float32Array(ng), alt: new Float32Array(ng), sats: new Uint8Array(ng), ok: new Uint8Array(ng) };
+    const I = { t: new Float64Array(ni), gx: new Float32Array(ni), gy: new Float32Array(ni), gz: new Float32Array(ni) };   /* gz: the vertical (19f), NaN before */
+    const C = { t: new Float64Array(nc), rpm: new Float32Array(nc), thr: new Float32Array(nc), cool: new Float32Array(nc), oil: new Float32Array(nc), intake: new Float32Array(nc) };
+    let a = 0, b = 0, c = 0; p = 16;
+    while (p < end) {
+      const t = dv.getUint8(p), o = p + 1;
+      if (t === 71) {
+        G.t[a] = dv.getFloat64(o, true); G.lat[a] = dv.getFloat64(o + 8, true); G.lon[a] = dv.getFloat64(o + 16, true);
+        G.spd[a] = dv.getFloat32(o + 24, true); G.course[a] = dv.getFloat32(o + 28, true); G.hacc[a] = dv.getFloat32(o + 32, true);
+        G.alt[a] = dv.getFloat32(o + 36, true); G.sats[a] = dv.getUint8(o + 40); G.ok[a] = dv.getUint8(o + 41); a++; p = o + gs;
+      } else if (t === 73) {
+        I.t[b] = dv.getFloat64(o, true); I.gx[b] = dv.getFloat32(o + 8, true); I.gy[b] = dv.getFloat32(o + 12, true);
+        I.gz[b] = is >= 20 ? dv.getFloat32(o + 16, true) : NaN; b++; p = o + is;
+      } else {
+        C.t[c] = dv.getFloat64(o, true); C.rpm[c] = dv.getFloat32(o + 8, true); C.thr[c] = dv.getFloat32(o + 12, true);
+        C.cool[c] = dv.getFloat32(o + 16, true); C.oil[c] = dv.getFloat32(o + 20, true); C.intake[c] = dv.getFloat32(o + 24, true); c++; p = o + cs;
+      }
+    }
+    return { G, I, C, bytes: dv.byteLength, cut: end < dv.byteLength };
+  }
+
+  /* BST: its name from the track and the car (FNV-1a), and the record's bytes for the lap timer */
+  function bstName(track, carUid) {
+    let h = 2166136261 >>> 0;
+    const mix = (v) => { h ^= v; h = Math.imul(h, 16777619) >>> 0; };
+    for (let i = 0; i < Math.min(11, track.length); i++) mix(track.charCodeAt(i) & 255);
+    if (carUid) { mix(carUid & 255); mix(carUid >> 8); }
+    return 'T' + (h & 0xfffffff).toString(16).toUpperCase().padStart(7, '0') + '.BST';
+  }
+  function readBst(buf) {
+    const dv = new DataView(buf);
+    if (!magic(dv, 'RBST') || dv.getUint32(8, true) !== 19456 || dv.byteLength < 16 + 19456) return null;
+    return { bytes: new Uint8Array(buf, 16, 19456), track: text(dv, 16, 12), lap: dv.getFloat32(16 + 56, true) };
+  }
+
+  /* ---------------------------------------------------------------- the tracks the device knows */
+  function trackAt(p) {
+    if (!p) return null;
+    const o = new Float64Array(9), q = wasm.vc_alloc(72);
+    wasm.vc_track_dump(p, q); o.set(new Float64Array(mem.buffer, q, 9));
+    const n = o[8], op = wasm.vc_track_outline(p), outline = [];
+    if (op && n) { const a = new Int16Array(mem.buffer, op, n * 2); for (let i = 0; i < n; i++) outline.push([a[2 * i], a[2 * i + 1]]); }
+    return { name: cstr(wasm.vc_track_name(p)), full: cstr(wasm.vc_track_full(p)), latA: o[0], lonA: o[1], latB: o[2], lonB: o[3],
+             heading: o[4], lengthKm: o[5], kart: !!o[6], outline };
+  }
+  function tracks() { const out = []; for (let i = 0; i < wasm.vc_n_tracks(); i++) out.push(trackAt(wasm.vc_track(i))); wasm.vc_free_all(); return out; }
+
+  /* ---------------------------------------------------------------- a session's laps */
+  /* line: one put by hand on the map ({ lat, lon, hdg, kmh, kart }: MOVE THE LINE), or none: the summary's line if it kept one
+     (18e), else the table's track by its name, else the line found by driving as the device finds it */
+  function laps(log, sum, bst, line) {
+    const G = log.G, n = G.t.length;
+    wasm.vc_free_all();
+    if (line) wasm.vc_line_at(line.lat, line.lon, line.hdg, line.kmh, line.kart ? 1 : 0);
+    else if (sum && sum.lineKind > 0) { const q = sum.line;
+      wasm.vc_line_set(q[0], q[1], q[2], q[3], sum.lineHdg, sum.lineLenKm, sum.lineKmh, sum.lineKart, sum.lineKind === 3 ? putStr(sum.track) : 0); }
+    else wasm.vc_line_clear();
+    const pt = put(G.t), pla = put(G.lat), plo = put(G.lon), psp = put(G.spd), pok = put(G.ok);
+    const pname = putStr(sum ? sum.track : '');
+    const prec = bst ? put(bst.bytes) : 0;
+    const olap = wasm.vc_alloc(4 * n), olt = wasm.vc_alloc(4 * n), osec = wasm.vc_alloc(n);
+    wasm.vc_laps(pt, pla, plo, psp, pok, n, pname, 0, prec, bst ? bst.bytes.length : 0, olap, olt, osec);
+    const dump = wasm.vc_alloc(8 * 1200), k = wasm.vc_res_dump(dump), d = Array.from(new Float64Array(mem.buffer, dump, k));
+    let i = 0; const nSec = d[i++], nLaps = d[i++], bestLap = d[i++], given = d[i] === 2, learned = d[i++] === 1, recordUsed = !!d[i++], lat0 = d[i++], lon0 = d[i++];
+    const cuts = []; for (let c = 0; c < 3; c++) { cuts.push(d.slice(i, i + 4)); i += 4; }
+    const cross = d.slice(i, i + nLaps + 1); i += nLaps + 1;
+    const times = d.slice(i, i + nLaps); i += nLaps;
+    const secs = []; for (let L = 0; L < nLaps + 1; L++) { secs.push(d.slice(i, i + 4)); i += 4; }
+    const track = trackAt(wasm.vc_res_track());
+    const lapOf = new Int32Array(mem.buffer, olap, n).slice(), lapT = new Float32Array(mem.buffer, olt, n).slice(), secOf = new Int8Array(mem.buffer, osec, n).slice();
+    wasm.vc_free_all();
+    const list = [];
+    for (let L = 1; L <= nLaps; L++) list.push({ n: L, t0: cross[L - 1], t1: cross[L], time: times[L - 1], sectors: secs[L - 1].slice(0, nSec) });
+    return { track, nSec, bestLap, learned, given, byHand: !!line, recordUsed, lat0, lon0, cuts: cuts.slice(0, Math.max(0, nSec - 1)), laps: list, cross, lapOf, lapT, secOf };
+  }
+
+  /* ---------------------------------------------------------------- VBO: another device's recording (Racelogic's format)
+     Written by Racelogic's VBOX, Dragy Lap, RaceChrono, Circuit Tools and this viewer. A line "File created on dd/mm/yyyy at
+     hh:mm:ss", then sections: [header] the channels' names one a line, [laptiming] its gates, [column names], [data] one line
+     a sample, the values in the header's order separated by spaces. Positions in minutes, latitude + north, longitude + WEST;
+     time the UTC of the day, hhmmss.ss. Channels are found by their names, whatever the writer called them; what is not
+     there stays empty. Returns { log, sum, gates, info } shaped as readLog's and readSum's, or null */
+  function readVBO(src, fileName) {
+    const lines = src.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/), sec = {}, head = [];
+    let cur = null;
+    for (const raw of lines) {
+      const l = raw.trim(), m = /^\[(.+)\]$/.exec(l);
+      if (m) { cur = m[1].toLowerCase(); sec[cur] = []; continue; }
+      if (cur) { if (l || cur === 'channel units') sec[cur].push(l); } else if (l) head.push(l);
+    }
+    if (!sec.header || !sec.data) return null;
+    const names = sec.header.filter(Boolean).map((h) => h.toLowerCase());
+    const find = (...res) => { for (const re of res) { const i = names.findIndex((h) => re.test(h)); if (i >= 0) return i; } return -1; };
+    const iT = find(/^time$/, /^utc/, /time/), iLat = find(/^lat(itude)?$/, /^lat/), iLon = find(/^long(itude)?$/, /^lon/);
+    if (iT < 0 || iLat < 0 || iLon < 0) return null;
+    const iV = find(/^velocity/, /^speed/), iH = find(/^heading/, /^course/), iZ = find(/^height/, /^alt/), iS = find(/^sat/);
+    const iGx = find(/long.*acc/, /acc.*long/, /^ax$/), iGy = find(/lat.*acc/, /acc.*lat/, /^ay$/);
+    const iRpm = find(/rpm/, /engine.?speed/), iThr = find(/throttle/, /pedal/, /tps/), iCool = find(/coolant/, /water/);
+    const iOil = find(/oil.*temp/, /^oil/), iIat = find(/intake/, /iat/, /air.*temp/);
+    const vName = iV >= 0 ? names[iV] : '', vk = /mph/.test(vName) ? 0.44704 : /knot|kts/.test(vName) ? 0.514444 : /m\/s|mps/.test(vName) ? 1 : 1 / 3.6;
+    const rows = sec.data.filter(Boolean), n = rows.length;
+    const G = { t: new Float64Array(n), lat: new Float64Array(n), lon: new Float64Array(n), spd: new Float32Array(n), course: new Float32Array(n),
+                hacc: new Float32Array(n).fill(NaN), alt: new Float32Array(n).fill(NaN), sats: new Uint8Array(n), ok: new Uint8Array(n) };
+    const hasImu = iGx >= 0 || iGy >= 0, hasCar = iRpm >= 0 || iThr >= 0;
+    const I = { t: new Float64Array(hasImu ? n : 0), gx: new Float32Array(hasImu ? n : 0), gy: new Float32Array(hasImu ? n : 0) };
+    const C = { t: new Float64Array(hasCar ? n : 0), rpm: new Float32Array(hasCar ? n : 0).fill(NaN), thr: new Float32Array(hasCar ? n : 0).fill(NaN),
+                cool: new Float32Array(hasCar ? n : 0).fill(NaN), oil: new Float32Array(hasCar ? n : 0).fill(NaN), intake: new Float32Array(hasCar ? n : 0).fill(NaN) };
+    const num = (v) => { const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+    let k = 0, day = 0, prev = -1;
+    for (const r of rows) {
+      const c = r.split(/\s+/);
+      if (c.length < names.length - 1) continue;                /* a line cut short (a file still being written) */
+      const tt = c[iT], hh = +tt.slice(0, 2), mm = +tt.slice(2, 4), ss = parseFloat(tt.slice(4));
+      let t = hh * 3600 + mm * 60 + ss;
+      if (!isFinite(t)) continue;
+      if (prev >= 0 && t + day < prev - 43200) day += 86400;    /* past midnight */
+      t += day; prev = t;
+      const lat = num(c[iLat]) / 60, lon = -num(c[iLon]) / 60, sats = iS >= 0 ? (num(c[iS]) & 63) : 8;
+      G.t[k] = t; G.lat[k] = lat; G.lon[k] = lon; G.sats[k] = sats;
+      G.spd[k] = iV >= 0 ? Math.max(0, num(c[iV]) * vk) : 0; G.course[k] = iH >= 0 ? num(c[iH]) : NaN; G.alt[k] = iZ >= 0 ? num(c[iZ]) : NaN;
+      G.ok[k] = isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon) && sats >= 3 ? 1 : 0;
+      if (hasImu) { I.t[k] = t; I.gx[k] = iGx >= 0 ? num(c[iGx]) || 0 : 0; I.gy[k] = iGy >= 0 ? num(c[iGy]) || 0 : 0; }
+      if (hasCar) { C.t[k] = t; if (iRpm >= 0) C.rpm[k] = num(c[iRpm]); if (iThr >= 0) C.thr[k] = num(c[iThr]);
+                    if (iCool >= 0) C.cool[k] = num(c[iCool]); if (iOil >= 0) C.oil[k] = num(c[iOil]); if (iIat >= 0) C.intake[k] = num(c[iIat]); }
+      k++;
+    }
+    const cut = (o) => { for (const key in o) o[key] = o[key].slice(0, k); };   /* the lines that were read */
+    cut(G); if (hasImu) cut(I); if (hasCar) cut(C);
+    if (!k) return null;
+    /* the standard has the position in minutes. A writer that put degrees shows itself against the speed: the distance between
+       fixes comes out 60 times short. Then the positions are taken as degrees (the ones that were refused as off the earth too) */
+    let units = 'minutes';
+    if (iV >= 0) {
+      const kx = 111320 * Math.cos((G.lat[0] || 0) * Math.PI / 180);
+      let pos = 0, run = 0, pk = -1;
+      for (let q = 0; q < k; q++) {
+        if (!G.ok[q]) continue;
+        if (pk >= 0) { const dt = G.t[q] - G.t[pk]; if (dt > 0 && dt <= 2 && G.spd[q] > 3) { pos += Math.hypot((G.lon[q] - G.lon[pk]) * kx, (G.lat[q] - G.lat[pk]) * 110540); run += G.spd[q] * dt; } }
+        pk = q;
+      }
+      if (run > 200 && pos > 0 && pos / run < 1 / 20) {
+        units = 'degrees';
+        for (let q = 0; q < k; q++) {
+          G.lat[q] *= 60; G.lon[q] *= 60;
+          G.ok[q] = isFinite(G.lat[q]) && isFinite(G.lon[q]) && Math.abs(G.lat[q]) <= 90 && Math.abs(G.lon[q]) <= 180 && (G.lat[q] || G.lon[q]) && G.sats[q] >= 3 ? 1 : 0;
+        }
+      }
+    }
+    /* the day: the line "File created on 25/04/2026 at 10:21:33" (or "@"); the time of each sample is that day's UTC */
+    const dm = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(head.join(' ') || ''), MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const midnight = dm ? Date.UTC(+dm[3], +dm[2] - 1, +dm[1]) / 1000 : 0;
+    /* the gates it brings, longitude first: "Start +00037.565 +02369.123 +00037.570 +02369.110 ¬ Start / Finish" */
+    const gates = (sec.laptiming || []).map((g) => {
+      const m = /^(\w+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)\s*(?:\u00ac\s*(.*))?$/.exec(g);
+      return m ? { kind: m[1].toLowerCase(), lonA: -m[2] / 60, latA: m[3] / 60, lonB: -m[4] / 60, latB: m[5] / 60, name: (m[6] || m[1]).trim() } : null;
+    }).filter(Boolean);
+    if (units === 'degrees') for (const g of gates) { g.latA *= 60; g.lonA *= 60; g.latB *= 60; g.lonB *= 60; }
+    const comments = (sec.comments || []).join(' ');
+    const stem = (fileName || 'VBO').replace(/\.vbo$/i, '');
+    const source = /dragy/i.test(comments + ' ' + stem) ? 'DRAGY' : /racechrono/i.test(comments) ? 'RACECHRONO' : /nano racelogger/i.test(comments) ? 'RACELOGGER'
+                 : /vbox|racelogic/i.test(comments + ' ' + head.join(' ')) ? 'VBOX' : 'VBO';
+    const log = { G, I, C, bytes: src.length, cut: false, smoothN: 1 };   /* its G is already at the GPS's rate: no extra smoothing */
+    /* the summary: the track the car crossed the line of (the device's table), its laps by the device's own lap timer */
+    const sum = { date: '', track: '', laps: 0, bestLap: 0, best: 0, vmax: 0, gmax: 0, duration: 0, kind: 1, dist: 0, climb: 0, car: '', carUid: 0,
+                  unit: 0, runs: 0, stops: 0, acc: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], utc: 0, utcT: 0, lapTimes: [] };
+    let t0 = NaN, t1 = NaN;
+    for (let q = 0; q < k; q++) if (G.ok[q]) { if (isNaN(t0)) t0 = G.t[q]; t1 = G.t[q]; sum.vmax = Math.max(sum.vmax, G.spd[q]); }
+    sum.duration = isFinite(t1 - t0) ? t1 - t0 : 0;
+    {   /* its distance as the device adds it up (session(): the speed times the time), and its climb (rises of over 1 m) */
+      let pt = NaN, lo = NaN;
+      for (let q = 0; q < k; q++) {
+        if (!G.ok[q]) continue;
+        if (!isNaN(pt)) { const dt = G.t[q] - pt; if (dt > 0 && dt <= 2 && G.spd[q] > 0.5) sum.dist += G.spd[q] * dt; }
+        pt = G.t[q];
+        const z = G.alt[q]; if (isNaN(z)) continue;
+        if (isNaN(lo) || z < lo) lo = z; else if (z - lo > 1) { sum.climb += z - lo; lo = z; }
+      }
+    }
+    if (midnight) { sum.utc = Math.floor(midnight + t0); sum.utcT = sum.utc - midnight; const d = new Date(midnight * 1000); sum.date = d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+    if (hasImu) for (let q = 0; q < k; q++) sum.gmax = Math.max(sum.gmax, Math.hypot(I.gx[q], I.gy[q]));
+    wasm.vc_free_all();
+    let tp = wasm.vc_track_of(put(G.lat), put(G.lon), put(G.ok), k), lonEast = false;
+    if (!tp) {   /* the standard has the longitude positive to the west; a writer that put it positive to the east is found by its track */
+      const flip = Float64Array.from(G.lon, (x) => -x), tq = wasm.vc_track_of(put(G.lat), put(flip), put(G.ok), k);
+      if (tq) { tp = tq; lonEast = true; G.lon.set(flip); for (const g of gates) { g.lonA = -g.lonA; g.lonB = -g.lonB; } }
+    }
+    sum.track = tp ? cstr(wasm.vc_track_name(tp)) : '';
+    wasm.vc_free_all();
+    const lp = laps(log, { track: sum.track || 'NEW TRACK' }, null);
+    if (lp.laps.length) {
+      sum.kind = 0; sum.track = lp.track ? lp.track.name : 'NEW TRACK'; sum.laps = lp.laps.length; sum.bestLap = lp.bestLap;
+      sum.best = lp.laps[lp.bestLap - 1] ? lp.laps[lp.bestLap - 1].time : Math.min(...lp.laps.map((l) => l.time)); sum.lapTimes = lp.laps.map((l) => l.time);
+    } else sum.track = 'STAGE';
+    return { log, sum, gates, info: { file: fileName || '', stem, source, rate: k > 1 && sum.duration > 0 ? Math.round((k - 1) / ((G.t[k - 1] - G.t[0]) || 1)) : 0,
+                                       channels: names, imu: hasImu, car: hasCar, units, lonEast } };
+  }
+
+  /* two recordings of the same laps (two devices in the car): which lap of b is which lap of a. By the time of day when both
+     know it: both ends of a lap within 3 s of each other (none at all if the two were not recording at the same time of day).
+     The day a VBO names may be the day it was exported, not driven: the time of day is what is compared, and days tells how
+     many days b's file says apart. When one does not know the time, by the sequence of lap times: the shift that makes them
+     agree best, if under half a second on average.
+     Returns { mode: 'time' | 'sequence', pairs: [{ a, b, d }], mean, meanAbs, max, clock, days } (d = b's time - a's; clock:
+     how far b's clock is ahead of a's, by the time of day) or null */
+  function pairLaps(a, b) {
+    const LA = a.lap ? a.lap.laps : [], LB = b.lap ? b.lap.laps : [];
+    if (!LA.length || !LB.length) return null;
+    let pairs = [], mode = '', days = 0;
+    const ga = a.log.G, gb = b.log.G, ua = (t) => a.utc0 + (t - a.utcT);
+    let ub = (t) => b.utc0 + (t - b.utcT) - days * 86400;
+    if (a.utc0 && b.utc0) {
+      days = Math.round((ub(gb.t[0]) - ua(ga.t[0])) / 86400);
+      if (ua(ga.t[ga.t.length - 1]) < ub(gb.t[0]) || ub(gb.t[gb.t.length - 1]) < ua(ga.t[0])) return null;   /* not at the same time */
+      for (const x of LA) {
+        let best = null, bd = 3;
+        for (const y of LB) { const dd = Math.max(Math.abs(ua(x.t0) - ub(y.t0)), Math.abs(ua(x.t1) - ub(y.t1))); if (dd < bd) { bd = dd; best = y; } }
+        if (best) pairs.push({ a: x, b: best });
+      }
+      if (pairs.length) mode = 'time';
+    }
+    if (!mode) {
+      let bestK = 0, bestS = Infinity;
+      for (let k = -(LB.length - 1); k <= LA.length - 1; k++) {
+        let sum = 0, c = 0;
+        for (let i = Math.max(0, k); i < LA.length && i - k < LB.length; i++) { sum += Math.abs(LA[i].time - LB[i - k].time); c++; }
+        if (c >= Math.min(2, LA.length, LB.length) && sum / c < bestS) { bestS = sum / c; bestK = k; }
+      }
+      if (bestS < 0.5) { for (let i = Math.max(0, bestK); i < LA.length && i - bestK < LB.length; i++) pairs.push({ a: LA[i], b: LB[i - bestK] }); mode = 'sequence'; }
+    }
+    if (!pairs.length) return null;
+    const out = pairs.map((p) => ({ a: p.a, b: p.b, d: p.b.time - p.a.time }));
+    const ds = out.map((p) => p.d), abs = ds.map(Math.abs);
+    let clock = NaN;
+    if (mode === 'time') clock = out.reduce((q, p) => q + (ub(p.b.t0) - ua(p.a.t0)), 0) / out.length;
+    return { mode, pairs: out, mean: ds.reduce((q, x) => q + x, 0) / ds.length, meanAbs: abs.reduce((q, x) => q + x, 0) / abs.length, max: Math.max(...abs), clock,
+             days: mode === 'time' ? days : 0 };
+  }
+
+  /* ---------------------------------------------------------------- channels on the GPS's clock, distances, map */
+  function sampleAt(ts, vs, t, i0) {                       /* linear between the samples around t; i0: where to start looking */
+    let i = i0;
+    while (i + 1 < ts.length && ts[i + 1] <= t) i++;
+    if (!ts.length) return [NaN, 0];
+    if (t <= ts[0]) return [vs[0], 0];
+    if (i + 1 >= ts.length) return [vs[ts.length - 1], i];
+    const a = ts[i], b = ts[i + 1], u = b > a ? (t - a) / (b - a) : 0, va = vs[i], vb = vs[i + 1];
+    return [isNaN(va) ? vb : isNaN(vb) ? va : va + (vb - va) * u, i];
+  }
+  function onFixes(ts, vs, gt, hold) {                     /* a channel brought onto the GPS fixes' times */
+    const out = new Float32Array(gt.length); let i = 0;
+    for (let k = 0; k < gt.length; k++) {
+      if (hold) { while (i + 1 < ts.length && ts[i + 1] <= gt[k]) i++; out[k] = ts.length && gt[k] >= ts[0] - 0.5 ? vs[i] : NaN; }
+      else { const r = sampleAt(ts, vs, gt[k], i); out[k] = r[0]; i = r[1]; }
+    }
+    return out;
+  }
+  function smooth(v, half) {                               /* a centred moving average, for the accelerometer on the fixes' clock */
+    const out = new Float32Array(v.length); let s = 0, c = 0;
+    for (let k = 0; k < v.length + half; k++) {
+      if (k < v.length && !isNaN(v[k])) { s += v[k]; c++; }
+      const j = k - 2 * half - 1; if (j >= 0 && !isNaN(v[j])) { s -= v[j]; c--; }
+      const m = k - half; if (m >= 0 && m < v.length) out[m] = c ? s / c : NaN;
+    }
+    return out;
+  }
+  function session(log, sum, bst, line) {
+    const G = log.G, n = G.t.length;
+    const lp = sum && sum.kind === 0 ? laps(log, sum, line ? null : bst, line) : null;   /* a line moved by hand: the record's line is elsewhere */
+    let lat0 = lp && lp.track ? lp.lat0 : NaN, lon0 = lp && lp.track ? lp.lon0 : NaN;
+    if (isNaN(lat0)) { for (let k = 0; k < n; k++) if (G.ok[k]) { lat0 = G.lat[k]; lon0 = G.lon[k]; break; } }
+    const kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110540;
+    const x = new Float32Array(n), y = new Float32Array(n), dist = new Float64Array(n);
+    /* the distance as the device adds it up (rl_app.c run_gnss): the GPS's speed times the time, moving (over 0.5 m/s); across a
+       gap of over 2 s (a tunnel) the straight line, unless it would mean over 540 km/h. Smoother than adding up positions */
+    let px = NaN, py = NaN, pt = NaN, acc = 0;
+    for (let k = 0; k < n; k++) {
+      x[k] = (G.lon[k] - lon0) * kx; y[k] = (G.lat[k] - lat0) * ky;
+      if (G.ok[k] && !isNaN(pt) && G.t[k] > pt) {
+        const dt = G.t[k] - pt;
+        if (dt > 2) { const st = Math.hypot(x[k] - px, y[k] - py); if (st < 150 * dt) acc += st; }
+        else if (G.spd[k] > 0.5) acc += G.spd[k] * dt;
+      }
+      if (G.ok[k]) { px = x[k]; py = y[k]; pt = G.t[k]; }
+      dist[k] = acc;
+    }
+    const ch = {
+      speed: G.spd,
+      gx: onFixes(log.I.t, smooth(log.I.gx, log.smoothN || 4), G.t, false), gy: onFixes(log.I.t, smooth(log.I.gy, log.smoothN || 4), G.t, false),   /* 0.18 s at 50 a second: the engine's shake out */
+      rpm: onFixes(log.C.t, log.C.rpm, G.t, false), thr: onFixes(log.C.t, log.C.thr, G.t, false),
+      cool: onFixes(log.C.t, log.C.cool, G.t, true), oil: onFixes(log.C.t, log.C.oil, G.t, true), intake: onFixes(log.C.t, log.C.intake, G.t, true),
+      alt: G.alt,
+    };
+    const hasCar = log.C.t.length > 0 && log.C.rpm.some((v) => !isNaN(v)), hasImu = log.I.t.length > 0;
+    /* each fix's distance into its lap: from the crossing, interpolated between the two fixes around it */
+    let lapDist = null;
+    if (lp) {
+      lapDist = new Float32Array(n);
+      let L = -1, d0 = 0;
+      for (let k = 0; k < n; k++) {
+        if (lp.lapOf[k] !== L) {
+          L = lp.lapOf[k];
+          if (L >= 1 && k > 0) { const tc = lp.cross[L - 1], ta = G.t[k - 1], tb = G.t[k], u = tb > ta ? (tc - ta) / (tb - ta) : 1; d0 = dist[k - 1] + (dist[k] - dist[k - 1]) * u; }
+          else d0 = dist[k];
+        }
+        lapDist[k] = dist[k] - d0;
+      }
+      for (const l of lp.laps) {                           /* each lap's fixes, its length, its top speed */
+        l.i0 = -1; l.i1 = -1;
+        for (let k = 0; k < n; k++) if (lp.lapOf[k] === l.n) { if (l.i0 < 0) l.i0 = k; l.i1 = k; }
+        l.length = l.i1 > 0 && l.i1 + 1 < n ? lapDist[l.i1] + (dist[l.i1 + 1] - dist[l.i1]) * ((l.t1 - G.t[l.i1]) / Math.max(1e-6, G.t[l.i1 + 1] - G.t[l.i1])) : 0;
+        let v = 0; for (let k = l.i0; k <= l.i1 && k >= 0; k++) if (G.spd[k] > v) v = G.spd[k]; l.vmax = v;
+      }
+    }
+    const t0 = n ? G.t[0] : 0;
+    return { sum, log, n, t0, x, y, dist, lat0, lon0, ch, hasCar, hasImu, lap: lp, lapDist, utc0: sum && sum.utc ? sum.utc : 0, utcT: sum ? sum.utcT : 0, id: 0 };
+  }
+
+  /* lap b against lap a at the same place: their distances scaled to a's length; time on b minus time on a there */
+  function delta(s, a, b) {
+    const G = s.log.G, ka = [], kb = [];
+    for (let k = a.i0; k <= a.i1; k++) ka.push(k);
+    for (let k = b.i0; k <= b.i1; k++) kb.push(k);
+    const scale = a.length > 0 && b.length > 0 ? a.length / b.length : 1;
+    const da = ka.map((k) => s.lapDist[k]), ta = ka.map((k) => s.lap.lapT[k]);
+    const out = { d: new Float32Array(kb.length), dt: new Float32Array(kb.length) };
+    let j = 0;
+    for (let i = 0; i < kb.length; i++) {
+      const d = s.lapDist[kb[i]] * scale, t = s.lap.lapT[kb[i]];
+      while (j + 1 < da.length && da[j + 1] < d) j++;
+      let tA;
+      if (d <= da[0]) tA = ta[0] * (da[0] > 0 ? d / da[0] : 0);
+      else if (j + 1 >= da.length) tA = ta[da.length - 1];
+      else { const u = (d - da[j]) / Math.max(1e-6, da[j + 1] - da[j]); tA = ta[j] + (ta[j + 1] - ta[j]) * u; }
+      out.d[i] = d; out.dt[i] = t - tA;
+    }
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- DRAG: the runs and the stops, found again as the device times them
+   * (rl_app.c drag_gnss, ported line for line). From 19f a run starts when the speed first went over 0.8 km/h, from the GPS alone
+   * (as Racelogic's meters, no rollout); a recording of an older firmware is timed so too, and may differ from what that device
+   * said then (it took the accelerometer's push). The LOG does not say which of DRAG's two modes was on: a "run" that ends in a
+   * hard stop to standing within 4 s of its top speed was the run-up of a brake test */
+  function dragRuns(s, mph) {
+    const G = s.log.G, u = mph ? 0.44704 : 1 / 3.6, QM = 402.336, MOVE = 0.8 / 3.6;
+    const mark = (k) => (mph && k === 0 ? 60 : 50 * (k + 1));
+    const runs = [];
+    let phase = 0, still = -1, armed = false, tUp = -1, hp = false, vp = 0, tp = 0;
+    let r = null, keep = null;                             /* the run going on; the last finished one (an abort shows it again) */
+    const begin = (t, v, dt0, k) => {
+      let t0;
+      if (tUp >= 0 && t - tUp <= 1.5) t0 = tUp;
+      else { const acc = dt0 > 0 ? (v - vp) / dt0 : 0; t0 = acc > 0.5 ? t - v / acc : tp; if (t0 < t - 1.0) t0 = t - 1.0; }
+      r = { t0, i0: k, splits: [], d: 0, vmax: 0, qm: 0, qmV: 0 }; armed = false; tUp = -1; phase = 2; vp = 0; tp = t0;
+    };
+    for (let k = 0; k < G.t.length; k++) {
+      const t = G.t[k];
+      if (!G.ok[k]) continue;
+      const v = G.spd[k]; let dt = hp ? t - tp : 0;
+      const st = v < 0.3;
+      if (st) { if (still < 0) still = t; } else still = -1;
+      const waited = still >= 0 && t - still >= 1.0;
+      if (phase === 2 && waited) { if (!r.splits.length) { phase = keep ? 3 : 1; armed = !!keep; r = null; still = t - 1.0; } else { r.i1 = k; runs.push(r); keep = r; r = null; phase = 3; } }
+      if (phase === 0 && waited) phase = 1;
+      if (phase === 3 && waited) armed = true;
+      if (phase === 1 || (phase === 3 && armed)) {         /* ready: when it starts to move */
+        if (v <= MOVE) tUp = -1;
+        else if (tUp < 0) tUp = hp && vp < MOVE && v > vp && dt > 0 ? tp + (MOVE - vp) / (v - vp) * dt : t;
+      } else tUp = -1;
+      if ((phase === 1 || (phase === 3 && armed)) && hp && v > 0.6) { begin(t, v, dt, k); dt = t - r.t0; }
+      if (phase === 2 && dt > 0) {
+        const d0 = r.d; r.d += (vp + v) / 2 * dt;
+        while (r.splits.length < 10 && v >= mark(r.splits.length) * u && v > vp) {
+          const thr = mark(r.splits.length) * u; r.splits.push({ m: mark(r.splits.length), t: tp + (thr - vp) / (v - vp) * dt - r.t0 });
+        }
+        if (!r.qm && r.d >= QM) { const f = (QM - d0) / (r.d - d0); r.qm = tp + f * dt - r.t0; r.qmV = vp + f * (v - vp); }
+        if (v > r.vmax) r.vmax = v;
+        if (v < r.vmax - 1.4) {                              /* lifted */
+          if (!r.splits.length) { phase = keep ? 3 : 0; armed = false; r = null; still = -1; }
+          else { r.i1 = k; runs.push(r); keep = r; r = null; phase = 3; }
+        }
+      }
+      vp = v; tp = t; hp = true;
+    }
+    /* the stops: through a speed on the brakes (over 2 m/s2) to standing, as the brake test measures them */
+    const stops = [];
+    for (let k = 1; k < G.t.length; k++) {
+      if (!(G.spd[k] < 0.3 && G.spd[k - 1] >= 0.3)) continue;
+      let i = k - 1; while (i > 0 && G.spd[i - 1] > G.spd[i] && (G.spd[i - 1] - G.spd[i]) / Math.max(1e-3, G.t[i] - G.t[i - 1]) > 2.0) i--;
+      const from = G.spd[i]; if (from * 3.6 < 40) continue;
+      let d = 0; for (let q = i; q < k; q++) d += (G.spd[q] + G.spd[q + 1]) / 2 * (G.t[q + 1] - G.t[q]);
+      const te = G.t[k - 1] + G.spd[k - 1] / Math.max(1e-6, G.spd[k - 1] - G.spd[k]) * (G.t[k] - G.t[k - 1]);
+      const tt = Math.min(te, G.t[k]) - G.t[i], g = from / Math.max(0.1, tt) / 9.81;
+      if (k - i < 4 || tt < 0.5 || g > 1.8) continue;        /* a jump of the speed, not a stop */
+      const stop = { i0: i, i1: k, from, t: tt, d, g };
+      /* from a round speed as the brake test does it: through it on the brakes, to standing */
+      stop.at = (target) => {
+        const thr = target * u;
+        for (let q = i; q < k; q++) if (G.spd[q] >= thr && G.spd[q + 1] < thr) {
+          const dtq = G.t[q + 1] - G.t[q], tc = G.t[q] + (G.spd[q] - thr) / (G.spd[q] - G.spd[q + 1]) * dtq;
+          let dd = (thr + G.spd[q + 1]) / 2 * (G.t[q + 1] - tc);
+          for (let w = q + 1; w < k; w++) dd += (G.spd[w] + G.spd[w + 1]) / 2 * (G.t[w + 1] - G.t[w]);
+          return { from: target, d: dd, t: Math.min(te, G.t[k]) - tc };
+        }
+        return null;
+      };
+      stops.push(stop);
+    }
+    /* a run that a stop follows at once was a brake test's run-up */
+    const real = runs.filter((q) => !stops.some((p) => G.t[p.i0] >= G.t[q.i1] - 0.5 && G.t[p.i1] - G.t[q.i1] < 4.0 + (G.t[p.i1] - G.t[p.i0])));
+    return { runs: real, stops, marks: Array.from({ length: 10 }, (_, k) => mark(k)) };
+  }
+
+  /* ---------------------------------------------------------------- exports */
+  const fx = (v, n) => (isNaN(v) ? '' : v.toFixed(n));
+  function rangeOf(s, lapN) { if (lapN && s.lap) { const l = s.lap.laps.find((q) => q.n === lapN); if (l) return [l.i0, l.i1]; } return [0, s.n - 1]; }
+  function toCSV(s, lapN) {
+    const G = s.log.G, [a, b] = rangeOf(s, lapN), rows = [];
+    rows.push(['time_s', 'lap', 'lap_time_s', 'lap_distance_m', 'distance_m', 'latitude', 'longitude', 'speed_kmh', 'course_deg', 'altitude_m', 'satellites', 'accuracy_m',
+               'g_long', 'g_lat', 'rpm', 'throttle_pct', 'coolant_c', 'oil_c', 'intake_c'].join(','));
+    for (let k = a; k <= b; k++) {
+      rows.push([fx(G.t[k] - s.t0, 3), s.lap ? s.lap.lapOf[k] : '', s.lap && s.lap.lapOf[k] ? fx(s.lap.lapT[k], 3) : '', s.lapDist && s.lap.lapOf[k] ? fx(s.lapDist[k], 1) : '',
+                 fx(s.dist[k], 1), G.lat[k].toFixed(7), G.lon[k].toFixed(7), fx(G.spd[k] * 3.6, 2), G.course[k] >= 0 ? fx(G.course[k], 1) : '', fx(G.alt[k], 1),
+                 G.sats[k], fx(G.hacc[k], 2), fx(s.ch.gx[k], 3), fx(s.ch.gy[k], 3), fx(s.ch.rpm[k], 0), fx(s.ch.thr[k], 1), fx(s.ch.cool[k], 0), fx(s.ch.oil[k], 0), fx(s.ch.intake[k], 0)].join(','));
+    }
+    return rows.join('\r\n') + '\r\n';
+  }
+  const xml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function toGPX(s, lapN) {
+    const G = s.log.G, [a, b] = rangeOf(s, lapN), sm = s.sum, name = xml((sm ? (sm.kind === 0 ? sm.track : ['TRACK', 'STAGE', 'DRAG'][sm.kind]) + ' ' + sm.date : 'RaceLogger') + (lapN ? ' lap ' + lapN : ''));
+    const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="NANO RaceLogger" xmlns="http://www.topografix.com/GPX/1/1">', '<trk><name>' + name + '</name><trkseg>'];
+    const base = s.utc0;                                    /* the session's UTC, when the device kept it */
+    for (let k = a; k <= b; k++) {
+      if (!G.ok[k]) continue;
+      let p = '<trkpt lat="' + G.lat[k].toFixed(7) + '" lon="' + G.lon[k].toFixed(7) + '">';
+      if (!isNaN(G.alt[k])) p += '<ele>' + G.alt[k].toFixed(1) + '</ele>';
+      if (base) p += '<time>' + new Date((base + (G.t[k] - s.utcT) ) * 1000).toISOString() + '</time>';
+      out.push(p + '</trkpt>');
+    }
+    out.push('</trkseg></trk>', '</gpx>');
+    return out.join('\n') + '\n';
+  }
+
+  /* VBO, Racelogic's text format, which their free Circuit Tools opens. Sections in the order Racelogic gives them; the
+     standard channels carry their units in their names (no line in [channel units]), the others one line each. Positions
+     in minutes: latitude + north, longitude + WEST (VBOX's way round); gates as longitude then latitude. The time is the
+     UTC of the day when the device kept it (16g on), else counted from 00:00:00 at the start of the recording */
+  function toVBO(s, lapN) {
+    const G = s.log.G, [a, b] = rangeOf(s, lapN), sm = s.sum || {}, out = [];
+    const pad = (v, w, dp, sign) => { const t = Math.abs(v).toFixed(dp).padStart(w, '0'); return sign ? (v < 0 ? '-' : '+') + t : t; };
+    const latM = (lat) => pad(lat * 60, 12, 6, true), lonM = (lon) => pad(-lon * 60, 12, 6, true);
+    const utc = s.utc0 ? (t) => s.utc0 + (t - s.utcT) : (t) => t - s.t0;
+    const created = new Date((s.utc0 ? utc(G.t[a]) : Date.now() / 1000) * 1000);
+    const two = (n) => String(n).padStart(2, '0');
+    out.push('File created on ' + two(created.getUTCDate()) + '/' + two(created.getUTCMonth() + 1) + '/' + created.getUTCFullYear() + ' at '
+             + two(created.getUTCHours()) + ':' + two(created.getUTCMinutes()) + ':' + two(created.getUTCSeconds()), '');
+    const std = ['satellites', 'time', 'latitude', 'longitude', 'velocity kmh', 'heading', 'height'], stdCols = ['sats', 'time', 'lat', 'long', 'velocity', 'heading', 'height'];
+    if (s.hasImu) { std.push('long accel g', 'lat accel g'); stdCols.push('longacc', 'latacc'); }
+    const own = s.hasCar ? [['rpm', 'rpm', 'rpm'], ['throttle', '%', 'throttle'], ['coolant temp', 'C', 'coolant'], ['oil temp', 'C', 'oiltemp'], ['intake temp', 'C', 'intaketemp']] : [];
+    out.push('[header]', ...std, ...own.map((c) => c[0]), '', '[channel units]', ...own.map((c) => c[1]), '');
+    out.push('[comments]', 'NANO RaceLogger', 'Session S' + String(s.id || 0).padStart(7, '0') + (sm.car ? ' - ' + sm.car : ''), 'Log rate 25 Hz', '');
+    const L = s.lap, T = L && L.track;
+    if (T) {
+      const kx = 111320 * Math.cos(s.lat0 * Math.PI / 180), ky = 110540, P = (x, y) => [s.lat0 + y / ky, s.lon0 + x / kx];
+      const gate = (kind, la1, lo1, la2, lo2, name) => kind + ' ' + lonM(lo1) + ' ' + latM(la1) + ' ' + lonM(lo2) + ' ' + latM(la2) + ' \u00ac ' + name;
+      out.push('[laptiming]', gate('Start', T.latA, T.lonA, T.latB, T.lonB, 'Start / Finish'));
+      L.cuts.forEach((c, i) => { const [cx, cy, dx, dy] = c, p1 = P(cx - dy * 12, cy + dx * 12), p2 = P(cx + dy * 12, cy - dx * 12); out.push(gate('Split', p1[0], p1[1], p2[0], p2[1], 'Sector ' + (i + 2))); });
+      out.push('');
+      if (L.laps.length) { const best = Math.min(...L.laps.map((l) => l.time)), m = Math.floor(best / 60); out.push('[session data]', 'laps ' + L.laps.length, 'fastest ' + m + 'm ' + (best - 60 * m).toFixed(2).padStart(5, '0') + 's', ''); }
+    }
+    out.push('[column names]', [...stdCols, ...own.map((c) => c[2])].join(' '), '', '[data]');
+    for (let k = a; k <= b; k++) {
+      if (!G.ok[k]) continue;
+      const tt = ((utc(G.t[k]) % 86400) + 86400) % 86400, hh = Math.floor(tt / 3600), mm = Math.floor(tt / 60) % 60, ss = tt - 3600 * hh - 60 * mm;
+      const row = [String(G.sats[k]).padStart(3, '0'), two(hh) + two(mm) + pad(ss, 6, 3), latM(G.lat[k]), lonM(G.lon[k]), pad(G.spd[k] * 3.6, 7, 3),
+                   pad(G.course[k] >= 0 ? G.course[k] : 0, 6, 2), pad(isNaN(G.alt[k]) ? 0 : G.alt[k], 8, 2, true)];
+      if (s.hasImu) row.push(pad(s.ch.gx[k] || 0, 5, 3, true), pad(s.ch.gy[k] || 0, 5, 3, true));
+      if (s.hasCar) for (const [v, w, dp] of [[s.ch.rpm[k], 5, 0], [s.ch.thr[k], 5, 1], [s.ch.cool[k], 5, 1], [s.ch.oil[k], 5, 1], [s.ch.intake[k], 5, 1]]) row.push(pad(isNaN(v) ? 0 : v, w, dp, true));
+      out.push(row.join(' '));
+    }
+    return out.join('\r\n') + '\r\n';
+  }
+  return { init, readSum, readLog, readBst, readVBO, pairLaps, bstName, tracks, laps, session, delta, dragRuns, toCSV, toGPX, toVBO, onFixes };
+})();
+if (typeof module !== 'undefined') module.exports = RL;
+</script>
+<script>const RL_WASM = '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';</script>
+<script>/* NANO-RaceLogger viewer - the page: opening the drive, the list of sessions, and a session: its laps, the map, the charts
+ * with one cursor and one zoom for all of them, DRAG's runs, a STREET stage, and the exports. The data is Src/data.js */
+(() => {
+  'use strict';
+  const $ = (s, e = document) => e.querySelector(s);
+  const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CSS = getComputedStyle(document.documentElement), col = (n) => CSS.getPropertyValue('--' + n).trim();
+  const C = { acc: col('acc'), b: col('b'), c: col('c'), gain: col('gain'), loss: col('loss'), ink: col('ink'), dim: col('dim'), off: col('off'), line: col('line'), line2: col('line2'), track: col('track') };
+  const RUNC = [C.acc, C.b, C.gain, '#e85cff', '#ffe14a', '#5b8cff', '#ff5fb0', '#e9d3a6'];
+
+  /* ---------------------------------------------------------------- units */
+  let units = 0;
+  try { units = +(localStorage.getItem('rl.units') || 0) ? 1 : 0; } catch (e) { /* no storage here: metric */ }
+  const spd = (v) => (units ? v * 2.236936 : v * 3.6), spdU = () => (units ? 'MPH' : 'KM/H');
+  const fmtSpd = (v) => (isNaN(v) ? '–' : Math.round(spd(v)).toString());
+  const fmtDist = (m) => (units ? (m >= 1609.344 * 0.2 ? (m / 1609.344).toFixed(2) + ' mi' : Math.round(m * 3.28084) + ' ft')
+                                : (m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 1 : 2) + ' km' : Math.round(m) + ' m'));
+  const fmtStop = (m) => (units ? (m * 3.28084).toFixed(0) + ' ft' : m.toFixed(1) + ' m');   /* a stop's length: to the decimetre, as the device shows it */
+  function fmtLap(s, dp = 3) {
+    if (!(s > 0)) return '–:––.' + '–'.repeat(dp);
+    const m = Math.floor(s / 60), r = s - 60 * m, t = r.toFixed(dp).padStart(dp + 3, '0');
+    return m ? m + ':' + t : r.toFixed(dp);
+  }
+  const fmtDelta = (d, dp = 3) => (isNaN(d) ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(dp));
+  function fmtClock(s) { s = Math.round(s); const hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0'); }
+  const KIND = ['TRACK', 'STAGE', 'DRAG'];
+  /* when: the device's "25 APR", or, from 16g (the GPS's time of day in the summary), the date and the time on this computer's clock */
+  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  function when(m, long) {
+    if (!m.utc) return m.date;
+    const d = new Date(m.utc * 1000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return d.getDate() + ' ' + MON[d.getMonth()] + (long ? ' ' + d.getFullYear() : '') + ' · ' + hm;
+  }
+  const day = (m) => (m.utc ? when(m).split(' · ')[0] : m.date), hour = (m) => (m.utc ? when(m).split(' · ')[1] + ' · ' : '');
+
+  /* ---------------------------------------------------------------- state */
+  const S = { files: new Map(), vbos: new Map(), sessions: [], cur: null, a: null, b: null,
+              lines: new Map(), placing: false };          /* lines: a session's finish line moved by hand on the map (by its id); placing: MOVE THE LINE is on */
+  let toastT = 0;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
+
+  /* ---------------------------------------------------------------- opening the drive: a folder (the drive, or its RL), or files */
+  const OURS = /^(S\d{7}\.(LOG|SUM)|T[0-9A-F]{7}\.BST)$/i, VBO = /\.vbo$/i;   /* the device's files; another device's recordings */
+  const wanted = (name) => OURS.test(name) || VBO.test(name);
+  async function take(files) {                             /* files: [{name, path, file}]. The drive's files replace the ones open; VBOs add */
+    const m = new Map(), v = [], bad = [];
+    for (const f of files) {
+      const n = f.name.toUpperCase();
+      if (VBO.test(n)) { v.push(f); continue; }
+      if (!OURS.test(n)) continue;
+      const inRL = /(^|\/)RL\//i.test(f.path || '');
+      if (!m.has(n) || inRL) m.set(n, f.file);
+    }
+    if (!m.size && !v.length) { toast('No sessions there: choose the RACELOGGER drive or its RL folder, or .vbo files'); return; }
+    if (m.size) { S.files = m; cache.clear(); }
+    let first = null;
+    for (const f of v) {
+      let r = null; try { r = RL.readVBO(await f.file.text(), f.name); } catch (e) { r = null; }
+      if (r) { S.vbos.set(f.name, r); cache.delete('V:' + f.name); first = first || 'V:' + f.name; } else bad.push(f.name);
+    }
+    if (bad.length) toast('Not a recording this page can read: ' + bad.join(', '));
+    await loadList(m.size ? null : first);
+  }
+  async function walkHandle(dir, path, out, depth) {
+    for await (const [name, hd] of dir.entries()) {
+      if (hd.kind === 'file') { if (wanted(name)) out.push({ name, path: path + name, file: await hd.getFile() }); }
+      else if (depth < 3 && !name.startsWith('.')) await walkHandle(hd, path + name + '/', out, depth + 1);
+    }
+  }
+  function walkEntry(entry, path, out, depth) {
+    return new Promise((res) => {
+      if (entry.isFile) { if (!wanted(entry.name)) return res(); entry.file((f) => { out.push({ name: entry.name, path: path + entry.name, file: f }); res(); }, () => res()); return; }
+      if (depth > 3 || entry.name.startsWith('.')) return res();
+      const rd = entry.createReader(), all = [];
+      const next = () => rd.readEntries(async (es) => {
+        if (!es.length) { for (const e of all) await walkEntry(e, path + entry.name + '/', out, depth + 1); return res(); }
+        all.push(...es); next();
+      }, () => res());
+      next();
+    });
+  }
+  async function openDrive() {                             /* the RACELOGGER drive, or its RL folder: the browser's own folder window */
+    if (window.showDirectoryPicker) {
+      try { const d = await window.showDirectoryPicker({ id: 'racelogger', mode: 'read' }); const out = []; await walkHandle(d, d.name + '/', out, 0); await take(out); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    $('#pickDir').click();
+  }
+  $('#open').addEventListener('click', openDrive);
+  $('#openBig').addEventListener('click', openDrive);
+  {                                                        /* where the drive is in that window, and what its button says, on this computer */
+    const ua = navigator.userAgent || '', mac = /Mac/.test(navigator.platform || ua), win = /Win/.test(navigator.platform || ua);
+    const safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua), firefox = /Firefox\//.test(ua), fsa = !!window.showDirectoryPicker;
+    const where = mac ? ' in the sidebar, under <b>Locations</b>' : win ? ' under <b>This PC</b>' : '';
+    const ok = fsa ? (win ? '<b>Select Folder</b>' : '<b>Select</b>') + '. If the browser then asks to let the page view the files, allow it'
+             : (safari || firefox ? '<b>Upload</b>: nothing is uploaded anywhere, it only lets this page read the drive' : 'confirm');
+    $('#pickHint').innerHTML = 'In the window that opens, click <b>RACELOGGER</b>' + where + ', then ' + ok + '.';
+  }
+  $('#openFiles').addEventListener('click', () => $('#pickFiles').click());
+  $('#openVbo').addEventListener('click', () => $('#pickVbo').click());
+  for (const id of ['#pickDir', '#pickFiles', '#pickVbo']) $(id).addEventListener('change', (e) => {
+    take(Array.from(e.target.files).map((f) => ({ name: f.name, path: f.webkitRelativePath || f.name, file: f }))); e.target.value = '';
+  });
+  let dragN = 0;
+  addEventListener('dragenter', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) { dragN++; $('#drop').hidden = false; e.preventDefault(); } });
+  addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').hidden = true; } });
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', async (e) => {
+    e.preventDefault(); dragN = 0; $('#drop').hidden = true;
+    const out = [], items = Array.from(e.dataTransfer.items || []);
+    const entries = items.map((i) => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean);
+    if (entries.length) { for (const en of entries) await walkEntry(en, '', out, 0); }
+    else for (const f of e.dataTransfer.files) out.push({ name: f.name, path: f.name, file: f });
+    take(out);
+  });
+
+  /* ---------------------------------------------------------------- the list */
+  async function loadList(openId) {
+    const list = [];
+    for (const [name, file] of S.files) {
+      if (!name.endsWith('.SUM')) continue;
+      const sum = RL.readSum(await file.arrayBuffer()); if (!sum) continue;
+      const id = +name.slice(1, 8);
+      list.push({ id, sum, log: S.files.get(name.replace('.SUM', '.LOG')) || null });
+    }
+    for (const [name, r] of S.vbos) list.push({ id: 'V:' + name, sum: r.sum, vbo: r });
+    /* newest first: by the time of day where it is known (the device's from 16g, a VBO's), else by the device's numbers */
+    list.sort((p, q) => (q.sum.utc || 0) - (p.sum.utc || 0) || (typeof q.id === 'number' && typeof p.id === 'number' ? q.id - p.id : 0));
+    S.sessions = list;
+    $('#welcome').hidden = true; $('#list').hidden = false; $('#view').hidden = false;
+    renderList();
+    const go = list.find((x) => x.id === openId) || list[0];
+    if (go) open(go); else $('#view').innerHTML = '<div class="empty">No saved sessions on this drive yet.</div>';
+  }
+  function keyFig(s) {
+    const m = s.sum;
+    if (m.kind === 0) return m.best > 0 ? fmtLap(m.best) : '';
+    if (m.kind === 1) return fmtLap(m.duration, 1);
+    return m.acc[1] > 0 ? m.acc[1].toFixed(2) + ' s' : '';
+  }
+  function keySub(s) {                                     /* the second line: what matters first, the car last (it is what gets cut short) */
+    const m = s.sum, car = m.car ? ' · ' + esc(m.car) : '', w = when(m);
+    if (m.kind === 0) return (w ? esc(w) + ' · ' : '') + m.laps + (m.laps === 1 ? ' LAP' : ' LAPS') + car;
+    if (m.kind === 1) return hour(m) + fmtDist(m.dist) + car;
+    return hour(m) + m.runs + (m.runs === 1 ? ' RUN' : ' RUNS') + (m.stops ? ' · ' + m.stops + (m.stops === 1 ? ' STOP' : ' STOPS') : '') + car;
+  }
+  function renderList() {
+    const L = $('#list'); L.innerHTML = '';
+    L.append(h('h2', '', '<span>SESSIONS</span><span>' + S.sessions.length + '</span>'));
+    for (const s of S.sessions) {
+      const b = h('button', 'item' + (S.cur && S.cur.id === s.id ? ' on' : ''));
+      const fig = (s.sum.kind === 2 && s.sum.acc[1] > 0 ? '<span class="muted" style="font-size:11px;font-weight:500">0-100 </span>' : '') + keyFig(s);
+      const tag = s.vbo ? '<span class="tag k3">' + esc(s.vbo.info.source) + '</span>' : '<span class="tag k' + s.sum.kind + '">' + KIND[s.sum.kind] + '</span>';
+      b.innerHTML = '<div class="r1"><span class="name">' + tag + esc(s.sum.kind === 0 ? s.sum.track : day(s.sum) || s.vbo.info.stem) + '</span><span class="fig num">' + fig + '</span></div>'
+                  + '<div class="r2"><span>' + keySub(s) + '</span><span class="num">' + (s.vbo ? 'VBO' : 'S' + String(s.id).padStart(3, '0')) + '</span></div>';
+      if (s.vbo) b.title = s.vbo.info.file;
+      b.addEventListener('click', () => open(s));
+      L.append(b);
+    }
+  }
+
+  /* ---------------------------------------------------------------- a session */
+  const cache = new Map();
+  async function dataOf(s) {                               /* a session's recording, read once */
+    let data = cache.get(s.id);
+    if (data) return data;
+    const line = S.lines.get(s.id);
+    if (s.vbo) { data = RL.session(s.vbo.log, s.vbo.sum, null, line); data.id = 0; }
+    else if (s.log) {
+      const log = RL.readLog(await s.log.arrayBuffer());
+      if (log) {
+        let bst = null; const bf = S.files.get(RL.bstName(s.sum.track, s.sum.carUid));
+        if (bf) bst = RL.readBst(await bf.arrayBuffer());
+        data = RL.session(log, s.sum, bst, line); data.id = s.id;
+      }
+    }
+    if (data) cache.set(s.id, data);
+    return data || null;
+  }
+  /* the same laps recorded by another device (two in the car): the other sessions of that track, one of the two being another
+     device's (a VBO), whose laps pair with these (RL.pairLaps). When both know the time of day, it decides (a VBO may carry the
+     day it was exported); when one does not, they must not name different days (lap times alone could match another day's) */
+  function sameDay(a, b) {
+    if (a.utc && b.utc) return true;
+    return !a.date || !b.date || a.date === b.date;
+  }
+  async function twinsOf(s, d) {
+    const out = [];
+    if (!d || !d.lap || !d.lap.laps.length) return out;
+    for (const o of S.sessions) {
+      if (o === s || o.sum.kind !== 0 || !(o.vbo || s.vbo) || o.sum.track !== s.sum.track || !sameDay(o.sum, s.sum)) continue;
+      const od = await dataOf(o), p = od && RL.pairLaps(d, od);
+      if (p) out.push({ s: o, d: od, p });
+    }
+    return out;
+  }
+  const devName = (s) => (s.vbo ? s.vbo.info.source : 'RACELOGGER');
+  async function open(s) {
+    if (S.cur !== s) S.placing = false;                    /* MOVE THE LINE is for the session it was turned on in */
+    S.cur = s; renderList();
+    const V = $('#view'); V.innerHTML = '<div class="empty">Reading…</div>';
+    const data = await dataOf(s), twins = s.sum.kind === 0 ? await twinsOf(s, data) : [];
+    if (S.cur !== s) return;
+    V.innerHTML = '';
+    if (s.sum.kind === 0) viewTrack(V, s, data, twins);
+    else if (s.sum.kind === 1) viewStage(V, s, data);
+    else viewDrag(V, s, data);
+    V.scrollTop = 0; window.scrollTo(0, 0);
+  }
+  function head(V, title, sub, meta, bigL, bigV, bigS) {
+    const d = h('div', 'head');
+    d.innerHTML = '<div><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '<div class="meta">' + meta.filter(Boolean).map((m) => '<span>' + m + '</span>').join('') + '</div></div>'
+                + (bigV ? '<div class="big"><div class="l">' + bigL + '</div><div class="v num">' + bigV + '</div>' + (bigS ? '<div class="s">' + bigS + '</div>' : '') + '</div>' : '');
+    V.append(d);
+  }
+  const fromLine = (s) => (s.vbo ? 'from <b>' + esc(s.vbo.info.file) + '</b> (' + esc(s.vbo.info.source) + (s.vbo.info.rate ? ', ' + s.vbo.info.rate + ' Hz' : '') + ')' : '');
+  const titleCase = (s) => s.toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase());
+
+  /* ================================================================ TRACK */
+  function viewTrack(V, s, d, twins) {
+    const m = s.sum, L = d && d.lap, laps = L ? L.laps : [];
+    const full = L && L.track && L.track.full ? titleCase(L.track.full) : '';
+    const best = laps.find((l) => l.n === (L ? L.bestLap : 0));
+    const sb = []; for (let k = 0; k < (L ? L.nSec : 0); k++) sb.push(Math.min(...laps.map((l) => l.sectors[k]).filter((x) => x > 0)));
+    const ideal = sb.length && sb.every((x) => isFinite(x)) ? sb.reduce((p, q) => p + q, 0) : 0;
+    const moved = L && L.byHand, nl = moved ? laps.length : m.laps;      /* a line moved by hand: the laps and the best on it, not the device's */
+    head(V, m.track, full, [esc(when(m, true)), m.car ? '<b>' + esc(m.car) + '</b>' : '', fromLine(s), nl + (nl === 1 ? ' lap' : ' laps'), fmtClock(m.duration),
+         'top <b class="num">' + fmtSpd(m.vmax) + '</b> ' + spdU().toLowerCase(), lineNote(m, L)],
+         'BEST LAP', fmtLap(moved ? (best ? best.time : 0) : m.best), ((moved ? best && best.n : m.bestLap) ? 'LAP ' + (moved ? best.n : m.bestLap) : '') + (ideal ? ' · IDEAL ' + fmtLap(ideal) : ''));
+    if (!d) { V.append(h('div', 'empty', s.log ? 'The recording could not be read.' : 'Only the summary of this session is on the drive.')); return; }
+    if (!laps.length) { V.append(h('div', 'empty', 'No lap was completed in this recording' + (L ? ' on this line. MOVE THE LINE on the map puts it where you click.' : '.'))); stageLike(V, s, d); return; }
+    if (!S.a || !laps.includes(S.a) || S.lastId !== s.id) {
+      S.a = best || laps[0];
+      const others = laps.filter((l) => l !== S.a).sort((p, q) => p.time - q.time); S.b = others[0] || null; S.lastId = s.id;
+    }
+    const g2 = h('div', 'grid2'); V.append(g2);
+    /* the laps */
+    const tp = h('div', 'panel'); g2.append(tp);
+    tp.append(h('h3', '', 'LAPS <span class="hint">click a lap for A · B to compare with it</span>'));
+    const tb = h('table'), tw = h('div', 'tablewrap'); tw.append(tb); tp.append(tw);
+    let hd = '<tr><th>LAP</th><th>TIME</th><th>GAP</th>'; for (let k = 0; k < L.nSec; k++) hd += '<th>S' + (k + 1) + '</th>'; hd += '<th title="' + spdU() + '">TOP</th></tr>';
+    tb.innerHTML = hd;
+    for (const l of laps) {
+      const pit = best && l !== best && l.time > 2 * best.time;   /* 19f: over twice the best: through the pits, as the device shows it */
+      const tr = h('tr', 'lap' + (l === best ? ' best' : '') + (pit ? ' pit' : ''));
+      const gap = l === best ? '<td class="muted">BEST</td>' : pit ? '<td class="muted">PIT</td>' : '<td class="loss">' + fmtDelta(l.time - best.time) + '</td>';
+      let row = '<td><span class="ab"><i class="a' + (l === S.a ? ' on' : '') + '">A</i><i class="b' + (l === S.b ? ' on' : '') + '">B</i></span>' + l.n + '</td><td class="t">' + fmtLap(l.time) + '</td>' + gap;
+      for (let k = 0; k < L.nSec; k++) { const x = l.sectors[k]; row += '<td class="' + (x > 0 && x === sb[k] ? 'sb' : x > 0 ? '' : 'muted') + '">' + (x > 0 ? x.toFixed(3) : '–') + '</td>'; }
+      row += '<td>' + fmtSpd(l.vmax) + '</td>';
+      tr.innerHTML = row;
+      tr.querySelector('i.b').addEventListener('click', (e) => { e.stopPropagation(); S.b = S.b === l || l === S.a ? null : l; open(s); });
+      tr.addEventListener('click', () => { if (l === S.b) S.b = S.a; S.a = l; if (S.b === S.a) S.b = null; open(s); });
+      tb.append(tr);
+    }
+    if (ideal) { const tr = h('tr', 'ideal'); let row = '<td>IDEAL</td><td>' + fmtLap(ideal) + '</td><td></td>'; for (const x of sb) row += '<td>' + x.toFixed(3) + '</td>'; tr.innerHTML = row + '<td></td>'; tb.append(tr); }
+    const note = L.recordUsed ? 'Sectors cut as the track\'s record cuts them.' : L.nSec ? 'Sectors cut at equal lengths of lap 1, as the device does.' : '';
+    if (note) { const nd = h('div', 'empty', note); nd.style.padding = '10px 14px'; tp.append(nd); }
+    /* the map */
+    const mp = h('div', 'panel'); g2.append(mp);
+    const tw0 = twins && twins[0], twLap = tw0 && tw0.p.pairs.find((q) => q.a === S.a);
+    const twin = twLap ? { d: tw0.d, lap: twLap.b, name: devName(tw0.s) } : null;   /* the other device's lap A, when it has it */
+    const mh = h('h3', '', 'MAP <span class="hint">' + (S.placing ? '<b>click the path where the finish line goes</b>' : 'A by speed' + (S.b ? ', B in amber' : '')
+                 + (twin ? ', ' + esc(twin.name) + ' dashed' : '') + ' · scroll to zoom, drag to move') + '</span>');
+    mp.append(mh); lineButtons(mh, s, d);
+    const mapHost = h('div', 'map'); mp.append(mapHost);
+    /* the other device, if it recorded the same laps: lap by lap, and its lap A on the map and the speed chart */
+    const A = S.a, B = S.b, scale = B && A.length && B.length ? A.length / B.length : 1;
+    for (const tw of twins || []) comparePanel(V, s, d, tw, A);
+    /* the charts, against the distance into lap A */
+    const grp = new Group(d, 'dist');
+    const lapSeries = (lap, ch, color, w, sc = 1) => { const x = [], y = []; for (let k = lap.i0; k <= lap.i1; k++) { x.push(d.lapDist[k] * sc); y.push(ch[k]); } return { x, y, color, w, lap }; };
+    const both = (ch, conv) => { const c = conv ? Float32Array.from(ch, conv) : ch, out = [lapSeries(A, c, C.acc, 2)]; if (B) out.push(lapSeries(B, c, C.b, 1.5, scale)); return out; };
+    const tOn = twin ? twinOnLap(d, A, twin.d, twin.lap) : null;
+    const twinSpeed = () => (tOn ? [{ x: tOn.x, y: tOn.v.map(spd), color: C.c, w: 1.4, label: twin.name }] : []);
+    const charts = h('div', 'panel charts'); V.append(charts);
+    charts.append(h('h3', '', '<span><span style="color:var(--acc)">LAP ' + A.n + '</span>' + (B ? ' AGAINST <span style="color:var(--b)">LAP ' + B.n + '</span>' : '')
+      + (twin ? ' · <span style="color:var(--c)">' + esc(twin.name) + '\'S LAP ' + twLap.b.n + '</span>' : '') + '</span> <span class="hint">drag across a chart to zoom · double click to see the whole lap</span>'));
+    grp.add(new Plot(charts, { title: 'SPEED', unit: () => spdU(), tall: true, fmt: (v) => Math.round(v) }), () => both(d.ch.speed, spd).concat(twinSpeed()));
+    if (tOn) grp.add(new Plot(charts, { title: 'SPEED, ' + twin.name + ' − ' + devName(s), unit: () => spdU(), zero: true, fmt: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) }),
+                     () => [{ x: tOn.dx, y: tOn.dv.map(spd), color: C.c, w: 1.4 }]);
+    if (B) grp.add(new Plot(charts, { title: 'GAP', unit: () => 'S', delta: true, fmt: (v) => fmtDelta(v, 2) }), () => { const q = RL.delta(d, A, B); return [{ x: q.d, y: q.dt, color: C.ink, w: 1.5 }]; });
+    if (d.hasCar) {
+      grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100] }), () => both(d.ch.thr));
+      grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v) }), () => both(d.ch.rpm));
+    }
+    if (d.hasImu) {
+      grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gx));
+      grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gy));
+    }
+    grp.map = new TrackMap(mapHost, d, grp, { a: A, b: B, scale, twin, place: placer(s, d) });
+    grp.draw();
+    exportsBar(V, s, d, A);
+  }
+
+  /* the other device's lap on this one's clock: the same car on the same lap, so the time into the lap lines the two up (stretched
+     by the ratio of the lap times, a few thousandths); the distance each adds up for itself would drift */
+  function atTime(dd, i0, i1, t, arr) {
+    const T = dd.log.G.t; let lo = i0, hi = i1;
+    if (t <= T[lo]) return arr[lo]; if (t >= T[hi]) return arr[hi];
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+    return arr[lo] + (arr[hi] - arr[lo]) * (t - T[lo]) / ((T[hi] - T[lo]) || 1);
+  }
+  function twinOnLap(d, A, td, B) {                        /* -> { x: B's fixes at A's distance, v: B's speed; dx, dv: B - A at each fix of A (m/s) } */
+    const T = d.log.G.t, T2 = td.log.G.t, r = A.time / B.time, x = [], v = [], dx = [], dv = [];
+    for (let j = B.i0; j <= B.i1; j++) { if (!td.log.G.ok[j]) continue; x.push(atTime(d, A.i0, A.i1, A.t0 + (T2[j] - B.t0) * r, d.lapDist)); v.push(td.ch.speed[j]); }
+    for (let k = A.i0; k <= A.i1; k++) { if (!d.log.G.ok[k]) continue; dx.push(d.lapDist[k]); dv.push(atTime(td, B.i0, B.i1, B.t0 + (T[k] - A.t0) / r, td.ch.speed) - d.ch.speed[k]); }
+    return { x, v, dx, dv };
+  }
+
+  /* the same laps, timed by each device: side by side, and how far apart */
+  function comparePanel(V, s, d, tw, A) {
+    const p = tw.p, other = devName(tw.s), me = devName(s) === other ? 'THIS FILE' : devName(s), name = tw.s.vbo ? tw.s.vbo.info.file : 'S' + String(tw.s.id).padStart(7, '0');
+    const cp = h('div', 'panel'); cp.style.marginTop = '22px'; V.append(cp);
+    cp.append(h('h3', '', '<span>AGAINST <span style="color:var(--c)">' + esc(other) + '</span> <span class="muted" style="font-weight:400">' + esc(name) + '</span></span>'
+      + '<span class="hint">the same laps, timed by each device · click a lap to make it A</span>'));
+    const tb = h('table'), tw2 = h('div', 'tablewrap'); tw2.append(tb); cp.append(tw2);
+    tb.innerHTML = '<tr><th>LAP</th><th>' + esc(me) + '</th><th>' + esc(other) + '</th><th>DIFFERENCE</th><th title="how far apart the two speeds are along the lap (root mean square)">SPEED APART</th><th>'
+                 + esc(other) + ' LAP</th></tr>';
+    let sq = 0, nq = 0;
+    for (const q of p.pairs) {
+      const tr = h('tr', 'lap' + (q.a === A ? ' best' : ''));
+      const o = twinOnLap(d, q.a, tw.d, q.b); let s2 = 0, n2 = 0; for (const x of o.dv) if (isFinite(x)) { s2 += x * x; n2++; }
+      sq += s2; nq += n2; const rms = n2 ? Math.sqrt(s2 / n2) : NaN;
+      tr.innerHTML = '<td>' + q.a.n + '</td><td class="t">' + fmtLap(q.a.time) + '</td><td>' + fmtLap(q.b.time) + '</td><td class="' + (Math.abs(q.d) < 0.02 ? 'muted' : '') + '">'
+                   + fmtDelta(q.d) + '</td><td>' + (isFinite(rms) ? spd(rms).toFixed(1) + ' ' + spdU().toLowerCase() : '–') + '</td><td class="muted">' + q.b.n + '</td>';
+      tr.addEventListener('click', () => { S.a = q.a; if (S.b === S.a) S.b = null; open(s); });
+      tb.append(tr);
+    }
+    const unpaired = s.sum.laps - p.pairs.length;
+    const line = p.pairs.length + (p.pairs.length === 1 ? ' lap' : ' laps') + ' paired ' + (p.mode === 'time' ? 'by the time of day' : 'by their lap times')
+      + ' · ' + esc(other) + ' on average ' + fmtDelta(p.mean) + ' s · largest difference ' + p.max.toFixed(3) + ' s'
+      + (nq ? ' · speeds ' + spd(Math.sqrt(sq / nq)).toFixed(1) + ' ' + spdU().toLowerCase() + ' apart' : '')
+      + (isFinite(p.clock) ? ' · its clock ' + Math.abs(p.clock).toFixed(2) + ' s ' + (p.clock >= 0 ? 'ahead' : 'behind') : '')
+      + (p.days ? ' · its file is dated ' + Math.abs(p.days) + (Math.abs(p.days) === 1 ? ' day ' : ' days ') + (p.days > 0 ? 'later' : 'earlier') : '')
+      + (unpaired > 0 ? ' · ' + unpaired + ' not in its recording' : '');
+    const nd = h('div', 'empty', line); nd.style.padding = '10px 14px'; nd.style.textAlign = 'left'; cp.append(nd);
+  }
+
+  /* ================================================================ STREET stage */
+  function viewStage(V, s, d) {
+    const m = s.sum, avg = m.duration > 0 ? m.dist / m.duration : 0;
+    head(V, 'STAGE', '', [esc(when(m, true)), m.car ? '<b>' + esc(m.car) + '</b>' : '', fromLine(s), fmtDist(m.dist)], 'TIME', fmtLap(m.duration, 2), '');
+    const st = h('div', 'panel'); st.style.marginTop = '20px'; V.append(st);
+    st.innerHTML = '<div class="stats">' + [['DISTANCE', fmtDist(m.dist)], ['AVERAGE', fmtSpd(avg) + '<small>' + spdU() + '</small>'], ['TOP', fmtSpd(m.vmax) + '<small>' + spdU() + '</small>'],
+                    ['CLIMB', (units ? Math.round(m.climb * 3.28084) + '<small>FT</small>' : Math.round(m.climb) + '<small>M</small>')], ['MAX G', m.gmax.toFixed(2) + '<small>G</small>']]
+                    .map(([l, v]) => '<div><div class="l">' + l + '</div><div class="v num">' + v + '</div></div>').join('') + '</div>';
+    if (!d) { V.append(h('div', 'empty', 'Recorded with a firmware older than 16g, which kept only these figures of a stage. Stages recorded since then also keep the map and the charts.')); return; }
+    stageLike(V, s, d);
+  }
+  function stageLike(V, s, d) {                            /* the whole recording, against the distance */
+    const g2 = h('div', 'panel'); g2.style.marginTop = '22px'; V.append(g2);
+    const timed = s.sum.kind === 0 && d.lap;                /* a TRACK session with no lap: the line can be moved */
+    const mh = h('h3', '', 'MAP <span class="hint">' + (timed && S.placing ? '<b>click the path where the finish line goes</b>' : 'by speed · scroll to zoom, drag to move') + '</span>');
+    g2.append(mh); if (timed) lineButtons(mh, s, d);
+    const mapHost = h('div', 'map'); mapHost.style.height = '380px'; g2.append(mapHost);
+    const grp = new Group(d, 'dist');
+    const all = (ch, conv, color) => { const x = [], y = []; for (let k = 0; k < d.n; k++) { x.push(d.dist[k]); y.push(conv ? conv(ch[k]) : ch[k]); } return [{ x, y, color: color || C.acc, w: 1.6 }]; };
+    const charts = h('div', 'panel charts'); V.append(charts);
+    charts.append(h('h3', '', 'THE RECORDING <span class="hint">drag across a chart to zoom · double click to see it all</span>'));
+    grp.add(new Plot(charts, { title: 'SPEED', unit: () => spdU(), tall: true, fmt: (v) => Math.round(v) }), () => all(d.ch.speed, spd));
+    if (d.log.G.alt.some((v) => !isNaN(v))) grp.add(new Plot(charts, { title: 'HEIGHT', unit: () => (units ? 'FT' : 'M'), fmt: (v) => Math.round(v) }), () => all(d.ch.alt, (v) => (units ? v * 3.28084 : v), C.dim));
+    if (d.hasCar) {
+      grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100] }), () => all(d.ch.thr));
+      grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v) }), () => all(d.ch.rpm));
+    }
+    if (d.hasImu) {
+      grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gx));
+      grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gy));
+    }
+    grp.map = new TrackMap(mapHost, d, grp, { whole: true, line: !!timed, place: timed ? placer(s, d) : null });
+    grp.draw();
+    exportsBar(V, s, d, null);
+  }
+
+  /* ================================================================ DRAG */
+  function viewDrag(V, s, d) {
+    const m = s.sum, mph = m.unit === 1, u = mph ? 'MPH' : 'KM/H';
+    head(V, 'DRAG', '', [esc(when(m, true)), m.car ? '<b>' + esc(m.car) + '</b>' : '', m.runs + (m.runs === 1 ? ' run' : ' runs'), m.stops ? m.stops + (m.stops === 1 ? ' stop' : ' stops') : '', fmtClock(m.duration)],
+         'BEST 0-100 ' + u, m.acc[1] > 0 ? m.acc[1].toFixed(2) : '–', m.qm > 0 ? '1/4 MILE ' + m.qm.toFixed(2) + ' S' : '');
+    if (!d) { V.append(h('div', 'empty', 'Only the summary of this outing is on the drive.')); return; }
+    const r = RL.dragRuns(d, mph), cols = r.marks.filter((mk) => r.runs.some((q) => q.splits.some((p) => p.m === mk)));
+    const tp = h('div', 'panel'); tp.style.marginTop = '20px'; V.append(tp);
+    tp.append(h('h3', '', 'RUNS <span class="hint">timed as the device times them, from the push of the launch</span>'));
+    if (!r.runs.length) tp.append(h('div', 'empty', 'No run reached its first mark.'));
+    else {
+      const best = {}; const bestOf = (key, v) => { if (v > 0 && (!(best[key] > 0) || v < best[key])) best[key] = v; };
+      const rowsData = r.runs.map((q) => {
+        const at = (mk) => (q.splits.find((p) => p.m === mk) || {}).t || 0, t100 = at(100), t200 = at(200);
+        const o = { marks: cols.map(at), m100200: t100 > 0 && t200 > 0 ? t200 - t100 : 0, qm: q.qm, qmV: q.qmV, vmax: q.vmax };
+        cols.forEach((mk, i) => bestOf('m' + mk, o.marks[i])); bestOf('m100200', o.m100200); bestOf('qm', o.qm); return o;
+      });
+      const tb = h('table'); tp.append(tb);
+      tb.innerHTML = '<tr><th>RUN</th>' + cols.map((mk) => '<th>0-' + mk + '</th>').join('') + '<th>100-200</th><th>1/4 MILE</th><th>TOP ' + u + '</th></tr>';
+      rowsData.forEach((o, i) => {
+        const c = (v, key) => '<td class="' + (v > 0 && v === best[key] ? 'sb' : v > 0 ? '' : 'muted') + '">' + (v > 0 ? v.toFixed(2) : '–') + '</td>';
+        const tr = h('tr'); tr.innerHTML = '<td><span class="tag" style="background:' + RUNC[i % RUNC.length] + ';color:#000">' + (i + 1) + '</span></td>' + cols.map((mk, k) => c(o.marks[k], 'm' + mk)).join('')
+          + c(o.m100200, 'm100200') + (o.qm > 0 ? '<td class="' + (o.qm === best.qm ? 'sb' : '') + '">' + o.qm.toFixed(2) + ' <span class="muted">@ ' + Math.round(mph ? o.qmV * 2.236936 : o.qmV * 3.6) + '</span></td>' : '<td class="muted">–</td>')
+          + '<td>' + Math.round(mph ? o.vmax * 2.236936 : o.vmax * 3.6) + '</td>';
+        tb.append(tr);
+      });
+      const charts = h('div', 'panel charts'); V.append(charts);
+      charts.append(h('h3', '', 'SPEED FROM THE LAUNCH <span class="hint">drag across to zoom · double click to see it all</span>'));
+      const grp = new Group(d, 'time');
+      grp.add(new Plot(charts, { title: 'SPEED', unit: () => u, tall: true, fmt: (v) => Math.round(v), names: true }), () => r.runs.map((q, i) => {
+        const x = [], y = []; for (let k = q.i0; k <= q.i1; k++) { x.push(d.log.G.t[k] - q.t0); y.push(mph ? d.log.G.spd[k] * 2.236936 : d.log.G.spd[k] * 3.6); }
+        return { x, y, color: RUNC[i % RUNC.length], w: 1.8, name: 'RUN ' + (i + 1) };
+      }));
+      if (d.hasImu) grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true, names: true }), () => r.runs.map((q, i) => {
+        const x = [], y = []; for (let k = q.i0; k <= q.i1; k++) { x.push(d.log.G.t[k] - q.t0); y.push(d.ch.gx[k]); }
+        return { x, y, color: RUNC[i % RUNC.length], w: 1.4, name: 'RUN ' + (i + 1) };
+      }));
+      grp.draw();
+    }
+    if (r.stops.length) {
+      const sp = h('div', 'panel'); sp.style.marginTop = '22px'; V.append(sp);
+      sp.append(h('h3', '', 'STOPS <span class="hint">from the speed the brake test was set to, through it on the brakes to standing</span>'));
+      const tb = h('table'); sp.append(tb);
+      const target = m.brTarget || 100;
+      tb.innerHTML = '<tr><th>STOP</th><th>FROM ' + u + '</th><th>DISTANCE</th><th>TIME</th><th>AVERAGE</th><th>FROM ' + target + ' ' + u + '</th></tr>';
+      r.stops.forEach((q, i) => {
+        const at = q.at(target), tr = h('tr');
+        tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + Math.round(mph ? q.from * 2.236936 : q.from * 3.6) + '</td><td>' + fmtStop(q.d) + '</td><td>' + q.t.toFixed(2) + ' s</td><td>' + q.g.toFixed(2) + ' g</td>'
+                     + '<td class="' + (at ? 'sb' : 'muted') + '">' + (at ? fmtStop(at.d) + ' · ' + at.t.toFixed(2) + ' s' : '–') + '</td>';
+        tb.append(tr);
+      });
+    }
+    exportsBar(V, s, d, null);
+  }
+
+  /* ---------------------------------------------------------------- exports */
+  function save(name, text, type) {
+    const a = h('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function exportsBar(V, s, d, lap) {
+    const m = s.sum, base = s.vbo ? s.vbo.info.stem.replace(/[^\w.-]+/g, '-')
+      : 'RaceLogger_' + (m.kind === 0 ? m.track : KIND[m.kind]).replace(/\s+/g, '-') + '_' + m.date.replace(/\s+/g, '') + '_S' + String(s.id).padStart(7, '0');
+    const bar = h('div', 'exports'); V.append(bar);
+    bar.append(h('span', 'l', 'EXPORT'));
+    const btn = (label, fn) => { const b = h('button', 'btn small', label); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
+    if (lap) btn('CSV · LAP ' + lap.n, () => save(base + '_lap' + lap.n + '.csv', RL.toCSV(d, lap.n), 'text/csv'));
+    btn('CSV · ALL', () => save(base + '.csv', RL.toCSV(d, 0), 'text/csv'));
+    if (lap) btn('VBO · LAP ' + lap.n, () => save(base + '_lap' + lap.n + '.vbo', RL.toVBO(d, lap.n), 'text/plain'));
+    btn('VBO · ALL', () => save(base + '.vbo', RL.toVBO(d, 0), 'text/plain'));
+    btn('GPX', () => save(base + '.gpx', RL.toGPX(d, 0), 'application/gpx+xml'));
+    bar.append(h('span', 'hint', 'CSV opens in Excel or Numbers' + '; VBO in Racelogic\'s free Circuit Tools' + '; GPX in Google Earth and maps.'));
+  }
+
+  /* ================================================================ the charts: one cursor and one zoom for all, and the map */
+  class Group {
+    constructor(d, xkind) { this.d = d; this.xkind = xkind; this.plots = []; this.map = null; this.zoom = null; this.cursor = null; this.full = [0, 1]; }
+    add(p, get) { p.group = this; p.get = get; this.plots.push(p); }
+    draw() {
+      let lo = Infinity, hi = -Infinity;
+      for (const p of this.plots) { p.series = p.get(); for (const s of p.series) for (let i = 0; i < s.x.length; i++) { const x = s.x[i]; if (x < lo) lo = x; if (x > hi) hi = x; } }
+      if (this.xkind === 'time') lo = 0;
+      this.full = lo < hi ? [lo, hi] : [0, 1];
+      this.redraw();
+    }
+    range() { return this.zoom || this.full; }
+    redraw() { for (const p of this.plots) p.draw(); if (this.map) this.map.draw(); }
+    setCursor(x) { this.cursor = x; this.redraw(); }
+    setZoom(r) { this.zoom = r; this.redraw(); }
+    xfmt(x) { return this.xkind === 'time' ? x.toFixed(2) + ' s' : fmtDist(x); }   /* the cursor's place */
+    ticks(span, n) {                                         /* the x axis: a round step in the unit shown, and its labels */
+      if (this.xkind === 'time') { const st = nice(span, n); return [st, (x) => (st >= 1 ? x.toFixed(0) : x.toFixed(1)) + ' s']; }
+      if (!units) { const st = nice(span, n); return [st, (x) => (st >= 1000 ? (x / 1000).toFixed(st % 1000 ? 1 : 0) + ' km' : x >= 1000 ? (x / 1000).toFixed(st % 100 ? 2 : 1) + ' km' : Math.round(x) + ' m')]; }
+      if (span >= 0.5 * 1609.344) { const st = nice(span / 1609.344, n), dp = st >= 1 ? 0 : st >= 0.1 ? 1 : 2; return [st * 1609.344, (x) => (x / 1609.344).toFixed(dp) + ' mi']; }
+      const st = nice(span * 3.28084, n); return [st / 3.28084, (x) => Math.round(x * 3.28084) + ' ft'];
+    }
+  }
+  function nice(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+  function yAt(s, x) {                                     /* the series' value at x (its x rising); NaN out of it */
+    const X = s.x; let lo = 0, hi = X.length - 1;
+    if (hi < 0 || x < X[0] || x > X[hi]) return NaN;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (X[m] <= x) lo = m; else hi = m; }
+    const u = X[hi] > X[lo] ? (x - X[lo]) / (X[hi] - X[lo]) : 0, a = s.y[lo], b = s.y[hi];
+    return isNaN(a) ? b : isNaN(b) ? a : a + (b - a) * u;
+  }
+  class Plot {
+    constructor(host, o) {
+      this.o = o; this.el = h('div', 'chart' + (o.tall ? ' tall' : '')); host.append(this.el);
+      this.cv = h('canvas'); this.el.append(this.cv); this.ro = h('div', 'readout'); this.el.append(this.ro);
+      this.ml = 56; this.mr = 14; this.mt = 26; this.mb = 22; this.sel = null;
+      const X = (e) => { const r = this.cv.getBoundingClientRect(), [a, b] = this.group.range(); return a + (e.clientX - r.left - this.ml) / (r.width - this.ml - this.mr) * (b - a); };
+      this.cv.addEventListener('mousemove', (e) => { const x = X(e); if (this.drag !== undefined) { this.sel = [this.drag, x]; } this.group.setCursor(x); });
+      this.cv.addEventListener('mouseleave', () => { if (this.drag === undefined) this.group.setCursor(null); });
+      this.cv.addEventListener('mousedown', (e) => { this.drag = X(e); this.px = e.clientX; e.preventDefault(); });
+      addEventListener('mouseup', (e) => {
+        if (this.drag === undefined) return;
+        const x = X(e), wide = Math.abs(e.clientX - this.px) > 6, a = this.drag; this.drag = undefined; this.sel = null;
+        if (wide) this.group.setZoom([Math.min(a, x), Math.max(a, x)]); else this.group.redraw();
+      });
+      this.cv.addEventListener('dblclick', () => this.group.setZoom(null));
+      this.cv.addEventListener('touchmove', (e) => { if (e.touches.length === 1) { this.group.setCursor(X(e.touches[0])); e.preventDefault(); } }, { passive: false });
+      new ResizeObserver(() => this.draw()).observe(this.el);
+    }
+    draw() {
+      if (!this.series) return;
+      const cv = this.cv, r = this.el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = r.width, H = r.height;
+      if (!W || !H) return;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const [xa, xb] = this.group.range(), ml = this.ml, mr = this.mr, mt = this.mt, mb = this.mb, pw = W - ml - mr, ph = H - mt - mb;
+      /* y: what shows in this x range */
+      let lo = Infinity, hi = -Infinity;
+      for (const s of this.series) for (let i = 0; i < s.x.length; i++) { const x = s.x[i], y = s.y[i]; if (x >= xa && x <= xb && isFinite(y)) { if (y < lo) lo = y; if (y > hi) hi = y; } }
+      if (this.o.fixed) { lo = Math.min(lo, this.o.fixed[0]); hi = Math.max(hi, this.o.fixed[1]); }
+      if (!isFinite(lo)) { lo = 0; hi = 1; }
+      if (this.o.delta) { const m = Math.max(Math.abs(lo), Math.abs(hi), 0.05); lo = -m; hi = m; }
+      if (this.o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+      if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+      const pad = (hi - lo) * 0.08; if (!this.o.fixed) { lo -= pad; hi += pad; } else if (this.o.fixed[1] === hi) { hi += pad * 0.5; }
+      const X = (x) => ml + (x - xa) / (xb - xa) * pw, Y = (y) => mt + (1 - (y - lo) / (hi - lo)) * ph;
+      this.X = X; this.Y = Y;
+      /* the grid */
+      g.font = '10px ' + getComputedStyle(document.body).fontFamily; g.textBaseline = 'middle';
+      const ys = nice(hi - lo, 3); g.strokeStyle = C.track; g.lineWidth = 1; g.fillStyle = C.off; g.textAlign = 'right';
+      for (let y = Math.ceil(lo / ys) * ys; y <= hi; y += ys) { const py = Math.round(Y(y)) + 0.5; g.beginPath(); g.moveTo(ml, py); g.lineTo(W - mr, py); g.stroke(); g.fillText(this.o.fmt(Math.abs(y) < ys * 1e-6 ? 0 : y), ml - 8, py); }
+      const [xs, xl] = this.group.ticks(xb - xa, Math.max(2, pw / 110));
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      for (let k = Math.ceil(xa / xs - 1e-9); k * xs <= xb + 1e-9; k++) { const x = k * xs, px = Math.round(X(x)) + 0.5; g.beginPath(); g.moveTo(px, mt); g.lineTo(px, mt + ph); g.stroke(); g.fillText(xl(x), px, H - 6); }
+      if (this.o.zero || this.o.delta) { g.strokeStyle = C.line2; const py = Math.round(Y(0)) + 0.5; g.beginPath(); g.moveTo(ml, py); g.lineTo(W - mr, py); g.stroke(); }
+      g.save(); g.beginPath(); g.rect(ml, mt - 2, pw, ph + 4); g.clip();
+      /* the gap: filled, coral where B is behind, mint where it is ahead */
+      if (this.o.delta) for (const s of this.series) {
+        for (const [sign, c] of [[1, C.loss], [-1, C.gain]]) {
+          g.beginPath(); g.moveTo(X(s.x[0]), Y(0));
+          for (let i = 0; i < s.x.length; i++) g.lineTo(X(s.x[i]), Y(sign > 0 ? Math.max(0, s.y[i]) : Math.min(0, s.y[i])));
+          g.lineTo(X(s.x[s.x.length - 1]), Y(0)); g.closePath(); g.fillStyle = c + '55'; g.fill();
+        }
+      }
+      for (let k = this.series.length - 1; k >= 0; k--) {     /* A last: on top */
+        const s = this.series[k]; g.strokeStyle = s.color; g.lineWidth = s.w; g.lineJoin = 'round'; g.beginPath(); let pen = false;
+        for (let i = 0; i < s.x.length; i++) {
+          const x = s.x[i], y = s.y[i];
+          if (!isFinite(y) || (x < xa && s.x[i + 1] < xa) || (x > xb && s.x[i - 1] > xb)) { pen = false; continue; }
+          if (pen) g.lineTo(X(x), Y(y)); else { g.moveTo(X(x), Y(y)); pen = true; }
+        }
+        g.stroke();
+      }
+      if (this.sel) { const a = X(this.sel[0]), b = X(this.sel[1]); g.fillStyle = 'rgba(175,220,250,.12)'; g.fillRect(Math.min(a, b), mt, Math.abs(b - a), ph); }
+      g.restore();
+      /* the cursor, and its values */
+      const cx = this.group.cursor; let ro = '<b>' + this.o.title + '</b>';
+      if (cx !== null && cx >= xa && cx <= xb) {
+        const px = Math.round(X(cx)) + 0.5; g.strokeStyle = 'rgba(210,210,214,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(px, mt); g.lineTo(px, mt + ph); g.stroke();
+        this.series.forEach((s, i) => {
+          const y = yAt(s, cx); if (!isFinite(y)) return;
+          g.fillStyle = s.color; g.beginPath(); g.arc(px, Y(y), 3.2, 0, 7); g.fill();
+          const cls = this.o.delta ? (y > 0 ? 'l' : 'g') : s.color === C.acc ? 'a' : s.color === C.b ? 'bb' : '';
+          const lab = this.o.names ? s.name + ' ' : s.label ? s.label + ' ' : this.series.length > 1 ? (i ? 'B ' : 'A ') : '';
+          if (s.label) { ro += '<span style="color:' + s.color + '">' + esc(lab) + this.o.fmt(y) + '</span>'; return; }
+          ro += '<span class="' + cls + '"' + (this.o.names ? ' style="color:' + s.color + '"' : '') + '>' + lab + this.o.fmt(y) + '</span>';
+        });
+        ro += '<span>' + this.o.unit() + '</span><span>' + this.group.xfmt(cx) + '</span>';
+      } else ro += '<span>' + this.o.unit() + '</span>';
+      this.ro.innerHTML = ro;
+    }
+  }
+
+  /* where the finish line comes from, for the session's head */
+  function lineNote(m, L) {
+    if (!L) return '';
+    if (L.byHand) return '<b>line moved by hand</b>';
+    if (L.given) return m.lineKind === 3 ? 'one of MY TRACKS' : m.lineKind === 2 ? 'line put by hand' : 'line found by driving';
+    return L.learned ? 'line found by driving' : '';
+  }
+  /* MOVE THE LINE (18e): on, a click on the path puts the finish line there, across the way the car went, and the laps are timed
+     again on it as the device would time them (its first lap gives the track its length). THE DEVICE'S LINE puts back the
+     session's own. The recording is not changed */
+  function lineButtons(host, s, d) {
+    const btn = (label, cls, fn) => { const b = h('button', 'btn small' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); host.append(b); };
+    if (S.placing) btn('CANCEL', '', () => { S.placing = false; open(s); });
+    else btn('MOVE THE LINE', '', () => { S.placing = true; open(s); });
+    if (S.lines.has(s.id)) btn('THE DEVICE\'S LINE', '', () => { S.lines.delete(s.id); cache.delete(s.id); S.placing = false; S.lastId = null; open(s); });
+  }
+  function placer(s, d) {
+    return (k) => {
+      const G = d.log.G, kmh = G.spd[k] * 3.6;
+      if (!(kmh >= 10)) { alert('Put the line where the car was moving (over 10 km/h): the device does the same.'); return; }
+      let hdg = G.course[k];
+      if (!(hdg >= 0)) {                                     /* no course from the GPS: from the path around that fix */
+        let a = k, b = k; while (a > 0 && k - a < 3 && G.ok[a - 1]) a--; while (b < d.n - 1 && b - k < 3 && G.ok[b + 1]) b++;
+        hdg = (Math.atan2(d.x[b] - d.x[a], d.y[b] - d.y[a]) * 180 / Math.PI + 360) % 360;
+      }
+      const T = d.lap && d.lap.track, kart = T ? T.kart : !!s.sum.lineKart;
+      S.lines.set(s.id, { lat: G.lat[k], lon: G.lon[k], hdg, kmh, kart }); cache.delete(s.id); S.placing = false; S.lastId = null; open(s);
+    };
+  }
+
+  /* the map: lap A (or the whole recording) coloured by speed, lap B thin in amber, the finish line and the sector cuts; the
+     cursor's place on each. Wheel to zoom, drag to move, double click to fit; pointing at the path moves the cursor there */
+  const RAMP = [[0, [255, 95, 87]], [0.35, [255, 162, 31]], [0.65, [255, 225, 74]], [1, [175, 220, 250]]];
+  function ramp(u) {
+    u = Math.max(0, Math.min(1, u)); let i = 0; while (i < RAMP.length - 2 && u > RAMP[i + 1][0]) i++;
+    const [ua, ca] = RAMP[i], [ub, cb] = RAMP[i + 1], f = (u - ua) / (ub - ua);
+    return 'rgb(' + ca.map((c, k) => Math.round(c + (cb[k] - c) * f)).join(',') + ')';
+  }
+  class TrackMap {
+    constructor(host, d, grp, o) {
+      this.d = d; this.grp = grp; this.o = o; this.host = host;
+      this.cv = h('canvas'); host.append(this.cv);
+      const lg = h('div', 'legend'); host.append(lg); this.lg = lg;
+      const a = o.whole ? [0, d.n - 1] : [o.a.i0, o.a.i1];
+      this.idx = []; for (let k = a[0]; k <= a[1]; k++) if (d.log.G.ok[k]) this.idx.push(k);
+      const v = this.idx.map((k) => d.ch.speed[k]).sort((p, q) => p - q);
+      this.vlo = v[Math.floor(v.length * 0.03)] || 0; this.vhi = v[Math.floor(v.length * 0.97)] || 1;
+      this.fit(); this.view = null;
+      this.cv.addEventListener('wheel', (e) => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015), p = this.toW(e); const v0 = this.cur(); this.view = { s: v0.s * f, cx: p[0] - (p[0] - v0.cx) / f, cy: p[1] - (p[1] - v0.cy) / f }; this.draw(); }, { passive: false });
+      this.cv.addEventListener('mousedown', (e) => { this.pan = [e.clientX, e.clientY, this.cur()]; this.down = [e.clientX, e.clientY]; e.preventDefault(); });
+      this.cv.addEventListener('click', (e) => {               /* MOVE THE LINE: a click (not a drag) near the path */
+        if (!o.place || !S.placing || !this.down || Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > 4) return;
+        const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, G = d.log.G; let best = 1e9, bk = -1;
+        for (let k = 0; k < d.n; k++) { if (!G.ok[k]) continue; const [px, py] = this.toS(d.x[k], d.y[k]), dd = (px - mx) ** 2 + (py - my) ** 2; if (dd < best) { best = dd; bk = k; } }
+        if (bk >= 0 && best < 15 * 15) o.place(bk);
+      });
+      if (o.place && S.placing) this.cv.style.cursor = 'crosshair';
+      addEventListener('mousemove', (e) => { if (!this.pan) return; const [x0, y0, v0] = this.pan; this.view = { s: v0.s, cx: v0.cx - (e.clientX - x0) / v0.s, cy: v0.cy + (e.clientY - y0) / v0.s }; this.draw(); });
+      addEventListener('mouseup', () => { this.pan = null; });
+      this.cv.addEventListener('dblclick', () => { this.view = null; this.grp.setZoom(null); });
+      this.cv.addEventListener('mousemove', (e) => {
+        if (this.pan) return;
+        const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = 1e9, bk = -1;
+        for (const k of this.idx) { const [px, py] = this.toS(d.x[k], d.y[k]), dd = (px - mx) ** 2 + (py - my) ** 2; if (dd < best) { best = dd; bk = k; } }
+        if (bk >= 0 && best < 400) this.grp.setCursor(o.whole ? d.dist[bk] : d.lapDist[bk]);
+      });
+      this.cv.addEventListener('mouseleave', () => { if (!this.pan) this.grp.setCursor(null); });
+      new ResizeObserver(() => this.draw()).observe(host);
+    }
+    fit() {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const k of this.idx) { const x = this.d.x[k], y = this.d.y[k]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      this.bb = [x0, x1, y0, y1];
+    }
+    cur() {
+      if (this.view) return this.view;
+      const r = this.host.getBoundingClientRect(), [x0, x1, y0, y1] = this.bb, pad = 36;
+      const s = Math.min((r.width - 2 * pad) / Math.max(1, x1 - x0), (r.height - 2 * pad) / Math.max(1, y1 - y0));
+      return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    }
+    toS(x, y) { const r = this.host.getBoundingClientRect(), v = this.cur(); return [r.width / 2 + (x - v.cx) * v.s, r.height / 2 - (y - v.cy) * v.s]; }
+    toW(e) { const r = this.cv.getBoundingClientRect(), v = this.cur(); return [v.cx + (e.clientX - r.left - r.width / 2) / v.s, v.cy - (e.clientY - r.top - r.height / 2) / v.s]; }
+    draw() {
+      const d = this.d, o = this.o, r = this.host.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      if (!r.width) return;
+      this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+      const g = this.cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      const L = d.lap, T = L && L.track;
+      /* the track as the device's table draws it */
+      if (T && T.outline.length > 2 && !o.whole) {
+        g.strokeStyle = C.track; g.lineWidth = 12; g.beginPath();
+        T.outline.forEach(([x, y], i) => { const [px, py] = this.toS(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.closePath(); g.stroke();
+      }
+      const zr = this.grp.zoom, inZoom = (k) => !zr || ((o.whole ? d.dist[k] : d.lapDist[k]) >= zr[0] && (o.whole ? d.dist[k] : d.lapDist[k]) <= zr[1]);
+      /* the other device's lap A, in this recording's frame (each recording measures from its own first fix) */
+      if (o.twin) {
+        const t = o.twin, G2 = t.d.log.G, kx = 111320 * Math.cos(d.lat0 * Math.PI / 180), ky = 110540;
+        g.strokeStyle = C.c; g.lineWidth = 1.5; g.globalAlpha = 0.95; g.setLineDash([5, 3]); g.beginPath(); let pen = false;
+        for (let k = t.lap.i0; k <= t.lap.i1; k++) {
+          if (!G2.ok[k]) { pen = false; continue; }
+          const [px, py] = this.toS((G2.lon[k] - d.lon0) * kx, (G2.lat[k] - d.lat0) * ky);
+          if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; }
+        }
+        g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      }
+      /* lap B */
+      if (o.b) {
+        g.strokeStyle = C.b; g.lineWidth = 1.5; g.globalAlpha = 0.9; g.beginPath(); let pen = false;
+        for (let k = o.b.i0; k <= o.b.i1; k++) { if (!d.log.G.ok[k]) { pen = false; continue; } const [px, py] = this.toS(d.x[k], d.y[k]); if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; } }
+        g.stroke(); g.globalAlpha = 1;
+      }
+      /* lap A (or everything), by speed */
+      g.lineWidth = 3.4;
+      for (let i = 1; i < this.idx.length; i++) {
+        const k0 = this.idx[i - 1], k = this.idx[i]; if (k - k0 > 3) continue;
+        const [ax, ay] = this.toS(d.x[k0], d.y[k0]), [bx, by] = this.toS(d.x[k], d.y[k]);
+        g.globalAlpha = inZoom(k) ? 1 : 0.25;
+        g.strokeStyle = ramp((d.ch.speed[k] - this.vlo) / Math.max(0.1, this.vhi - this.vlo)); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+      }
+      g.globalAlpha = 1;
+      /* the finish line, and the cuts between sectors */
+      if (T && (!o.whole || o.line)) {
+        const kx = 111320 * Math.cos(d.lat0 * Math.PI / 180), ky = 110540, P = (lat, lon) => this.toS((lon - d.lon0) * kx, (lat - d.lat0) * ky);
+        const [ax, ay] = P(T.latA, T.lonA), [bx, by] = P(T.latB, T.lonB);
+        g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+        g.fillStyle = C.ink; g.font = '700 10px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'left'; g.fillText('FINISH', Math.max(ax, bx) + 6, (ay + by) / 2 + 3);
+        L.cuts.forEach((c, i) => {
+          const [cx, cy, dx, dy] = c, [p1x, p1y] = this.toS(cx - dy * 14, cy + dx * 14), [p2x, p2y] = this.toS(cx + dy * 14, cy - dx * 14);
+          g.strokeStyle = C.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(p1x, p1y); g.lineTo(p2x, p2y); g.stroke();
+          g.fillStyle = C.dim; g.fillText('S' + (i + 2), p1x + 5, p1y - 3);
+        });
+      }
+      /* the cursor */
+      const cx = this.grp.cursor;
+      if (cx !== null) {
+        const dot = (lap, sc, c) => {
+          const key = o.whole ? d.dist : d.lapDist, a = o.whole ? 0 : lap.i0, b = o.whole ? d.n - 1 : lap.i1, want = cx / sc;
+          let k = a; while (k < b && key[k + 1] <= want) k++;
+          const [px, py] = this.toS(d.x[k], d.y[k]); g.fillStyle = c; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.stroke();
+        };
+        if (o.b) dot(o.b, o.scale, C.b);
+        dot(o.a, 1, C.acc);
+      }
+      this.lg.innerHTML = '<span>' + fmtSpd(this.vlo) + '</span><canvas class="ramp" width="120" height="6"></canvas><span>' + fmtSpd(this.vhi) + ' ' + spdU() + '</span>';
+      const rg = this.lg.querySelector('canvas').getContext('2d'); for (let i = 0; i < 120; i++) { rg.fillStyle = ramp(i / 119); rg.fillRect(i, 0, 1, 6); }
+    }
+  }
+
+  /* ---------------------------------------------------------------- units, and the start */
+  function setUnits(u) {
+    units = u; try { localStorage.setItem('rl.units', String(u)); } catch (e) { /* fine */ }
+    document.querySelectorAll('#units button').forEach((b) => b.classList.toggle('on', +b.dataset.u === u));
+    if (S.sessions.length) { renderList(); if (S.cur) open(S.cur); }
+  }
+  document.querySelectorAll('#units button').forEach((b) => b.addEventListener('click', () => setUnits(+b.dataset.u)));
+  setUnits(units);
+  const bin = atob(RL_WASM), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  RL.init(bytes).then(() => { window.RL_READY = true; if (window.RL_TEST) window.RL_TEST(take); }).catch((e) => toast('This browser could not start the viewer: ' + e.message));
+})();
+</script>
+</body>
+</html>
