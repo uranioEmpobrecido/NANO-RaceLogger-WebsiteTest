@@ -39,11 +39,11 @@ h1{margin:12px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-si
 .dev{max-width:1080px}
 .stage{position:relative;margin:8px 0 0;background:#1f1f1f}
 .stage img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-#lcd{position:absolute;left:15.9524%;top:25.2459%;width:54.1071%;height:49.5082%;background:#000;image-rendering:auto;touch-action:manipulation}
-.knob{position:absolute;left:79.5060%;top:37.8197%;width:10.3333%;height:28.4590%;border-radius:50%;cursor:grab;touch-action:none}
+#lcd{position:absolute;left:14.5298%;top:25.2295%;width:54.2143%;height:49.5410%;background:#000;image-rendering:auto;touch-action:manipulation}
+.knob{position:absolute;left:79.5833%;top:36.0328%;width:10.1429%;height:27.9344%;border-radius:50%;cursor:grab;touch-action:none}
 .knob svg{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none;overflow:visible}
 .knob .dot{transition:transform .12s}.knob.down{box-shadow:inset 0 0 0 999px rgba(0,0,0,.18);transform:scale(.97)}
-.loading{position:absolute;left:15.9524%;top:25.2459%;width:54.1071%;height:49.5082%;display:flex;align-items:center;justify-content:center;
+.loading{position:absolute;left:14.5298%;top:25.2295%;width:54.2143%;height:49.5410%;display:flex;align-items:center;justify-content:center;
   font-family:'Chakra Petch',sans-serif;font-weight:600;letter-spacing:.12em;color:#8E8E94;font-size:clamp(11px,1.6vw,18px);text-align:center;padding:0 4%}
 .hint{margin:14px 0 0;min-height:28px;font-family:'Chakra Petch',sans-serif;font-weight:500;font-size:18px;color:#E6E6EA}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
@@ -91,7 +91,7 @@ NANO MOTORSPORT</a>
 
 <div class="dev">
 <div class="stage ch">
-<img src="../../Images/device_front_blank.jpg" width="1680" height="610" alt="El RaceLogger de frente: caja de aluminio plateado, la pantalla en directo y el mando a la derecha" draggable="false">
+<img src="../../Images/device_front.jpg" width="1680" height="610" alt="El RaceLogger de frente: caja de aluminio plateado, la pantalla en directo y el mando a la derecha" draggable="false">
 <canvas id="lcd" width="1712" height="568" aria-label="RaceLogger display, 2.66 inch, 428 x 142"></canvas>
 <div class="loading" id="loading">Cargando el firmware…</div>
 <div class="knob" id="knob" role="button" tabindex="0" aria-label="El mando: clic para pulsar, mantener para volver, girar con la rueda del ratón o arrastrando">
@@ -180,7 +180,7 @@ const WASM_URL = "../../try/sim.wasm", T = {"play": "PAUSA", "resume": "SEGUIR",
   function setSpeed(v) { speed = v; document.querySelectorAll('.spd').forEach(b => b.classList.toggle('on', Number(b.dataset.speed) === v)); }
   /* the knob: a red dot shows where it is turned to; pushing dips it; holding fills the ring, and at 0.7 s it is a hold, as on the device */
   const knob = $('knob'), dot = $('dot'), ring = $('ring'); let angle = 0, holdT = null, holdStart = 0, held = false, drag = null, moved = 0;
-  const turn = dir => { x.web_input(dir > 0 ? 1 : 2); angle += dir * 18; dot.style.transform = 'rotate(' + angle + 'deg)'; };
+  const turn = dir => { x.web_input(dir > 0 ? 1 : 2); angle += dir * 30; dot.style.transform = 'rotate(' + angle + 'deg)'; };
   const pushIn = () => x.web_input(3), holdIn = () => x.web_input(4);
   function ringAnim() { if (!holdT) { ring.setAttribute('stroke-dasharray', '0 400'); return; } const f = Math.min(1, (performance.now() - holdStart) / 700);
     ring.setAttribute('stroke-dasharray', (f * 364) + ' 400'); requestAnimationFrame(ringAnim); }
@@ -190,10 +190,16 @@ const WASM_URL = "../../try/sim.wasm", T = {"play": "PAUSA", "resume": "SEGUIR",
     holdStart = performance.now(); holdT = setTimeout(() => { held = true; holdT = null; holdIn(); knob.classList.remove('down'); }, 700); ringAnim(); });
   knob.addEventListener('pointermove', e => { if (drag === null) return; const [cx, cy] = centre(); const a = Math.atan2(e.clientY - cy, e.clientX - cx);
     let d = a - drag; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-    if (Math.abs(d) > 0.31) { turn(d > 0 ? 1 : -1); drag = a; moved++; if (holdT) { clearTimeout(holdT); holdT = null; } knob.classList.remove('down'); } });
+    if (Math.abs(d) > 0.52) { turn(d > 0 ? 1 : -1); drag = a; moved++; if (holdT) { clearTimeout(holdT); holdT = null; } knob.classList.remove('down'); } });
   const up = () => { if (drag === null) return; drag = null; knob.classList.remove('down'); if (holdT) { clearTimeout(holdT); holdT = null; if (!moved) pushIn(); } };
   knob.addEventListener('pointerup', up); knob.addEventListener('pointercancel', () => { drag = null; if (holdT) { clearTimeout(holdT); holdT = null; } knob.classList.remove('down'); });
-  let wheel = 0; knob.addEventListener('wheel', e => { e.preventDefault(); wheel += e.deltaY; while (Math.abs(wheel) >= 40) { turn(wheel > 0 ? 1 : -1); wheel -= 40 * Math.sign(wheel); } }, { passive: false });
+  /* the wheel: one step a notch of a mouse wheel (about 100), and on a trackpad, whose swipes send many small moves and go on
+     by themselves, one step for each 100 of travel and never more than one every 120 ms (Jorge, 20 Dec: it was too quick) */
+  let wheel = 0, wheelT = 0, stepT = 0; knob.addEventListener('wheel', e => { e.preventDefault();
+    const now = performance.now(), dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+    if (now - wheelT > 250 || Math.sign(dy) !== Math.sign(wheel)) wheel = 0;
+    wheelT = now; wheel += dy;
+    if (Math.abs(wheel) >= 100 && now - stepT >= 120) { turn(wheel > 0 ? 1 : -1); wheel = 0; stepT = now; } }, { passive: false });
   knob.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pushIn(); } });
   $('cw').onclick = () => turn(1); $('ccw').onclick = () => turn(-1); $('push').onclick = pushIn; $('hold').onclick = holdIn;
   play.onclick = () => setRun(!running);
