@@ -13,5 +13,5 @@ The public website of the NANO RaceLogger, served by GitHub Pages at https://ura
 **Generated: do not edit here.** Everything is built from the NANO-RaceLogger repository with
 `Software/Web/Tools/make_site.py`; a change made here is lost at the next build.
 
-Fonts: Chakra Petch and Inter, SIL Open Font License 1.1 (`Fonts/`). The installer uses esptool-js (Espressif,
+Fonts: Chakra Petch, Inter and JetBrains Mono, SIL Open Font License 1.1 (`Fonts/`). The installer uses esptool-js (Espressif,
 Apache 2.0, `update/Lib/`). The track data in the firmware: © OpenStreetMap contributors, ODbL 1.0.
