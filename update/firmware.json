@@ -1,17 +1,17 @@
 {
   "product": "NANO RaceLogger",
   "chip": "ESP32-S3",
-  "version": "20m",
-  "date": "2026-12-20",
+  "version": "21a",
+  "date": "2026-12-21",
   "notes": [
-    "The RaceLogger now keeps an eye on its own temperature while it is on. If it gets too hot (60 °C, where a LiPo battery's use stops), the whole screen says DEVICE TOO HOT. Take it out of the sun; a push sends the warning away, and it comes back if it keeps getting hotter.",
-    "Each time it starts after a while switched off, it checks its sensor against a second one, so the reading gets more accurate with use.",
+    "The viewer the RaceLogger puts on its USB DRIVE is the new one: the laps at the top, a bigger map below, and lap B in a stronger blue that's easy to tell from A.",
+    "In Spain, with internet, the map shows the IGN's aerial photo under your line. NO MAP turns it off, and without internet you get the plain drawing, as before.",
     "Updating from this page keeps your settings and cars."
   ],
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_20m_bootloader.bin",
+      "path": "Firmware/RaceLogger_21a_bootloader.bin",
       "offset": 0,
       "size": 20880,
       "md5": "f51cbccecaf85d43e729cb5f12717105",
@@ -19,7 +19,7 @@
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_20m_partitions.bin",
+      "path": "Firmware/RaceLogger_21a_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "0df2c2c6687bac883c725683085a576b",
@@ -27,11 +27,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_20m_app.bin",
+      "path": "Firmware/RaceLogger_21a_app.bin",
       "offset": 65536,
-      "size": 1294512,
-      "md5": "f6ccb1c423f7683d1abe200ffd229e5a",
-      "sha256": "779d08e9570065897ca098c94cf64cfb9cf43a294b8c72f0957f00b4679441d9"
+      "size": 1309280,
+      "md5": "4b073db3617d9dba7858ba2e7b08ee99",
+      "sha256": "e50f9bea0980757fecefe582e1f03585f58e2c74155a63b5c2927bbb69633805"
     }
   ],
   "wipe": {

@@ -287,7 +287,7 @@ addEventListener('click', async (e) => {
       <p class="hint">Or drop its <b>RL</b> folder onto this page · <button type="button" class="link" id="openFiles">open single files instead</button></p>
     </div>
     <div class="nm-samples"><div class="nm-sh">NO RACELOGGER AT HAND? OPEN ONE OF OURS</div><div class="nm-sg"><button type="button" class="nm-sb" data-id="9"><span class="tag k0">TRACK</span><b>Cheste</b><span class="nm-d">A friend’s session: 6 laps, best 2:05.317</span></button><button type="button" class="nm-sb" data-id="5"><span class="tag k1">STAGE</span><b>On the road</b><span class="nm-d">8 minutes in a C350, with its engine data</span></button><button type="button" class="nm-sb" data-id="18"><span class="tag k2">DRAG</span><b>A launch</b><span class="nm-d">0–100 km/h in 6.23 s, on to 152 km/h</span></button></div><p class="nm-err" hidden></p></div>
-<p class="note">Your sessions stay on this computer: the page reads the files where they are and sends them nowhere. The one thing it asks the internet for is the photo under the map, from Google or the IGN, who only learn which area you are looking at; NO MAP, on the map, turns it off. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
+<p class="note">Your sessions stay on this computer: the page reads the files where they are and sends them nowhere. The one thing it asks the internet for is the photo under the map, from <span id="picfrom">Google or the IGN</span>, who only learn which area you are looking at; NO MAP, on the map, turns it off. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
     <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the RaceLogger recorded the same laps, the two are set side by side lap by lap.</p>
     <p class="note">A session someone sent you as a <b>.zip</b> (SAVE TO SHARE, on any session) opens here as it is: drop it on the page, or open single files and choose it.</p>
   </section>
@@ -1563,6 +1563,7 @@ if (typeof module !== 'undefined') module.exports = RL;
      session itself stays on the computer. Without internet there is no picture, and the path is drawn as always.
      The map is drawn in Web Mercator, as the pictures are, from each fix's latitude and longitude */
   const GKEY = (window.RL_MAPS && window.RL_MAPS.google) || '';
+  if (!GKEY) { const pf = document.getElementById('picfrom'); if (pf) pf.textContent = 'the IGN, in Spain'; }   /* the device's copy has no Google key */
   let BG = null; try { BG = localStorage.getItem('rl.bg'); } catch (e) { /* no storage here: the default */ }   /* null: the best there is */
   let GFAIL = false;                                         /* Google could not load here (no internet, or the key refused): not offered again on this page */
   const M0 = 156543.03392;                                   /* metres in a pixel of the 256-pixel world, at the equator */
