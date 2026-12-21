@@ -157,6 +157,7 @@ tr.ideal td { color: var(--off); border-bottom: 0; }
 .mapnote:empty { display: none; }
 .mapnote a { color: var(--acc); font-family: var(--disp); font-weight: 600; letter-spacing: .1em; margin-left: 4px; }
 .mapattr { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 0 3px #000; pointer-events: none; }
+.map.pic .legend { background: rgba(14, 14, 16, .8); padding: 5px 9px; left: 8px; bottom: 8px; color: var(--ink); }
 .map.gpic .legend { bottom: 34px; }
 .legend { text-shadow: 0 0 3px #000; }
 .charts { margin-top: 20px; }
@@ -1701,7 +1702,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     }
     drawPicture() {
       const m = this.mode();
-      this.bgEl.hidden = m === 'none'; this.host.classList.toggle('gpic', m === 'google');
+      this.bgEl.hidden = m === 'none'; this.host.classList.toggle('pic', m !== 'none'); this.host.classList.toggle('gpic', m === 'google');
       if (this.bgCv) this.bgCv.hidden = m !== 'ign'; if (this.gdiv) this.gdiv.hidden = m !== 'google';
       this.attr.hidden = m !== 'ign'; this.attr.textContent = m === 'ign' ? 'PNOA © IGN · CC BY 4.0 scne.es' : '';
       if (m === 'ign') this.drawIgn(); else if (m === 'google') this.syncGoogle();
