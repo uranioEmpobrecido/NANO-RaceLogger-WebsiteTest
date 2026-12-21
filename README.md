@@ -9,7 +9,7 @@ The public website of the NANO RaceLogger, served by GitHub Pages at https://ura
 | `/guide/`, `/es/guide/` | The tester guide: setting it up, driving, sending the sessions, what to tell us, updating (`/testing/`, its old address, sends you there) |
 | `/about/`, `/es/about/` | Who we are: NANO Industries, an audio hardware maker in Valencia, and why it makes a lap timer (`Tools/make_about.py`) |
 | `/try/`, `/es/try/` | TRY IT: the RaceLogger's own firmware running in the browser on three real recordings (`try/sim.wasm`) |
-| `/viewer/` | The session viewer: the same page the device carries on its memory. It reads the sessions in the browser and sends nothing anywhere |
+| `/viewer/` | The session viewer: the same page the device carries on its memory. It reads the sessions in the browser and sends them nowhere; under the map, Google's satellite (and the IGN's photos in Spain) |
 | `/update/` | The firmware installer: updates a RaceLogger from Chrome or Edge over its USB cable, keeping its settings and cars |
 
 **Generated: do not edit here.** Everything is built from the NANO-RaceLogger repository with

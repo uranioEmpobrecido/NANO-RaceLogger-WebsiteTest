@@ -104,9 +104,8 @@ main { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100% - 
 .big .l { font-size: 12px; font-weight: 600; letter-spacing: .18em; color: var(--off); }
 .big .v { font-size: 52px; line-height: 1.02; font-weight: 700; color: var(--acc); }
 .big .s { font-size: 12.5px; font-weight: 500; letter-spacing: .08em; color: var(--off); }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-top: 22px; align-items: start; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 22px; align-items: start; }   /* the laps, and the map under them, full width (21a) */
 .tablewrap { overflow-x: auto; }
-@media (max-width: 1360px) { .grid2 { grid-template-columns: 1fr; } }   /* the laps need their width: the map goes under them */
 @media (max-width: 1100px) { main { grid-template-columns: 240px 1fr; } }
 .panel { background: var(--panel); min-width: 0; clip-path: var(--cham); }
 .panel > h3 { margin: 0; padding: 13px 16px; font-family: var(--disp); font-size: 12px; font-weight: 600; letter-spacing: .16em; color: var(--off); border-bottom: 1px solid var(--line);
@@ -143,10 +142,25 @@ tr.ideal td { color: var(--off); border-bottom: 0; }
 
 /* the map and the charts */
 .map { position: relative; height: 400px; overflow: hidden; }
+.map.big { height: 600px; }
+@media (max-width: 760px) { .map.big { height: 420px; } }
 .map canvas, .chart canvas { display: block; width: 100%; height: 100%; }
 .legend { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 8px; font-family: var(--disp); font-size: 11.5px; font-weight: 500; color: var(--off); pointer-events: none; }
 .legend .ramp { width: 120px; height: 6px; }
 .maphint { position: absolute; right: 14px; bottom: 12px; font-size: 11.5px; color: var(--off); pointer-events: none; }
+/* the picture under the path (21a): the IGN's photos or Google's satellite, and its controls */
+.map .bgpic, .map .bgpic > * { position: absolute; inset: 0; }
+.map .bgpic { background: #16161a; }
+.map > canvas { position: relative; }
+.mapctl { position: absolute; top: 10px; right: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; max-width: calc(100% - 20px); }
+.mapctl .seg { background: rgba(14, 14, 16, .86); }
+.mapnote { flex-basis: 100%; text-align: right; font-size: 11.5px; color: var(--ink); text-shadow: 0 0 3px #000, 0 0 2px #000; }
+.mapnote:empty { display: none; }
+.mapnote a { color: var(--acc); font-family: var(--disp); font-weight: 600; letter-spacing: .1em; margin-left: 4px; }
+.mapattr { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 0 3px #000; pointer-events: none; }
+.map.pic .legend { background: rgba(14, 14, 16, .8); padding: 5px 9px; left: 8px; bottom: 8px; color: var(--ink); }
+.map.gpic .legend { bottom: 34px; }
+.legend { text-shadow: 0 0 3px #000; }
 .charts { margin-top: 20px; }
 .chart { position: relative; height: 150px; border-top: 1px solid var(--line); }
 .chart.tall { height: 210px; }
@@ -231,13 +245,14 @@ addEventListener('click', async (e) => {
     if (!window.nmTake) throw new Error('the viewer has not started');
     const r = await fetch('samples/RaceLogger_Samples.zip'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const f = new File([await r.blob()], 'RaceLogger_Samples.zip');
-    await window.nmTake([{ name: f.name, path: f.name, file: f }]);
+    await window.nmTake([{ name: f.name, path: f.name, file: f, sample: true }]);   /* sample: no photo under the map off a track (the viewer) */
     const want = 'S' + String(b.dataset.id).padStart(3, '0');
     for (const it of document.querySelectorAll('#list .item')) if (it.textContent.includes(want)) { it.click(); break; }
   } catch (er) { if (err) { err.textContent = 'The sample sessions could not be opened: ' + er.message; err.hidden = false; } }
   finally { all.forEach((x) => { x.disabled = false; }); b.classList.remove('busy'); }
 });
 </script>
+<script>window.RL_MAPS = { google: "AIzaSyBJdbGjWQ9hNKEYQQwvKkRrU6NchCk8bzw" };</script>
 </head>
 <body>
 <div class="nm-bar"><div class="nm-in"><header class="nm-head"><a class="nm-brand" href="../"><svg class="nm-icon" aria-hidden="true" viewBox="0 0 1084.68 1114.64"><g><polygon points="361.23 872.06 456.94 949.3 201.55 949.3 105.84 872.06 361.23 872.06" fill="currentColor"></polygon><path d="M450.15,872.06L634.48,872.06L624.99,949.3L545.86,949.3L450.15,872.06Z M842.4,353.76L842.4,683.06C834.91,686.08 827.51,689.29 820.05,692.38C807.84,697.45 793.88,703.27 780.38,702.43C774.02,702.03 768.15,699.72 762.59,696.76L762.59,275.17L842.4,353.76Z M700.36,232.03L700.36,640.68C698.36,640.43 696.39,640.15 694.42,639.74C692.59,639.36 690.87,638.69 688.99,638.55C687.58,638.44 686.19,638.64 684.79,638.64C683.03,638.64 681.26,638.55 679.52,638.89C674.22,639.93 670.76,643.37 666.48,646.49C665.34,647.32 664.08,647.97 662.97,648.84C661.75,649.79 660.72,650.97 659.52,651.96C654.65,655.97 651.48,658.93 650.66,665.55C650.19,669.41 648.2,680.12 648.23,686.89C648.25,691.32 650.67,694.85 651.93,698.96C653.67,704.6 654.2,710.27 653.62,716.15C650.52,747.46 645.95,778.62 642.11,809.85L431.16,809.85L431.16,372.2L360.17,372.2L360.17,809.85L90.97,809.85L90.97,232.03L214.02,112.93L577.3,112.93L700.36,232.03Z" fill="currentColor"></path></g><g><path d="M867.49,805.75L872.97,761.19C894.94,754.23 910.72,752.23 933.07,759.12L927.74,802.52C905.23,796.06 889.37,798.43 867.49,805.75Z M744.14,835.6L749.89,788.74C772.24,795.62 788.02,793.63 809.99,786.67L804.38,832.38C782.5,839.7 766.65,842.07 744.14,835.6Z M993.71,752.65L972.95,921.66C950.46,904.81 926.85,887 897.48,886.43C844.4,885.41 800.73,936.42 747.27,931.97C720.12,929.71 697.79,912.76 676.75,896.99L663.9,1001.71L636.1,998.29L673.14,696.68L665.21,686.54L667.58,667.28L682.51,655.62L701.77,657.98L713.43,672.91L711.07,692.17L700.93,700.09L700.33,704.93C723.51,724.45 748.15,745.55 780,746.63C828.79,748.3 869.87,706.49 918.99,711.28C948.54,714.16 971.93,734.31 993.71,752.65Z M809.99,786.67L812.96,762.51C793.35,767.6 772.6,768.5 753.16,762.11L749.89,788.74C735.67,783.43 724.93,776.59 712.79,767.6L706.94,815.23C719.14,823.99 729.89,830.58 744.14,835.6L738.38,882.46C761.05,888.51 776.98,885.76 798.77,878.08L795.96,900.93C817.01,891.36 837.25,879.98 859.27,872.69L862.02,850.3C883.81,842.63 899.74,839.88 922.41,845.93L927.74,802.52C941.98,807.54 952.73,814.14 964.93,822.9L970.17,780.25C958.03,771.27 947.29,764.43 933.07,759.12L935.87,736.25C932.07,734.72 928.32,733.29 924.31,732.37C907.75,728.58 891.29,733.1 875.72,738.74L872.97,761.19C851.57,768.7 831.39,779.15 809.99,786.67Z M922.41,845.93L919.53,869.34C932.95,872.64 945.54,878.65 957.18,886.04L959.7,865.54C947.42,857.01 936.67,850.65 922.41,845.93Z M738.38,882.46C724.12,877.74 713.37,871.38 701.09,862.85L698.02,887.9C710,896.59 721.1,904.08 735.11,909.15L738.38,882.46Z M798.77,878.08L804.38,832.38C825.83,824.47 846.04,813.66 867.49,805.75L862.02,850.3C840.51,858.61 820.28,869.78 798.77,878.08Z" fill="currentColor"></path></g></svg>NANO MOTORSPORT</a><nav class="nm-nav" aria-label="Site"><a href="../viewer/" aria-current="page">VIEWER</a><a href="../update/">UPDATE</a><a href="../guide/">GUIDE</a><a href="../try/">TRY IT</a><a href="../about/">ABOUT</a><span class="nm-lang"><a href="./" lang="en" hreflang="en" aria-current="page">EN</a><a href="../es/" lang="es" hreflang="es">ES</a></span></nav></header></div></div>
@@ -272,7 +287,7 @@ addEventListener('click', async (e) => {
       <p class="hint">Or drop its <b>RL</b> folder onto this page · <button type="button" class="link" id="openFiles">open single files instead</button></p>
     </div>
     <div class="nm-samples"><div class="nm-sh">NO RACELOGGER AT HAND? OPEN ONE OF OURS</div><div class="nm-sg"><button type="button" class="nm-sb" data-id="9"><span class="tag k0">TRACK</span><b>Cheste</b><span class="nm-d">A friend’s session: 6 laps, best 2:05.317</span></button><button type="button" class="nm-sb" data-id="5"><span class="tag k1">STAGE</span><b>On the road</b><span class="nm-d">8 minutes in a C350, with its engine data</span></button><button type="button" class="nm-sb" data-id="18"><span class="tag k2">DRAG</span><b>A launch</b><span class="nm-d">0–100 km/h in 6.23 s, on to 152 km/h</span></button></div><p class="nm-err" hidden></p></div>
-<p class="note">Everything stays on this computer: the page reads the files where they are and sends nothing anywhere. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
+<p class="note">Your sessions stay on this computer: the page reads the files where they are and sends them nowhere. The one thing it asks the internet for is the photo under the map, from Google or the IGN, who only learn which area you are looking at; NO MAP, on the map, turns it off. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
     <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the RaceLogger recorded the same laps, the two are set side by side lap by lap.</p>
     <p class="note">A session someone sent you as a <b>.zip</b> (SAVE TO SHARE, on any session) opens here as it is: drop it on the page, or open single files and choose it.</p>
   </section>
@@ -953,8 +968,8 @@ if (typeof module !== 'undefined') module.exports = RL;
     }
     return out;
   }
-  async function take(files) {                             /* files: [{name, path, file}]. The drive's files replace the ones open; VBOs add */
-    const m = new Map(), v = [], bad = [];
+  async function take(files) {                             /* files: [{name, path, file, sample?}]. The drive's files replace the ones open; VBOs add */
+    const m = new Map(), v = [], bad = [], sample = files.some((f) => f.sample);   /* sample: the website's own recordings (make_site.py) */
     files = await unzipped(files);
     for (const f of files) {
       const n = f.name.toUpperCase();
@@ -964,7 +979,7 @@ if (typeof module !== 'undefined') module.exports = RL;
       if (!m.has(n) || inRL) m.set(n, f.file);
     }
     if (!m.size && !v.length) { toast('No sessions there: choose the RACELOGGER drive or its RL folder, a .zip of a session, or .vbo files'); return; }
-    if (m.size) { S.files = m; cache.clear(); }
+    if (m.size) { S.files = m; S.sample = sample; cache.clear(); }
     let first = null;
     for (const f of v) {
       let r = null; try { r = RL.readVBO(await f.file.text(), f.name); } catch (e) { r = null; }
@@ -1175,7 +1190,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     const mh = h('h3', '', 'MAP <span class="hint">' + (S.placing ? '<b>click the path where the finish line goes</b>' : 'A by speed' + (S.b ? ', B in ice blue' : '')
                  + (twin ? ', ' + esc(twin.name) + ' dashed' : '') + ' · scroll to zoom, drag to move') + '</span>');
     mp.append(mh); lineButtons(mh, s, d);
-    const mapHost = h('div', 'map'); mp.append(mapHost);
+    const mapHost = h('div', 'map big'); mp.append(mapHost);
     /* the other device, if it recorded the same laps: lap by lap, and its lap A on the map and the speed chart */
     const A = S.a, B = S.b, scale = B && A.length && B.length ? A.length / B.length : 1;
     for (const tw of twins || []) comparePanel(V, s, d, tw, A);
@@ -1200,7 +1215,7 @@ if (typeof module !== 'undefined') module.exports = RL;
       grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gx));
       grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gy));
     }
-    grp.map = new TrackMap(mapHost, d, grp, { a: A, b: B, scale, twin, place: placer(s, d) });
+    grp.map = new TrackMap(mapHost, d, grp, { a: A, b: B, scale, twin, place: placer(s, d), noPic: noPic(s, d) });
     grp.draw();
     exportsBar(V, s, d, A);
   }
@@ -1265,7 +1280,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     const timed = s.sum.kind === 0 && d.lap;                /* a TRACK session with no lap: the line can be moved */
     const mh = h('h3', '', 'MAP <span class="hint">' + (timed && S.placing ? '<b>click the path where the finish line goes</b>' : 'by speed · scroll to zoom, drag to move') + '</span>');
     g2.append(mh); if (timed) lineButtons(mh, s, d);
-    const mapHost = h('div', 'map'); mapHost.style.height = '380px'; g2.append(mapHost);
+    const mapHost = h('div', 'map big'); g2.append(mapHost);
     const grp = new Group(d, 'dist');
     const all = (ch, conv, color) => { const x = [], y = []; for (let k = 0; k < d.n; k++) { x.push(d.dist[k]); y.push(conv ? conv(ch[k]) : ch[k]); } return [{ x, y, color: color || C.acc, w: 1.6 }]; };
     const charts = h('div', 'panel charts'); V.append(charts);
@@ -1280,7 +1295,7 @@ if (typeof module !== 'undefined') module.exports = RL;
       grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gx));
       grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gy));
     }
-    grp.map = new TrackMap(mapHost, d, grp, { whole: true, line: !!timed, place: timed ? placer(s, d) : null });
+    grp.map = new TrackMap(mapHost, d, grp, { whole: true, line: !!timed, place: timed ? placer(s, d) : null, noPic: noPic(s, d) });
     grp.draw();
     exportsBar(V, s, d, null);
   }
@@ -1542,30 +1557,98 @@ if (typeof module !== 'undefined') module.exports = RL;
     const [ua, ca] = RAMP[i], [ub, cb] = RAMP[i + 1], f = (u - ua) / (ub - ua);
     return 'rgb(' + ca.map((c, k) => Math.round(c + (cb[k] - c) * f)).join(',') + ')';
   }
+  /* the picture under the path (from 21a): none (the default), the IGN's aerial photos of Spain (PNOA, CC BY 4.0 scne.es),
+     or Google's satellite, only on the website, whose key is limited to it (window.RL_MAPS.google, put there by
+     Software/Web/Tools/make_site.py). Off until chosen: with a picture on, its server sees which area is looked at; the
+     session itself stays on the computer. Without internet there is no picture, and the path is drawn as always.
+     The map is drawn in Web Mercator, as the pictures are, from each fix's latitude and longitude */
+  const GKEY = (window.RL_MAPS && window.RL_MAPS.google) || '';
+  let BG = null; try { BG = localStorage.getItem('rl.bg'); } catch (e) { /* no storage here: the default */ }   /* null: the best there is */
+  let GFAIL = false;                                         /* Google could not load here (no internet, or the key refused): not offered again on this page */
+  const M0 = 156543.03392;                                   /* metres in a pixel of the 256-pixel world, at the equator */
+  const mercX = (lon) => (lon + 180) / 360 * 256;
+  const mercY = (lat) => { const p = lat * Math.PI / 180; return (1 - Math.log(Math.tan(p) + 1 / Math.cos(p)) / Math.PI) / 2 * 256; };
+  const latOfY = (my) => Math.atan(Math.sinh(Math.PI * (1 - 2 * my / 256))) * 180 / Math.PI;
+  const PORTUGAL = [[-9.6, 42.2], [-8.1, 42.2], [-6.2, 41.95], [-6.9, 41.0], [-6.85, 40.25], [-7.05, 39.65], [-7.5, 39.6], [-7.0, 38.9], [-7.3, 38.2],
+                    [-7.0, 38.0], [-7.5, 37.55], [-7.4, 37.15], [-9.6, 36.9]];
+  function inPoly(lon, lat, P) {
+    let c = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; }
+    return c;
+  }
+  /* where the IGN has photos: the peninsula without Portugal and France, the Balearics, the Canaries (roughly: near a border it may be blurred) */
+  const inSpain = (lat, lon) => (lat > 35.9 && lat < 43.9 && lon > -9.4 && lon < 4.4 && !inPoly(lon, lat, PORTUGAL)
+                                 && !(lon > -1.8 && lat > 43.4 - (lon + 1.8) * 0.2)) || (lat > 27.5 && lat < 29.5 && lon > -18.3 && lon < -13.3);
+  const TILES = new Map();                                   /* the IGN's tiles while the page is open: 'z/x/y' -> Image */
+  function ignTile(z, x, y) {
+    const k = z + '/' + x + '/' + y; let im = TILES.get(k);
+    if (!im) {
+      im = new Image(); im.decoding = 'async';
+      im.src = 'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default'
+             + '&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=' + z + '&TILEROW=' + y + '&TILECOL=' + x + '&FORMAT=image/jpeg';
+      TILES.set(k, im);
+    }
+    return im;
+  }
+  let gmaps = null;
+  function loadGoogle() {                                    /* Google's Maps JavaScript API, once, when SATELLITE is first chosen */
+    if (!gmaps) gmaps = new Promise((ok, no) => {
+      window.__rlMaps = () => window.google.maps.importLibrary('maps').then(() => ok(window.google.maps), no);
+      window.gm_authFailure = () => { GFAIL = true; if (TrackMap.live) { TrackMap.live.controls(); TrackMap.live.draw(); } };
+      const sc = document.createElement('script');
+      sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GKEY) + '&v=weekly&loading=async&callback=__rlMaps';
+      sc.async = true; sc.onerror = () => no(new Error('no Google')); document.head.append(sc);
+    });
+    return gmaps;
+  }
+  const noPic = (s, d) => !!(S.sample && !s.vbo && !(d.lap && d.lap.track));   /* the website's samples off a track: no picture of where they were */
+  function setBG(m) {
+    BG = m; try { localStorage.setItem('rl.bg', m); } catch (e) { /* fine */ }
+    if (TrackMap.live) { TrackMap.live.controls(); TrackMap.live.draw(); }
+  }
   class TrackMap {
     constructor(host, d, grp, o) {
-      this.d = d; this.grp = grp; this.o = o; this.host = host;
+      this.d = d; this.grp = grp; this.o = o; this.host = host; TrackMap.live = this;
+      this.bgEl = h('div', 'bgpic'); host.append(this.bgEl);  /* the picture, under the path */
       this.cv = h('canvas'); host.append(this.cv);
       const lg = h('div', 'legend'); host.append(lg); this.lg = lg;
+      this.T = d.lap && d.lap.track; this.spain = inSpain(d.lat0, d.lon0);
+      this.alignKey = 'rl.align.' + (this.T ? this.T.name : (d.lat0 || 0).toFixed(3) + ',' + (d.lon0 || 0).toFixed(3));
+      this.off = [0, 0]; try { const a = JSON.parse(localStorage.getItem(this.alignKey) || 'null'); if (a && a.length === 2) this.off = a; } catch (e) { /* none */ }
+      this.aligning = false; this.bgLater = () => { if (!this.bgRaf) this.bgRaf = requestAnimationFrame(() => { this.bgRaf = 0; if (this.F && this.mode() === 'ign') this.drawIgn(); }); };
+      this.ctl = h('div', 'mapctl'); host.append(this.ctl); this.attr = h('div', 'mapattr'); host.append(this.attr);
+      this.controls();
       const a = o.whole ? [0, d.n - 1] : [o.a.i0, o.a.i1];
       this.idx = []; for (let k = a[0]; k <= a[1]; k++) if (d.log.G.ok[k]) this.idx.push(k);
       const v = this.idx.map((k) => d.ch.speed[k]).sort((p, q) => p - q);
       this.vlo = v[Math.floor(v.length * 0.03)] || 0; this.vhi = v[Math.floor(v.length * 0.97)] || 1;
       this.fit(); this.view = null;
-      this.cv.addEventListener('wheel', (e) => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015), p = this.toW(e); const v0 = this.cur(); this.view = { s: v0.s * f, cx: p[0] - (p[0] - v0.cx) / f, cy: p[1] - (p[1] - v0.cy) / f }; this.draw(); }, { passive: false });
-      this.cv.addEventListener('mousedown', (e) => { this.pan = [e.clientX, e.clientY, this.cur()]; this.down = [e.clientX, e.clientY]; e.preventDefault(); });
+      this.cv.addEventListener('wheel', (e) => {
+        e.preventDefault(); if (!this.F) return;
+        const v0 = this.cur(), p = this.toW(e); let f = Math.exp(-e.deltaY * 0.0015);
+        if (this.mode() !== 'none') f = Math.min(f, this.maxS() / v0.s);   /* no closer than the pictures go */
+        this.view = { s: v0.s * f, cx: p[0] - (p[0] - v0.cx) / f, cy: p[1] - (p[1] - v0.cy) / f }; this.draw();
+      }, { passive: false });
+      this.cv.addEventListener('mousedown', (e) => { this.pan = [e.clientX, e.clientY, this.cur(), this.aligning ? this.off.slice() : null]; this.down = [e.clientX, e.clientY]; e.preventDefault(); });
       this.cv.addEventListener('click', (e) => {               /* MOVE THE LINE: a click (not a drag) near the path */
-        if (!o.place || !S.placing || !this.down || Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > 4) return;
+        if (!o.place || !S.placing || this.aligning || !this.down || Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > 4) return;
         const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, G = d.log.G; let best = 1e9, bk = -1;
         for (let k = 0; k < d.n; k++) { if (!G.ok[k]) continue; const [px, py] = this.toS(d.x[k], d.y[k]), dd = (px - mx) ** 2 + (py - my) ** 2; if (dd < best) { best = dd; bk = k; } }
         if (bk >= 0 && best < 15 * 15) o.place(bk);
       });
       if (o.place && S.placing) this.cv.style.cursor = 'crosshair';
-      addEventListener('mousemove', (e) => { if (!this.pan) return; const [x0, y0, v0] = this.pan; this.view = { s: v0.s, cx: v0.cx - (e.clientX - x0) / v0.s, cy: v0.cy + (e.clientY - y0) / v0.s }; this.draw(); });
-      addEventListener('mouseup', () => { this.pan = null; });
+      addEventListener('mousemove', (e) => {
+        if (!this.pan) return; const [x0, y0, v0, off0] = this.pan;
+        if (off0) { this.off = [off0[0] + (e.clientX - x0) / v0.s, off0[1] - (e.clientY - y0) / v0.s]; this.drawPicture(); this.alignNote(); return; }   /* ALIGN: the picture moves */
+        this.view = { s: v0.s, cx: v0.cx - (e.clientX - x0) / v0.s, cy: v0.cy + (e.clientY - y0) / v0.s }; this.draw();
+      });
+      addEventListener('mouseup', () => {
+        if (this.pan && this.pan[3]) try { localStorage.setItem(this.alignKey, JSON.stringify(this.off.map((v) => Math.round(v * 100) / 100))); } catch (e) { /* fine */ }
+        this.pan = null;
+      });
       this.cv.addEventListener('dblclick', () => { this.view = null; this.grp.setZoom(null); });
       this.cv.addEventListener('mousemove', (e) => {
-        if (this.pan) return;
+        if (this.pan || !this.F) return;
         const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = 1e9, bk = -1;
         for (const k of this.idx) { const [px, py] = this.toS(d.x[k], d.y[k]), dd = (px - mx) ** 2 + (py - my) ** 2; if (dd < best) { best = dd; bk = k; } }
         if (bk >= 0 && best < 400) this.grp.setCursor(o.whole ? d.dist[bk] : d.lapDist[bk]);
@@ -1584,17 +1667,100 @@ if (typeof module !== 'undefined') module.exports = RL;
       const s = Math.min((r.width - 2 * pad) / Math.max(1, x1 - x0), (r.height - 2 * pad) / Math.max(1, y1 - y0));
       return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
     }
-    toS(x, y) { const r = this.host.getBoundingClientRect(), v = this.cur(); return [r.width / 2 + (x - v.cx) * v.s, r.height / 2 - (y - v.cy) * v.s]; }
-    toW(e) { const r = this.cv.getBoundingClientRect(), v = this.cur(); return [v.cx + (e.clientX - r.left - r.width / 2) / v.s, v.cy - (e.clientY - r.top - r.height / 2) / v.s]; }
+    /* the frame of one drawing: the view (s pixels a metre at the session's latitude, centred on cx, cy metres) in Web Mercator.
+       Points are in metres from lat0, lon0 (x east, y north) as data.js puts them, so the path, the track's outline and the
+       pictures all meet through latitude and longitude */
+    frame(r) {
+      const d = this.d, v = this.cur(), c = Math.cos(d.lat0 * Math.PI / 180), kx = 111320 * c, ky = 110540;
+      return { W: r.width, H: r.height, v, kx, ky, K: v.s * M0 * c, cmx: mercX(d.lon0 + v.cx / kx), cmy: mercY(d.lat0 + v.cy / ky) };
+    }
+    toS(x, y) { const F = this.F, d = this.d; return [F.W / 2 + (mercX(d.lon0 + x / F.kx) - F.cmx) * F.K, F.H / 2 + (mercY(d.lat0 + y / F.ky) - F.cmy) * F.K]; }
+    toW(e) {
+      const F = this.F, d = this.d, r = this.cv.getBoundingClientRect();
+      const mx = F.cmx + (e.clientX - r.left - F.W / 2) / F.K, my = F.cmy + (e.clientY - r.top - F.H / 2) / F.K;
+      return [(mx / 256 * 360 - 180 - d.lon0) * F.kx, (latOfY(my) - d.lat0) * F.ky];
+    }
+    maxS() { return 2 ** 20.5 / (M0 * Math.cos(this.d.lat0 * Math.PI / 180)); }
+    mode() {
+      if (this.o.noPic) return 'none';
+      const ok = { none: true, ign: this.spain, google: !!GKEY && !GFAIL };
+      return BG && ok[BG] ? BG : ok.google ? 'google' : ok.ign ? 'ign' : 'none';
+    }
+    controls() {                                             /* NO MAP · AERIAL (the IGN, in Spain) · SATELLITE (Google, on the website); ALIGN */
+      const opts = [['none', 'NO MAP', 'The path alone, with nothing asked of the internet']];
+      if (this.o.noPic) { this.ctl.innerHTML = ''; return; }
+      if (this.spain) opts.push(['ign', 'AERIAL', 'Aerial photos of Spain from the IGN (PNOA). The IGN\'s server sees which area you look at; the session stays on your computer']);
+      if (GKEY && !GFAIL) opts.push(['google', 'SATELLITE', 'Google\'s satellite pictures. Google sees which area you look at; the session stays on your computer']);
+      this.ctl.innerHTML = ''; if (opts.length < 2) return;
+      const m = this.mode(), seg = h('div', 'seg'); this.ctl.append(seg);
+      for (const [k, label, tip] of opts) { const b = h('button', k === m ? 'on' : '', label); b.type = 'button'; b.title = tip; b.addEventListener('click', () => { this.aligning = false; setBG(k); }); seg.append(b); }
+      if (m === 'none') return;
+      const al = h('button', 'btn small' + (this.aligning ? ' primary' : ''), this.aligning ? 'DONE' : 'ALIGN'); al.type = 'button';
+      al.title = 'If the picture and the path do not quite meet: drag the picture onto the path. It is kept for this track, on this computer';
+      al.addEventListener('click', () => { this.aligning = !this.aligning; this.cv.style.cursor = this.aligning ? 'move' : (this.o.place && S.placing ? 'crosshair' : ''); this.controls(); });
+      this.ctl.append(al);
+      this.note = h('div', 'mapnote'); this.ctl.append(this.note); this.alignNote();
+    }
+    alignNote() {
+      if (!this.note) return;
+      const [e, n] = this.off, moved = Math.abs(e) >= 0.05 || Math.abs(n) >= 0.05;
+      this.note.innerHTML = (this.aligning ? 'zoom in close, then drag the picture onto the path' + (moved ? ' · ' : '') : '')
+        + (moved ? 'picture moved ' + Math.abs(e).toFixed(1) + ' m ' + (e >= 0 ? 'E' : 'W') + ', ' + Math.abs(n).toFixed(1) + ' m ' + (n >= 0 ? 'N' : 'S') + ' <a href="#">RESET</a>' : '');
+      const a = this.note.querySelector('a');
+      if (a) a.addEventListener('click', (ev) => { ev.preventDefault(); this.off = [0, 0]; try { localStorage.removeItem(this.alignKey); } catch (e) { /* fine */ } this.drawPicture(); this.alignNote(); });
+    }
+    drawPicture() {
+      const m = this.mode();
+      this.bgEl.hidden = m === 'none'; this.host.classList.toggle('pic', m !== 'none'); this.host.classList.toggle('gpic', m === 'google');
+      if (this.bgCv) this.bgCv.hidden = m !== 'ign'; if (this.gdiv) this.gdiv.hidden = m !== 'google';
+      this.attr.hidden = m !== 'ign'; this.attr.textContent = m === 'ign' ? 'PNOA © IGN · CC BY 4.0 scne.es' : '';
+      if (m === 'ign') this.drawIgn(); else if (m === 'google') this.syncGoogle();
+      if (m !== 'ign') this.shown = false;
+    }
+    drawIgn() {                                              /* the IGN's tiles at the zoom nearest to the view, the ones above while they load */
+      if (!this.bgCv) { this.bgCv = h('canvas'); this.bgEl.append(this.bgCv); }
+      const F = this.F, dpr = window.devicePixelRatio || 1, cv = this.bgCv;
+      cv.width = Math.round(F.W * dpr); cv.height = Math.round(F.H * dpr);
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#16161a'; g.fillRect(0, 0, F.W, F.H);
+      const z = Math.max(0, Math.min(20, Math.round(Math.log2(F.K * dpr)))), n = 2 ** z, ts = 256 / n;
+      const ox = this.off[0] * F.v.s, oy = -this.off[1] * F.v.s;
+      const tx0 = Math.floor((F.cmx + (-F.W / 2 - ox) / F.K) / ts), tx1 = Math.floor((F.cmx + (F.W / 2 - ox) / F.K) / ts);
+      const ty0 = Math.max(0, Math.floor((F.cmy + (-F.H / 2 - oy) / F.K) / ts)), ty1 = Math.min(n - 1, Math.floor((F.cmy + (F.H / 2 - oy) / F.K) / ts));
+      if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 120) return;    /* too far out for photos */
+      for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+        const x = ((tx % n) + n) % n, sx = F.W / 2 + (tx * ts - F.cmx) * F.K + ox, sy = F.H / 2 + (ty * ts - F.cmy) * F.K + oy, sz = ts * F.K;
+        const im = ignTile(z, x, ty);
+        if (im.complete && im.naturalWidth) { g.drawImage(im, sx, sy, sz + 0.6, sz + 0.6); this.shown = true; continue; }
+        im.addEventListener('load', this.bgLater, { once: true });
+        im.addEventListener('error', () => TILES.delete(z + '/' + x + '/' + ty), { once: true });
+        for (let p = 1; p <= 4 && z - p >= 0; p++) {          /* meanwhile, a part of a tile above it, if it is here */
+          const pim = TILES.get((z - p) + '/' + (x >> p) + '/' + (ty >> p));
+          if (pim && pim.complete && pim.naturalWidth) { const q = 256 >> p; g.drawImage(pim, (x - ((x >> p) << p)) * q, (ty - ((ty >> p) << p)) * q, q, q, sx, sy, sz + 0.6, sz + 0.6); break; }
+        }
+      }
+    }
+    syncGoogle() {                                           /* Google's map under the canvas, at the same centre and zoom; it takes no gestures */
+      if (!this.gdiv) { this.gdiv = h('div', 'gmap'); this.bgEl.append(this.gdiv); }
+      const F = this.F, cen = { lat: latOfY(F.cmy) - this.off[1] / F.ky, lng: F.cmx / 256 * 360 - 180 - this.off[0] / F.kx }, zoom = Math.log2(F.K);
+      if (this.gmap) { this.gmap.moveCamera({ center: cen, zoom }); return; }
+      if (this.gwait) return; this.gwait = true;
+      loadGoogle().then((gm) => {
+        this.gmap = new gm.Map(this.gdiv, { center: cen, zoom, mapTypeId: 'satellite', tilt: 0, heading: 0, disableDefaultUI: true, gestureHandling: 'none',
+                                            keyboardShortcuts: false, clickableIcons: false, isFractionalZoomEnabled: true, backgroundColor: '#16161a' });
+        this.gmap.addListener('tilesloaded', () => { if (!this.gshown) { this.gshown = true; this.draw(); } });
+      }).catch(() => { this.gwait = false; GFAIL = true; this.controls(); this.draw(); });   /* no internet, most likely: the IGN's or none, quietly */
+    }
     draw() {
       const d = this.d, o = this.o, r = this.host.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       if (!r.width) return;
+      this.F = this.frame(r); this.drawPicture();
+      const md = this.mode(), pic = md === 'google' ? !!this.gshown : md === 'ign' ? !!this.shown : false;
       this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
       const g = this.cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
       g.lineCap = 'round'; g.lineJoin = 'round';
       const L = d.lap, T = L && L.track;
       /* the track as the device's table draws it */
-      if (T && T.outline.length > 2 && !o.whole) {
+      if (T && T.outline.length > 2 && !o.whole && !pic) {
         g.strokeStyle = C.track; g.lineWidth = 12; g.beginPath();
         T.outline.forEach(([x, y], i) => { const [px, py] = this.toS(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.closePath(); g.stroke();
       }
@@ -1612,11 +1778,16 @@ if (typeof module !== 'undefined') module.exports = RL;
       }
       /* lap B */
       if (o.b) {
-        g.strokeStyle = C.b; g.lineWidth = 1.5; g.globalAlpha = 0.9; g.beginPath(); let pen = false;
+        g.strokeStyle = C.b; g.lineWidth = pic ? 2.4 : 1.5; g.globalAlpha = 0.9; g.beginPath(); let pen = false;
         for (let k = o.b.i0; k <= o.b.i1; k++) { if (!d.log.G.ok[k]) { pen = false; continue; } const [px, py] = this.toS(d.x[k], d.y[k]); if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; } }
         g.stroke(); g.globalAlpha = 1;
       }
-      /* lap A (or everything), by speed */
+      /* lap A (or everything), by speed; over a picture, on a dark edge so it reads on any ground */
+      if (pic) {
+        g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 6.6; g.beginPath();
+        for (let i = 0; i < this.idx.length; i++) { const k = this.idx[i], [px, py] = this.toS(d.x[k], d.y[k]); if (i && k - this.idx[i - 1] <= 3) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.stroke();
+      }
       g.lineWidth = 3.4;
       for (let i = 1; i < this.idx.length; i++) {
         const k0 = this.idx[i - 1], k = this.idx[i]; if (k - k0 > 3) continue;
@@ -1630,12 +1801,15 @@ if (typeof module !== 'undefined') module.exports = RL;
         const kx = 111320 * Math.cos(d.lat0 * Math.PI / 180), ky = 110540, P = (lat, lon) => this.toS((lon - d.lon0) * kx, (lat - d.lat0) * ky);
         const [ax, ay] = P(T.latA, T.lonA), [bx, by] = P(T.latB, T.lonB);
         g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
-        g.fillStyle = C.ink; g.font = '700 10px ' + C.font; g.textAlign = 'left'; g.fillText('FINISH', Math.max(ax, bx) + 6, (ay + by) / 2 + 3);
+        g.fillStyle = C.ink; g.font = '700 10px ' + C.font; g.textAlign = 'left';
+        if (pic) { g.shadowColor = '#000'; g.shadowBlur = 4; }
+        g.fillText('FINISH', Math.max(ax, bx) + 6, (ay + by) / 2 + 3);
         L.cuts.forEach((c, i) => {
           const [cx, cy, dx, dy] = c, [p1x, p1y] = this.toS(cx - dy * 14, cy + dx * 14), [p2x, p2y] = this.toS(cx + dy * 14, cy - dx * 14);
           g.strokeStyle = C.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(p1x, p1y); g.lineTo(p2x, p2y); g.stroke();
-          g.fillStyle = C.dim; g.fillText('S' + (i + 2), p1x + 5, p1y - 3);
+          g.fillStyle = pic ? C.ink : C.dim; g.fillText('S' + (i + 2), p1x + 5, p1y - 3);
         });
+        g.shadowBlur = 0;
       }
       /* the cursor */
       const cx = this.grp.cursor;
