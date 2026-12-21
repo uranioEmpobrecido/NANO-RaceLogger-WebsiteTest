@@ -17,7 +17,7 @@
 :root {
   --bg: #0b0b0c; --panel: #141417; --raise: #1b1b1f; --track: #232329; --line: #26262b; --line2: #3a3a40;
   --ink: #ffffff; --text: #c9c9ce; --dim: #d2d2d6; --off: #8e8e94;
-  --acc: #ff514a; --on-acc: #0b0b0c; --b: #afdcfa; --c: #c79bff; --gain: #4df2b0; --loss: #ff7466;
+  --acc: #ff514a; --on-acc: #0b0b0c; --b: #46b0ff; --c: #c79bff; --gain: #4df2b0; --loss: #ff7466;
   --cham: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
   --cham-s: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   --cham-xs: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
@@ -1187,7 +1187,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     const mp = h('div', 'panel'); g2.append(mp);
     const tw0 = twins && twins[0], twLap = tw0 && tw0.p.pairs.find((q) => q.a === S.a);
     const twin = twLap ? { d: tw0.d, lap: twLap.b, name: devName(tw0.s) } : null;   /* the other device's lap A, when it has it */
-    const mh = h('h3', '', 'MAP <span class="hint">' + (S.placing ? '<b>click the path where the finish line goes</b>' : 'A by speed' + (S.b ? ', B in ice blue' : '')
+    const mh = h('h3', '', 'MAP <span class="hint">' + (S.placing ? '<b>click the path where the finish line goes</b>' : 'A by speed' + (S.b ? ', B in blue' : '')
                  + (twin ? ', ' + esc(twin.name) + ' dashed' : '') + ' · scroll to zoom, drag to move') + '</span>');
     mp.append(mh); lineButtons(mh, s, d);
     const mapHost = h('div', 'map big'); mp.append(mapHost);
@@ -1549,7 +1549,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     };
   }
 
-  /* the map: lap A (or the whole recording) coloured by speed, lap B thin in ice blue, the finish line and the sector cuts; the
+  /* the map: lap A (or the whole recording) coloured by speed, lap B in blue, as thick as A, the finish line and the sector cuts; the
      cursor's place on each. Wheel to zoom, drag to move, double click to fit; pointing at the path moves the cursor there */
   const RAMP = [[0, [255, 95, 87]], [0.35, [255, 162, 31]], [0.65, [255, 225, 74]], [1, [175, 220, 250]]];
   function ramp(u) {
