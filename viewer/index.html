@@ -1592,6 +1592,9 @@ if (typeof module !== 'undefined') module.exports = RL;
     return im;
   }
   let gmaps = null;
+  /* one Google map for the whole page, moved into each new map's place: Google bills each map made (a "map load"), and choosing
+     another lap draws the page again, so a map each time would be a load a click. Panning and zooming one map are not billed */
+  const G1 = { map: null, div: null, wait: false, shown: false };
   function loadGoogle() {                                    /* Google's Maps JavaScript API, once, when SATELLITE is first chosen */
     if (!gmaps) gmaps = new Promise((ok, no) => {
       window.__rlMaps = () => window.google.maps.importLibrary('maps').then(() => ok(window.google.maps), no);
@@ -1628,6 +1631,7 @@ if (typeof module !== 'undefined') module.exports = RL;
         e.preventDefault(); if (!this.F) return;
         const v0 = this.cur(), p = this.toW(e); let f = Math.exp(-e.deltaY * 0.0015);
         if (this.mode() !== 'none') f = Math.min(f, this.maxS() / v0.s);   /* no closer than the pictures go */
+        if (f < 1) f = Math.max(f, Math.min(1, this.fitS() / 2 / v0.s));   /* no further out than twice the whole path */
         this.view = { s: v0.s * f, cx: p[0] - (p[0] - v0.cx) / f, cy: p[1] - (p[1] - v0.cy) / f }; this.draw();
       }, { passive: false });
       this.cv.addEventListener('mousedown', (e) => { this.pan = [e.clientX, e.clientY, this.cur(), this.aligning ? this.off.slice() : null]; this.down = [e.clientX, e.clientY]; e.preventDefault(); });
@@ -1662,11 +1666,14 @@ if (typeof module !== 'undefined') module.exports = RL;
       for (const k of this.idx) { const x = this.d.x[k], y = this.d.y[k]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       this.bb = [x0, x1, y0, y1];
     }
+    fitS() {                                                 /* the scale that shows the whole path */
+      const r = this.host.getBoundingClientRect(), [x0, x1, y0, y1] = this.bb, pad = 36;
+      return Math.min((r.width - 2 * pad) / Math.max(1, x1 - x0), (r.height - 2 * pad) / Math.max(1, y1 - y0));
+    }
     cur() {
       if (this.view) return this.view;
-      const r = this.host.getBoundingClientRect(), [x0, x1, y0, y1] = this.bb, pad = 36;
-      const s = Math.min((r.width - 2 * pad) / Math.max(1, x1 - x0), (r.height - 2 * pad) / Math.max(1, y1 - y0));
-      return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+      const [x0, x1, y0, y1] = this.bb;
+      return { s: this.fitS(), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
     }
     /* the frame of one drawing: the view (s pixels a metre at the session's latitude, centred on cx, cy metres) in Web Mercator.
        Points are in metres from lat0, lon0 (x east, y north) as data.js puts them, so the path, the track's outline and the
@@ -1741,21 +1748,24 @@ if (typeof module !== 'undefined') module.exports = RL;
       }
     }
     syncGoogle() {                                           /* Google's map under the canvas, at the same centre and zoom; it takes no gestures */
-      if (!this.gdiv) { this.gdiv = h('div', 'gmap'); this.bgEl.append(this.gdiv); }
+      if (!G1.div) G1.div = h('div', 'gmap');
+      if (G1.div.parentNode !== this.bgEl) this.bgEl.append(G1.div);   /* the page's one map, brought here (G1) */
+      this.gdiv = G1.div; G1.div.hidden = false;
       const F = this.F, cen = { lat: latOfY(F.cmy) - this.off[1] / F.ky, lng: F.cmx / 256 * 360 - 180 - this.off[0] / F.kx }, zoom = Math.log2(F.K);
-      if (this.gmap) { this.gmap.moveCamera({ center: cen, zoom }); return; }
-      if (this.gwait) return; this.gwait = true;
+      if (G1.map) { G1.map.moveCamera({ center: cen, zoom }); return; }
+      if (G1.wait) return; G1.wait = true;
       loadGoogle().then((gm) => {
-        this.gmap = new gm.Map(this.gdiv, { center: cen, zoom, mapTypeId: 'satellite', tilt: 0, heading: 0, disableDefaultUI: true, gestureHandling: 'none',
-                                            keyboardShortcuts: false, clickableIcons: false, isFractionalZoomEnabled: true, backgroundColor: '#16161a' });
-        this.gmap.addListener('tilesloaded', () => { if (!this.gshown) { this.gshown = true; this.draw(); } });
-      }).catch(() => { this.gwait = false; GFAIL = true; this.controls(); this.draw(); });   /* no internet, most likely: the IGN's or none, quietly */
+        G1.map = new gm.Map(G1.div, { center: cen, zoom, mapTypeId: 'satellite', tilt: 0, heading: 0, disableDefaultUI: true, gestureHandling: 'none',
+                                      keyboardShortcuts: false, clickableIcons: false, isFractionalZoomEnabled: true, backgroundColor: '#16161a' });
+        G1.map.addListener('tilesloaded', () => { if (!G1.shown) { G1.shown = true; if (TrackMap.live) TrackMap.live.draw(); } });
+        if (TrackMap.live && TrackMap.live !== this) TrackMap.live.draw();   /* the page was drawn again while Google loaded: its view */
+      }).catch(() => { G1.wait = false; GFAIL = true; if (TrackMap.live) { TrackMap.live.controls(); TrackMap.live.draw(); } });   /* no internet, most likely: the IGN's or none, quietly */
     }
     draw() {
       const d = this.d, o = this.o, r = this.host.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       if (!r.width) return;
       this.F = this.frame(r); this.drawPicture();
-      const md = this.mode(), pic = md === 'google' ? !!this.gshown : md === 'ign' ? !!this.shown : false;
+      const md = this.mode(), pic = md === 'google' ? G1.shown : md === 'ign' ? !!this.shown : false;
       this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
       const g = this.cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
       g.lineCap = 'round'; g.lineJoin = 'round';
