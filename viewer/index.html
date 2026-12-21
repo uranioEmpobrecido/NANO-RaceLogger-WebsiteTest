@@ -1777,10 +1777,10 @@ if (typeof module !== 'undefined') module.exports = RL;
         g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
       }
       /* lap B */
-      if (o.b) {
-        g.strokeStyle = C.b; g.lineWidth = pic ? 2.4 : 1.5; g.globalAlpha = 0.9; g.beginPath(); let pen = false;
-        for (let k = o.b.i0; k <= o.b.i1; k++) { if (!d.log.G.ok[k]) { pen = false; continue; } const [px, py] = this.toS(d.x[k], d.y[k]); if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; } }
-        g.stroke(); g.globalAlpha = 1;
+      if (o.b) {                                             /* as thick as A, on the same dark edge over a picture (21a); under A where they meet */
+        const pathB = () => { g.beginPath(); let pen = false; for (let k = o.b.i0; k <= o.b.i1; k++) { if (!d.log.G.ok[k]) { pen = false; continue; } const [px, py] = this.toS(d.x[k], d.y[k]); if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; } } };
+        if (pic) { g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 6.6; pathB(); g.stroke(); }
+        g.strokeStyle = C.b; g.lineWidth = 3.4; pathB(); g.stroke();
       }
       /* lap A (or everything), by speed; over a picture, on a dark edge so it reads on any ground */
       if (pic) {
