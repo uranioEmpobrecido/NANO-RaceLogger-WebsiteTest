@@ -1,17 +1,17 @@
 {
   "product": "NANO RaceLogger",
   "chip": "ESP32-S3",
-  "version": "21a",
+  "version": "21b",
   "date": "2026-12-21",
   "notes": [
-    "The viewer the RaceLogger puts on its USB DRIVE is the new one: the laps at the top, a bigger map below, and lap B in a stronger blue that's easy to tell from A.",
-    "In Spain, with internet, the map shows the IGN's aerial photo under your line. NO MAP turns it off, and without internet you get the plain drawing, as before.",
+    "If you switch it on away from the car and it's still looking for satellites, it now waits for them before counting down to AUTO OFF, for up to 10 minutes. Once it has the GPS, AUTO OFF counts from your last touch, as before.",
+    "The session viewer on its USB DRIVE no longer lets you zoom the map out further than about twice the track.",
     "Updating from this page keeps your settings and cars."
   ],
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_21a_bootloader.bin",
+      "path": "Firmware/RaceLogger_21b_bootloader.bin",
       "offset": 0,
       "size": 20880,
       "md5": "f51cbccecaf85d43e729cb5f12717105",
@@ -19,7 +19,7 @@
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_21a_partitions.bin",
+      "path": "Firmware/RaceLogger_21b_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "0df2c2c6687bac883c725683085a576b",
@@ -27,11 +27,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_21a_app.bin",
+      "path": "Firmware/RaceLogger_21b_app.bin",
       "offset": 65536,
-      "size": 1309280,
-      "md5": "4b073db3617d9dba7858ba2e7b08ee99",
-      "sha256": "e50f9bea0980757fecefe582e1f03585f58e2c74155a63b5c2927bbb69633805"
+      "size": 1310224,
+      "md5": "a3546b25dfdd32fd015bbee4d90bf128",
+      "sha256": "b3eb54173e2031725072a32faa5c7ec3eceb1ea5a0639f098020d21bbc0b1b86"
     }
   ],
   "wipe": {
