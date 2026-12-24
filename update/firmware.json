@@ -1,37 +1,42 @@
 {
   "product": "NANO RaceLogger",
   "chip": "ESP32-S3",
-  "version": "21b",
-  "date": "2026-12-21",
+  "version": "21x",
+  "date": "2026-12-24",
   "notes": [
-    "If you switch it on away from the car and it's still looking for satellites, it now waits for them before counting down to AUTO OFF, for up to 10 minutes. Once it has the GPS, AUTO OFF counts from your last touch, as before.",
-    "The session viewer on its USB DRIVE no longer lets you zoom the map out further than about twice the track.",
+    "397 tracks in 52 countries (it knew 29, in Spain). TRACK shows the track you are at; CHANGE TRACK gives the three nearest and, under OTHER TRACKS, all of them by country.",
+    "STREET: SAVE and DISCARD end the stage and stay in STREET, and a stage is never lost by holding the knob. START and STOP beep, and every SAVE says SAVED.",
+    "The temperature warnings beep, wait for your lap time to show first, and stay in the header while the temperature is over its limit.",
+    "HISTORY shows the time of day of each session. VOLUME goes from 1 to 10. REV WARNING goes up to 10000.",
+    "Plugged into a USB-C port while it is on, it now charges. Switched off, it uses less battery.",
+    "The viewer the RaceLogger carries (HISTORY > USB DRIVE): DRAG has a map of its runs, and it knows the 397 tracks.",
+    "SETTINGS > ABOUT, push: DEVICE TEST checks the device in about 20 seconds.",
     "Updating from this page keeps your settings and cars."
   ],
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_21b_bootloader.bin",
+      "path": "Firmware/RaceLogger_21x_bootloader.bin",
       "offset": 0,
       "size": 20880,
-      "md5": "f51cbccecaf85d43e729cb5f12717105",
-      "sha256": "351a63e3849e1967259bb6cd480a62d3c1b6dc896ab950d18d80111baaaa2412"
+      "md5": "9bad6b36466428873c123c9813be740b",
+      "sha256": "8dfa45dc85f31ad1688cbf6360b0981fa4dcc0c623a1839d57b6fcb47a2a27b2"
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_21b_partitions.bin",
+      "path": "Firmware/RaceLogger_21x_partitions.bin",
       "offset": 32768,
       "size": 3072,
-      "md5": "0df2c2c6687bac883c725683085a576b",
-      "sha256": "5295e8c42d6fb5f95e4e8a185932c6191d27cfc5078322475347e40e71af815a"
+      "md5": "024c08c8fe1d424cbd9cb2d6f251300a",
+      "sha256": "fd8026bff850ca0dee41c41305160317fffe604dda30a9bd5a701ac82d96fa17"
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_21b_app.bin",
+      "path": "Firmware/RaceLogger_21x_app.bin",
       "offset": 65536,
-      "size": 1310224,
-      "md5": "a3546b25dfdd32fd015bbee4d90bf128",
-      "sha256": "b3eb54173e2031725072a32faa5c7ec3eceb1ea5a0639f098020d21bbc0b1b86"
+      "size": 1647456,
+      "md5": "62806a437525d55b1120a903d411db05",
+      "sha256": "a6ac6723ff7261a1f178aa153fc437e954f3f253f76d9e4f34c78f6a5aa814a0"
     }
   ],
   "wipe": {
