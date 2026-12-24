@@ -1,7 +1,7 @@
 {
   "product": "NANO RaceLogger",
   "chip": "ESP32-S3",
-  "version": "21x",
+  "version": "21y",
   "date": "2026-12-24",
   "notes": [
     "397 tracks in 52 countries (it knew 29, in Spain). TRACK shows the track you are at; CHANGE TRACK gives the three nearest and, under OTHER TRACKS, all of them by country.",
@@ -9,14 +9,14 @@
     "The temperature warnings beep, wait for your lap time to show first, and stay in the header while the temperature is over its limit.",
     "HISTORY shows the time of day of each session. VOLUME goes from 1 to 10. REV WARNING goes up to 10000.",
     "Plugged into a USB-C port while it is on, it now charges. Switched off, it uses less battery.",
-    "The viewer the RaceLogger carries (HISTORY > USB DRIVE): DRAG has a map of its runs, and it knows the 397 tracks.",
+    "The viewer the RaceLogger carries (HISTORY > USB DRIVE) shows more of what it records: a bar for each lap, the map coloured by speed, G, throttle or the gap between two laps, the whole session against its time, temperatures, slope, and a map of DRAG's runs. It knows the 397 tracks.",
     "SETTINGS > ABOUT, push: DEVICE TEST checks the device in about 20 seconds.",
     "Updating from this page keeps your settings and cars."
   ],
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_21x_bootloader.bin",
+      "path": "Firmware/RaceLogger_21y_bootloader.bin",
       "offset": 0,
       "size": 20880,
       "md5": "9bad6b36466428873c123c9813be740b",
@@ -24,7 +24,7 @@
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_21x_partitions.bin",
+      "path": "Firmware/RaceLogger_21y_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "024c08c8fe1d424cbd9cb2d6f251300a",
@@ -32,11 +32,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_21x_app.bin",
+      "path": "Firmware/RaceLogger_21y_app.bin",
       "offset": 65536,
-      "size": 1647456,
-      "md5": "62806a437525d55b1120a903d411db05",
-      "sha256": "a6ac6723ff7261a1f178aa153fc437e954f3f253f76d9e4f34c78f6a5aa814a0"
+      "size": 1666416,
+      "md5": "68f1a4e5dc86c79d93d434e45ed2ca35",
+      "sha256": "4f620ef298c159c63c089c136a6fcd5c694d0e9447c5dab8fbcdd1a12ba1e981"
     }
   ],
   "wipe": {

@@ -1160,18 +1160,19 @@ if (typeof module !== 'undefined') module.exports = RL;
   }
   const devName = (s) => (s.vbo ? s.vbo.info.source : 'RACELOGGER');
   /* ---- the charts shown (21y). A view's first charts are always there (speed, the gap, the throttle, the revs). The rest
-     (the Gs, the height, the temperatures, how the GPS saw) wait under MORE DATA, closed until asked for (Jorge, 24 Dec: too much
-     at once, and less to the point); open, SHOW's chips turn any of them off. Both are kept on this computer.
+     (the Gs, the height, the temperatures, how the GPS saw) come under MORE DATA, a row that folds them away (Jorge, 24 Dec: less
+     to the point, so they can be put out of sight; open to begin with, "queda mejor así"). Open, SHOW's chips turn any of them
+     off. Both are kept on this computer (rl.more, rl.ch).
      more(host, key, list, title): list is [key, label, there, add]; add() draws that chart */
   let CHS = {}, FOLD = {};
-  try { CHS = JSON.parse(localStorage.getItem('rl.ch') || '{}') || {}; FOLD = JSON.parse(localStorage.getItem('rl.fold') || '{}') || {}; } catch (e) { CHS = {}; FOLD = {}; }
+  try { CHS = JSON.parse(localStorage.getItem('rl.ch') || '{}') || {}; FOLD = JSON.parse(localStorage.getItem('rl.more') || '{}') || {}; } catch (e) { CHS = {}; FOLD = {}; }
   const chOn = (k) => CHS[k] !== false;
   async function again() { const y = window.scrollY, V = $('#view'), vy = V.scrollTop; await open(S.cur, true); V.scrollTop = vy; window.scrollTo(0, y); }
   function more(host, key, list, title) {
     const av = list.filter((m) => m[2]); if (!av.length) return;
-    const isOpen = FOLD[key] === true, b = h('button', 'fold' + (isOpen ? ' open' : '')); b.type = 'button'; b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    const isOpen = FOLD[key] !== false, b = h('button', 'fold' + (isOpen ? ' open' : '')); b.type = 'button'; b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     b.innerHTML = '<span class="ft">' + (title || 'MORE DATA') + '</span><span class="fw">' + av.map((m) => esc(m[1])).join(' · ') + '</span><span class="fa">' + (isOpen ? 'HIDE' : 'SHOW') + '</span>';
-    b.addEventListener('click', () => { FOLD[key] = !isOpen; try { localStorage.setItem('rl.fold', JSON.stringify(FOLD)); } catch (e) { /* fine */ } again(); });
+    b.addEventListener('click', () => { FOLD[key] = !isOpen; try { localStorage.setItem('rl.more', JSON.stringify(FOLD)); } catch (e) { /* fine */ } again(); });
     host.append(b); if (!isOpen) return;
     const bar = h('div', 'chips'); host.append(bar); bar.append(h('span', 'cl', 'SHOW'));
     for (const [k, label] of av) {
