@@ -1,0 +1,43 @@
+{
+  "product": "NANO RaceLogger",
+  "chip": "ESP32-S3",
+  "version": "24b",
+  "date": "2026-12-24",
+  "notes": [
+    "TEST BUILD, for NANO's own boards: not the version for everybody (that one is on the UPDATE page).",
+    "Switched off and plugged in, it shows its battery, top right, while it charges: bright for 25 seconds, then dim. Push the knob to switch it on.",
+    "The battery's percent and the four steps of its icon now follow a discharge measured on the device.",
+    "Updating from this page keeps your settings and cars."
+  ],
+  "parts": [
+    {
+      "name": "bootloader",
+      "path": "Firmware/RaceLogger_24b_bootloader.bin",
+      "offset": 0,
+      "size": 20880,
+      "md5": "9bad6b36466428873c123c9813be740b",
+      "sha256": "8dfa45dc85f31ad1688cbf6360b0981fa4dcc0c623a1839d57b6fcb47a2a27b2"
+    },
+    {
+      "name": "partitions",
+      "path": "Firmware/RaceLogger_24b_partitions.bin",
+      "offset": 32768,
+      "size": 3072,
+      "md5": "024c08c8fe1d424cbd9cb2d6f251300a",
+      "sha256": "fd8026bff850ca0dee41c41305160317fffe604dda30a9bd5a701ac82d96fa17"
+    },
+    {
+      "name": "app",
+      "path": "Firmware/RaceLogger_24b_app.bin",
+      "offset": 65536,
+      "size": 1668720,
+      "md5": "db8a80dd63836f37e776144f22b0b3b6",
+      "sha256": "c1de08e62daef9bfa2ad8bfd2e6e50cdd19e5aa98bf06e2f2f398aca61c44642"
+    }
+  ],
+  "wipe": {
+    "offset": 36864,
+    "size": 28672,
+    "what": "SETTINGS, the GARAGE, the paired reader and ZERO G (sessions, records and MY TRACKS stay; from 19c the device offers them back from its copy on the memory)"
+  }
+}
