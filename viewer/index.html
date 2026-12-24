@@ -165,6 +165,41 @@ tr.ideal td { color: var(--off); border-bottom: 0; }
 .charts { margin-top: 20px; }
 .chart { position: relative; height: 150px; border-top: 1px solid var(--line); }
 .chart.tall { height: 210px; }
+.chart.low { height: 112px; }
+/* 21y: SHOW, over each set of charts: what is drawn, a chip a chart */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.chips .cl { font-family: var(--disp); font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: var(--off); margin-right: 4px; }
+.chip { border: 0; background: none; box-shadow: inset 0 0 0 1px var(--line2); color: var(--off); font-family: var(--disp); font-size: 11px; font-weight: 600; letter-spacing: .1em; padding: 5px 9px; cursor: pointer; }
+.chip:hover { color: var(--ink); }
+.chip.on { background: var(--track); box-shadow: none; color: var(--ink); }
+.chip:focus-visible, .lb:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.chips + .chart { border-top: 0; }
+/* 21y: MORE DATA: a row that opens the charts kept out of the way */
+.fold { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; background: none; border: 0; border-top: 1px solid var(--line); cursor: pointer; text-align: left; font-family: var(--disp); color: var(--off); }
+.fold .ft { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .16em; color: var(--dim); white-space: nowrap; }
+.fold .fw { flex: 1; min-width: 0; font-size: 11px; font-weight: 500; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fold .fa { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--ink); background: var(--track); padding: 5px 10px; clip-path: var(--cham-xs); }
+.fold:hover .ft, .fold:hover .fw { color: var(--ink); }
+.fold.open { border-bottom: 1px solid var(--line); }
+.fold:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.panel > h3 + .fold { border-top: 0; }
+.fold + .chips { border-top: 0; }
+/* 21y: what colours the path, over the map's top left corner */
+.mapby { position: absolute; top: 10px; left: 10px; }
+.mapby .seg { background: rgba(14, 14, 16, .86); }
+@media (max-width: 760px) { .mapby { top: 48px; left: auto; right: 10px; } }
+/* 21y: the laps as bars, under their table */
+.lapbars { display: flex; align-items: flex-end; gap: 4px; padding: 14px 14px 12px; border-top: 1px solid var(--line); overflow-x: auto; }
+.lb { flex: 1 1 0; min-width: 24px; max-width: 72px; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 4px; font-family: var(--disp); color: var(--off); }
+.lb .g { font-size: 10px; font-weight: 600; text-align: center; white-space: nowrap; }
+.lb .col { height: 60px; display: flex; align-items: flex-end; background: rgba(255, 255, 255, .03); }
+.lb .bar { width: 100%; min-height: 2px; background: var(--off); }
+.lb .n { font-size: 10.5px; font-weight: 600; text-align: center; padding: 1px 0; }
+.lb:hover .bar { background: var(--dim); }
+.lb.best .bar { background: var(--gain); } .lb.best .g { color: var(--gain); }
+.lb.over .bar { opacity: .3; }
+.lb.a .n { background: var(--acc); color: var(--on-acc); } .lb.b .n { background: var(--b); color: #000; }
+.lapbars.many { gap: 2px; } .lapbars.many .lb { min-width: 12px; } .lapbars.many .g { display: none; }
 .chart:first-child { border-top: 0; }
 .readout { position: absolute; left: 56px; top: 6px; font-family: var(--disp); font-size: 11.5px; font-weight: 500; color: var(--off); pointer-events: none; display: flex; gap: 14px; white-space: nowrap; }
 .readout b { font-weight: 700; letter-spacing: .14em; color: var(--dim); }
@@ -655,6 +690,7 @@ const RL = (() => {
       rpm: onFixes(log.C.t, log.C.rpm, G.t, false), thr: onFixes(log.C.t, log.C.thr, G.t, false),
       cool: onFixes(log.C.t, log.C.cool, G.t, true), oil: onFixes(log.C.t, log.C.oil, G.t, true), intake: onFixes(log.C.t, log.C.intake, G.t, true),
       alt: G.alt,
+      gz: log.I.gz ? onFixes(log.I.t, smooth(log.I.gz, log.smoothN || 4), G.t, false) : new Float32Array(n).fill(NaN),   /* the vertical (19f); NaN before, and in a VBO */
     };
     const hasCar = log.C.t.length > 0 && log.C.rpm.some((v) => !isNaN(v)), hasImu = log.I.t.length > 0;
     /* each fix's distance into its lap: from the crossing, interpolated between the two fixes around it */
@@ -1123,10 +1159,62 @@ if (typeof module !== 'undefined') module.exports = RL;
     return out;
   }
   const devName = (s) => (s.vbo ? s.vbo.info.source : 'RACELOGGER');
-  async function open(s) {
+  /* ---- the charts shown (21y). A view's first charts are always there (speed, the gap, the throttle, the revs). The rest
+     (the Gs, the height, the temperatures, how the GPS saw) wait under MORE DATA, closed until asked for (Jorge, 24 Dec: too much
+     at once, and less to the point); open, SHOW's chips turn any of them off. Both are kept on this computer.
+     more(host, key, list, title): list is [key, label, there, add]; add() draws that chart */
+  let CHS = {}, FOLD = {};
+  try { CHS = JSON.parse(localStorage.getItem('rl.ch') || '{}') || {}; FOLD = JSON.parse(localStorage.getItem('rl.fold') || '{}') || {}; } catch (e) { CHS = {}; FOLD = {}; }
+  const chOn = (k) => CHS[k] !== false;
+  async function again() { const y = window.scrollY, V = $('#view'), vy = V.scrollTop; await open(S.cur, true); V.scrollTop = vy; window.scrollTo(0, y); }
+  function more(host, key, list, title) {
+    const av = list.filter((m) => m[2]); if (!av.length) return;
+    const isOpen = FOLD[key] === true, b = h('button', 'fold' + (isOpen ? ' open' : '')); b.type = 'button'; b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    b.innerHTML = '<span class="ft">' + (title || 'MORE DATA') + '</span><span class="fw">' + av.map((m) => esc(m[1])).join(' · ') + '</span><span class="fa">' + (isOpen ? 'HIDE' : 'SHOW') + '</span>';
+    b.addEventListener('click', () => { FOLD[key] = !isOpen; try { localStorage.setItem('rl.fold', JSON.stringify(FOLD)); } catch (e) { /* fine */ } again(); });
+    host.append(b); if (!isOpen) return;
+    const bar = h('div', 'chips'); host.append(bar); bar.append(h('span', 'cl', 'SHOW'));
+    for (const [k, label] of av) {
+      const c = h('button', 'chip' + (chOn(k) ? ' on' : ''), label); c.type = 'button'; c.setAttribute('aria-pressed', chOn(k) ? 'true' : 'false');
+      c.addEventListener('click', () => { CHS[k] = !chOn(k); try { localStorage.setItem('rl.ch', JSON.stringify(CHS)); } catch (e) { /* fine */ } again(); });
+      bar.append(c);
+    }
+    for (const m of av) if (chOn(m[0])) m[3]();
+  }
+  const some = (a) => !!a && a.some((v) => !isNaN(v));
+  /* a channel of the GPS's own (its accuracy, its satellites) as one point a second: fix by fix the count of satellites flickers */
+  function bySecond(d, xOf, get, color) {
+    const G = d.log.G, x = [], y = []; let k = 0;
+    while (k < d.n) {
+      const t0 = G.t[k]; let sum = 0, c = 0, sx = 0, j = k;
+      for (; j < d.n && G.t[j] - t0 < 1; j++) { const v = G.ok[j] ? get(j) : NaN; if (!isNaN(v)) { sum += v; sx += xOf(j); c++; } }
+      if (c) { x.push(sx / c); y.push(sum / c); } else { x.push(xOf(k)); y.push(NaN); }
+      k = j;
+    }
+    return [{ x, y, color: color || C.dim, w: 1.4 }];
+  }
+  const tempU = () => (units ? '°F' : '°C'), temp = (v) => (units ? v * 9 / 5 + 32 : v);
+  const TEMPS = [['cool', 'WATER', '#ff514a'], ['oil', 'OIL', '#ffe14a'], ['intake', 'INTAKE', '#46b0ff']];
+  /* the car's temperatures, one chart: xOf(k) is the fix's place on the chart's axis */
+  function tempSeries(d, xOf, i0, i1) {
+    return TEMPS.filter(([key]) => some(d.ch[key])).map(([key, name, color]) => {
+      const x = [], y = []; for (let k = i0; k <= i1; k++) { x.push(xOf(k)); y.push(temp(d.ch[key][k])); } return { x, y, color, w: 1.6, name };
+    });
+  }
+  /* the road's slope, %: the height's change over the 100 m around each fix (the GPS's height is too rough for less) */
+  function gradient(d) {
+    const n = d.n, out = new Float32Array(n).fill(NaN), A = d.log.G.alt, D = d.dist; let a = 0, b = 0;
+    for (let k = 0; k < n; k++) {
+      while (a < k && D[k] - D[a] > 50) a++;
+      while (b < n - 1 && D[b] - D[k] < 50) b++;
+      if (D[b] - D[a] >= 40 && !isNaN(A[a]) && !isNaN(A[b])) out[k] = (A[b] - A[a]) / (D[b] - D[a]) * 100;
+    }
+    return out;
+  }
+  async function open(s, keep) {
     if (S.cur !== s) S.placing = false;                    /* MOVE THE LINE is for the session it was turned on in */
     S.cur = s; renderList();
-    const V = $('#view'); V.innerHTML = '<div class="empty">Reading…</div>';
+    const V = $('#view'); if (!keep) V.innerHTML = '<div class="empty">Reading…</div>';
     const data = await dataOf(s), twins = s.sum.kind === 0 ? await twinsOf(s, data) : [];
     if (S.cur !== s) return;
     V.innerHTML = '';
@@ -1134,7 +1222,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     else if (s.sum.kind === 1) viewStage(V, s, data);
     else viewDrag(V, s, data);
     shareRow(V, s);
-    V.scrollTop = 0; window.scrollTo(0, 0);
+    if (!keep) { V.scrollTop = 0; window.scrollTo(0, 0); }
   }
   function head(V, title, sub, meta, bigL, bigV, bigS) {
     const d = h('div', 'head');
@@ -1146,6 +1234,40 @@ if (typeof module !== 'undefined') module.exports = RL;
   const titleCase = (s) => s.toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase());
 
   /* ================================================================ TRACK */
+  /* the whole session against its own time (21y): the speed, the car's temperatures, and how well the GPS saw: what a lap's
+     charts can not show (whether the car got hotter lap after lap; why a lap's time is odd). The laps are marked on it */
+  function sessionCharts(V, d, laps) {
+    const G = d.log.G, t0 = G.t[0], xOf = (k) => G.t[k] - t0;
+    const all = (get, color) => { const x = [], y = []; for (let k = 0; k < d.n; k++) { x.push(xOf(k)); y.push(get(k)); } return [{ x, y, color: color || C.dim, w: 1.4 }]; };
+    const marks = () => laps.map((l) => ({ x: xOf(l.i0), label: 'L' + l.n }));
+    const p = h('div', 'panel charts'); V.append(p);
+    p.append(h('h3', '', 'THE WHOLE SESSION <span class="hint">against its time, lap by lap · drag across to zoom · double click to see it all</span>'));
+    const grp = new Group(d, 'clock');
+    more(p, 'session', [
+      ['s_spd', 'SPEED', true, () => grp.add(new Plot(p, { title: 'SPEED', unit: () => spdU(), fmt: (v) => Math.round(v), marks }), () => all((k) => spd(d.ch.speed[k]), C.acc))],
+      ['temp', 'TEMPERATURES', d.hasCar && TEMPS.some(([k]) => some(d.ch[k])), () => grp.add(new Plot(p, { title: 'TEMPERATURES', unit: () => tempU(), fmt: (v) => Math.round(v), names: true, marks }), () => tempSeries(d, xOf, 0, d.n - 1))],
+      ['acc', 'GPS ACCURACY', some(G.hacc), () => grp.add(new Plot(p, { title: 'GPS ACCURACY', unit: () => (units ? 'FT' : 'M'), fmt: (v) => v.toFixed(1), zero: true, low: true, marks }), () => bySecond(d, xOf, (k) => (units ? G.hacc[k] * 3.28084 : G.hacc[k])))],
+      ['sats', 'SATELLITES', G.sats.some((v) => v > 0), () => grp.add(new Plot(p, { title: 'SATELLITES', unit: () => '', fmt: (v) => Math.round(v), low: true, marks }), () => bySecond(d, xOf, (k) => G.sats[k]))],
+    ]);
+    grp.draw();
+  }
+  /* the laps as bars (21y): how far each was from the best, so a session's shape shows at a glance. A lap more than 6 % off (a
+     slow one, the pits) fills its column and is greyed: it would flatten the rest. A click makes it lap A, as its row does */
+  function lapBars(host, s, laps, best) {
+    if (laps.length < 2 || !best) return;
+    const lim = best.time * 1.06, top = Math.max(0.2, ...laps.filter((l) => l.time <= lim).map((l) => l.time - best.time));
+    const box = h('div', 'lapbars'); host.append(box);
+    for (const l of laps) {
+      const over = l.time > lim, pit = l.time > 2 * best.time, u = over ? 1 : 0.06 + 0.94 * (l.time - best.time) / top;
+      const c = h('button', 'lb' + (l === best ? ' best' : '') + (over ? ' over' : '') + (l === S.a ? ' a' : '') + (l === S.b ? ' b' : '')); c.type = 'button';
+      c.title = 'LAP ' + l.n + ' · ' + fmtLap(l.time) + (l === best ? ' · BEST' : ' · ' + fmtDelta(l.time - best.time));
+      c.innerHTML = '<span class="g num">' + (l === best ? 'BEST' : pit ? 'PIT' : fmtDelta(l.time - best.time, laps.length > 14 ? 1 : 2)) + '</span>'
+                  + '<span class="col"><span class="bar" style="height:' + (u * 100).toFixed(1) + '%"></span></span><span class="n num">' + l.n + '</span>';
+      c.addEventListener('click', () => { if (l === S.b) S.b = S.a; S.a = l; if (S.b === S.a) S.b = null; again(); });
+      box.append(c);
+    }
+    if (laps.length > 20) box.classList.add('many');
+  }
   function viewTrack(V, s, d, twins) {
     const m = s.sum, L = d && d.lap, laps = L ? L.laps : [];
     const full = L && L.track && L.track.full ? titleCase(L.track.full) : '';
@@ -1184,11 +1306,12 @@ if (typeof module !== 'undefined') module.exports = RL;
     if (ideal) { const tr = h('tr', 'ideal'); let row = '<td>IDEAL</td><td>' + fmtLap(ideal) + '</td><td></td>'; for (const x of sb) row += '<td>' + x.toFixed(3) + '</td>'; tr.innerHTML = row + '<td></td>'; tb.append(tr); }
     const note = L.recordUsed ? 'Sectors cut as the track\'s record cuts them.' : L.nSec ? 'Sectors cut at equal lengths of lap 1, as the device does.' : '';
     if (note) { const nd = h('div', 'empty', note); nd.style.padding = '10px 14px'; tp.append(nd); }
+    lapBars(tp, s, laps, best);
     /* the map */
     const mp = h('div', 'panel'); g2.append(mp);
     const tw0 = twins && twins[0], twLap = tw0 && tw0.p.pairs.find((q) => q.a === S.a);
     const twin = twLap ? { d: tw0.d, lap: twLap.b, name: devName(tw0.s) } : null;   /* the other device's lap A, when it has it */
-    const mh = h('h3', '', 'MAP <span class="hint">' + (S.placing ? '<b>click the path where the finish line goes</b>' : 'A by speed' + (S.b ? ', B in blue' : '')
+    const mh = h('h3', '', 'MAP <span class="hint">' + (S.placing ? '<b>click the path where the finish line goes</b>' : 'A in colour' + (S.b ? ', B in blue' : '')
                  + (twin ? ', ' + esc(twin.name) + ' dashed' : '') + ' · scroll to zoom, drag to move') + '</span>');
     mp.append(mh); lineButtons(mh, s, d);
     const mapHost = h('div', 'map big'); mp.append(mapHost);
@@ -1202,22 +1325,23 @@ if (typeof module !== 'undefined') module.exports = RL;
     const tOn = twin ? twinOnLap(d, A, twin.d, twin.lap) : null;
     const twinSpeed = () => (tOn ? [{ x: tOn.x, y: tOn.v.map(spd), color: C.c, w: 1.4, label: twin.name }] : []);
     const charts = h('div', 'panel charts'); V.append(charts);
+    const M = [];
     charts.append(h('h3', '', '<span><span style="color:var(--acc)">LAP ' + A.n + '</span>' + (B ? ' AGAINST <span style="color:var(--b)">LAP ' + B.n + '</span>' : '')
       + (twin ? ' · <span style="color:var(--c)">' + esc(twin.name) + '\'S LAP ' + twLap.b.n + '</span>' : '') + '</span> <span class="hint">drag across a chart to zoom · double click to see the whole lap</span>'));
     grp.add(new Plot(charts, { title: 'SPEED', unit: () => spdU(), tall: true, fmt: (v) => Math.round(v) }), () => both(d.ch.speed, spd).concat(twinSpeed()));
     if (tOn) grp.add(new Plot(charts, { title: 'SPEED, ' + twin.name + ' − ' + devName(s), unit: () => spdU(), zero: true, fmt: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) }),
                      () => [{ x: tOn.dx, y: tOn.dv.map(spd), color: C.c, w: 1.4 }]);
     if (B) grp.add(new Plot(charts, { title: 'GAP', unit: () => 'S', delta: true, fmt: (v) => fmtDelta(v, 2) }), () => { const q = RL.delta(d, A, B); return [{ x: q.d, y: q.dt, color: C.ink, w: 1.5 }]; });
-    if (d.hasCar) {
-      grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100] }), () => both(d.ch.thr));
-      grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v) }), () => both(d.ch.rpm));
-    }
-    if (d.hasImu) {
-      grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gx));
-      grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gy));
-    }
+    if (d.hasCar) grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100] }), () => both(d.ch.thr));
+    if (d.hasCar) grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v) }), () => both(d.ch.rpm));
+    M.push(['gx', 'G LONG', d.hasImu, () => grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gx))]);
+    M.push(['gy', 'G LAT', d.hasImu, () => grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => both(d.ch.gy))]);
+    M.push(['gz', 'G VERTICAL', d.hasImu && some(d.ch.gz), () => grp.add(new Plot(charts, { title: 'G VERTICAL', unit: () => 'G', fmt: (v) => v.toFixed(2) }), () => both(d.ch.gz))]);
+    M.push(['alt', 'HEIGHT', some(d.log.G.alt), () => grp.add(new Plot(charts, { title: 'HEIGHT', unit: () => (units ? 'FT' : 'M'), fmt: (v) => Math.round(v) }), () => both(d.ch.alt, (v) => (units ? v * 3.28084 : v)))]);
+    more(charts, 'more', M);
     grp.map = new TrackMap(mapHost, d, grp, { a: A, b: B, scale, twin, place: placer(s, d) });
     grp.draw();
+    sessionCharts(V, d, laps);
     exportsBar(V, s, d, A);
   }
 
@@ -1279,29 +1403,37 @@ if (typeof module !== 'undefined') module.exports = RL;
   function stageLike(V, s, d) {                            /* the whole recording, against the distance */
     const g2 = h('div', 'panel'); g2.style.marginTop = '22px'; V.append(g2);
     const timed = s.sum.kind === 0 && d.lap;                /* a TRACK session with no lap: the line can be moved */
-    const mh = h('h3', '', 'MAP <span class="hint">' + (timed && S.placing ? '<b>click the path where the finish line goes</b>' : 'by speed · scroll to zoom, drag to move') + '</span>');
+    const mh = h('h3', '', 'MAP <span class="hint">' + (timed && S.placing ? '<b>click the path where the finish line goes</b>' : 'scroll to zoom, drag to move') + '</span>');
     g2.append(mh); if (timed) lineButtons(mh, s, d);
     const mapHost = h('div', 'map big'); g2.append(mapHost);
     const grp = new Group(d, 'dist');
     const all = (ch, conv, color) => { const x = [], y = []; for (let k = 0; k < d.n; k++) { x.push(d.dist[k]); y.push(conv ? conv(ch[k]) : ch[k]); } return [{ x, y, color: color || C.acc, w: 1.6 }]; };
     const charts = h('div', 'panel charts'); V.append(charts);
+    const M = [], G = d.log.G, hasAlt = some(G.alt);
     charts.append(h('h3', '', 'THE RECORDING <span class="hint">drag across a chart to zoom · double click to see it all</span>'));
     grp.add(new Plot(charts, { title: 'SPEED', unit: () => spdU(), tall: true, fmt: (v) => Math.round(v) }), () => all(d.ch.speed, spd));
-    if (d.log.G.alt.some((v) => !isNaN(v))) grp.add(new Plot(charts, { title: 'HEIGHT', unit: () => (units ? 'FT' : 'M'), fmt: (v) => Math.round(v) }), () => all(d.ch.alt, (v) => (units ? v * 3.28084 : v), C.dim));
-    if (d.hasCar) {
-      grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100] }), () => all(d.ch.thr));
-      grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v) }), () => all(d.ch.rpm));
-    }
-    if (d.hasImu) {
-      grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gx));
-      grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gy));
-    }
+    if (hasAlt) grp.add(new Plot(charts, { title: 'HEIGHT', unit: () => (units ? 'FT' : 'M'), fmt: (v) => Math.round(v) }), () => all(d.ch.alt, (v) => (units ? v * 3.28084 : v), C.dim));
+    if (d.hasCar) grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100] }), () => all(d.ch.thr));
+    if (d.hasCar) grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v) }), () => all(d.ch.rpm));
+    M.push(['grade', 'SLOPE', hasAlt, () => { const gr = gradient(d); grp.add(new Plot(charts, { title: 'SLOPE', unit: () => '%', fmt: (v) => v.toFixed(1), zero: true }), () => all(gr, null, C.dim)); }]);
+    M.push(['temp', 'TEMPERATURES', d.hasCar && TEMPS.some(([k]) => some(d.ch[k])), () => grp.add(new Plot(charts, { title: 'TEMPERATURES', unit: () => tempU(), fmt: (v) => Math.round(v), names: true }), () => tempSeries(d, (k) => d.dist[k], 0, d.n - 1))]);
+    M.push(['gx', 'G LONG', d.hasImu, () => grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gx))]);
+    M.push(['gy', 'G LAT', d.hasImu, () => grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true }), () => all(d.ch.gy))]);
+    M.push(['gz', 'G VERTICAL', d.hasImu && some(d.ch.gz), () => grp.add(new Plot(charts, { title: 'G VERTICAL', unit: () => 'G', fmt: (v) => v.toFixed(2) }), () => all(d.ch.gz, null, C.dim))]);
+    M.push(['acc', 'GPS ACCURACY', some(G.hacc), () => grp.add(new Plot(charts, { title: 'GPS ACCURACY', unit: () => (units ? 'FT' : 'M'), fmt: (v) => v.toFixed(1), zero: true, low: true }), () => bySecond(d, (k) => d.dist[k], (k) => (units ? G.hacc[k] * 3.28084 : G.hacc[k])))]);
+    M.push(['sats', 'SATELLITES', G.sats.some((v) => v > 0), () => grp.add(new Plot(charts, { title: 'SATELLITES', unit: () => '', fmt: (v) => Math.round(v), low: true }), () => bySecond(d, (k) => d.dist[k], (k) => G.sats[k]))]);
+    more(charts, 'more', M);
     grp.map = new TrackMap(mapHost, d, grp, { whole: true, line: !!timed, place: timed ? placer(s, d) : null });
     grp.draw();
     exportsBar(V, s, d, null);
   }
 
   /* ================================================================ DRAG */
+  function runSlope(d, q) {                                  /* a run's slope, %: the line that best fits its heights against its distance */
+    const A = d.log.G.alt, D = d.dist; let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let k = q.i0; k <= q.i1; k++) { if (!d.log.G.ok[k] || isNaN(A[k])) continue; const x = D[k] - D[q.i0]; n++; sx += x; sy += A[k]; sxx += x * x; sxy += x * A[k]; }
+    const den = n * sxx - sx * sx; return n >= 5 && den > 1 && D[q.i1] - D[q.i0] >= 30 ? (n * sxy - sx * sy) / den * 100 : NaN;
+  }
   function dragMap(V, runs) {                                /* the map's panel (from 21x): where the runs were made */
     const g2 = h('div', 'panel'); g2.style.marginTop = '22px'; V.append(g2);
     g2.append(h('h3', '', 'MAP <span class="hint">' + (runs ? 'each run in its colour · ' : 'by speed · ') + 'scroll to zoom, drag to move</span>'));
@@ -1320,29 +1452,36 @@ if (typeof module !== 'undefined') module.exports = RL;
       const best = {}; const bestOf = (key, v) => { if (v > 0 && (!(best[key] > 0) || v < best[key])) best[key] = v; };
       const rowsData = r.runs.map((q) => {
         const at = (mk) => (q.splits.find((p) => p.m === mk) || {}).t || 0, t100 = at(100), t200 = at(200);
-        const o = { marks: cols.map(at), m100200: t100 > 0 && t200 > 0 ? t200 - t100 : 0, qm: q.qm, qmV: q.qmV, vmax: q.vmax };
+        const o = { marks: cols.map(at), m100200: t100 > 0 && t200 > 0 ? t200 - t100 : 0, qm: q.qm, qmV: q.qmV, vmax: q.vmax, slope: runSlope(d, q) };
         cols.forEach((mk, i) => bestOf('m' + mk, o.marks[i])); bestOf('m100200', o.m100200); bestOf('qm', o.qm); return o;
       });
       const tb = h('table'); tp.append(tb);
-      tb.innerHTML = '<tr><th>RUN</th>' + cols.map((mk) => '<th>0-' + mk + '</th>').join('') + '<th>100-200</th><th>1/4 MILE</th><th>TOP ' + u + '</th></tr>';
+      tb.innerHTML = '<tr><th>RUN</th>' + cols.map((mk) => '<th>0-' + mk + '</th>').join('') + '<th>100-200</th><th>1/4 MILE</th><th>TOP ' + u + '</th><th title="The road under the run, from the GPS\'s height: minus is downhill. Coral: over 1 % downhill, which flatters the times">SLOPE</th></tr>';
       rowsData.forEach((o, i) => {
         const c = (v, key) => '<td class="' + (v > 0 && v === best[key] ? 'sb' : v > 0 ? '' : 'muted') + '">' + (v > 0 ? v.toFixed(2) : '–') + '</td>';
         const tr = h('tr'); tr.innerHTML = '<td><span class="tag" style="background:' + RUNC[i % RUNC.length] + ';color:#000">' + (i + 1) + '</span></td>' + cols.map((mk, k) => c(o.marks[k], 'm' + mk)).join('')
           + c(o.m100200, 'm100200') + (o.qm > 0 ? '<td class="' + (o.qm === best.qm ? 'sb' : '') + '">' + o.qm.toFixed(2) + ' <span class="muted">@ ' + Math.round(mph ? o.qmV * 2.236936 : o.qmV * 3.6) + '</span></td>' : '<td class="muted">–</td>')
-          + '<td>' + Math.round(mph ? o.vmax * 2.236936 : o.vmax * 3.6) + '</td>';
+          + '<td>' + Math.round(mph ? o.vmax * 2.236936 : o.vmax * 3.6) + '</td>'
+          + (isNaN(o.slope) ? '<td class="muted">–</td>' : '<td class="' + (o.slope <= -1 ? 'loss' : '') + '">' + fmtDelta(o.slope, 1) + ' %</td>');
         tb.append(tr);
       });
       const grp = new Group(d, 'time'), mapHost = dragMap(V, true);
       const charts = h('div', 'panel charts'); V.append(charts);
-      charts.append(h('h3', '', 'SPEED FROM THE LAUNCH <span class="hint">drag across to zoom · double click to see it all</span>'));
+      const M = [];
+      charts.append(h('h3', '', 'FROM THE LAUNCH <span class="hint">drag across to zoom · double click to see it all</span>'));
+      const perRun = (get, w) => () => r.runs.map((q, i) => {
+        const x = [], y = []; for (let k = q.i0; k <= q.i1; k++) { x.push(d.log.G.t[k] - q.t0); y.push(get(k)); }
+        return { x, y, color: RUNC[i % RUNC.length], w, name: 'RUN ' + (i + 1) };
+      });
       grp.add(new Plot(charts, { title: 'SPEED', unit: () => u, tall: true, fmt: (v) => Math.round(v), names: true }), () => r.runs.map((q, i) => {
         const x = [], y = []; for (let k = q.i0; k <= q.i1; k++) { x.push(d.log.G.t[k] - q.t0); y.push(mph ? d.log.G.spd[k] * 2.236936 : d.log.G.spd[k] * 3.6); }
         return { x, y, color: RUNC[i % RUNC.length], w: 1.8, name: 'RUN ' + (i + 1) };
       }));
-      if (d.hasImu) grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true, names: true }), () => r.runs.map((q, i) => {
-        const x = [], y = []; for (let k = q.i0; k <= q.i1; k++) { x.push(d.log.G.t[k] - q.t0); y.push(d.ch.gx[k]); }
-        return { x, y, color: RUNC[i % RUNC.length], w: 1.4, name: 'RUN ' + (i + 1) };
-      }));
+      if (d.hasCar) grp.add(new Plot(charts, { title: 'RPM', unit: () => '', fmt: (v) => Math.round(v), names: true }), perRun((k) => d.ch.rpm[k], 1.4));
+      if (d.hasCar) grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', fmt: (v) => Math.round(v), fixed: [0, 100], names: true }), perRun((k) => d.ch.thr[k], 1.4));
+      M.push(['gx', 'G LONG', d.hasImu, () => grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', fmt: (v) => v.toFixed(2), zero: true, names: true }), perRun((k) => d.ch.gx[k], 1.4))]);
+      M.push(['alt', 'HEIGHT', some(d.log.G.alt), () => grp.add(new Plot(charts, { title: 'HEIGHT', unit: () => (units ? 'FT' : 'M'), fmt: (v) => v.toFixed(1), names: true, low: true }), perRun((k) => (units ? d.ch.alt[k] * 3.28084 : d.ch.alt[k]), 1.4))]);
+      more(charts, 'more', M);
       grp.map = new TrackMap(mapHost, d, grp, { whole: true, drag: r });
       grp.draw();
     }
@@ -1433,9 +1572,10 @@ if (typeof module !== 'undefined') module.exports = RL;
     redraw() { for (const p of this.plots) p.draw(); if (this.map) this.map.draw(); }
     setCursor(x) { this.cursor = x; this.redraw(); }
     setZoom(r) { this.zoom = r; this.redraw(); }
-    xfmt(x) { return this.xkind === 'time' ? x.toFixed(2) + ' s' : fmtDist(x); }   /* the cursor's place */
+    xfmt(x) { return this.xkind === 'time' ? x.toFixed(2) + ' s' : this.xkind === 'clock' ? fmtClock(x) : fmtDist(x); }   /* the cursor's place */
     ticks(span, n) {                                         /* the x axis: a round step in the unit shown, and its labels */
       if (this.xkind === 'time') { const st = nice(span, n); return [st, (x) => (st >= 1 ? x.toFixed(0) : x.toFixed(1)) + ' s']; }
+      if (this.xkind === 'clock') { const raw = span / n, st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((v) => v >= raw) || 3600; return [st, (x) => fmtClock(x)]; }   /* 21y: a session's own time */
       if (!units) { const st = nice(span, n); return [st, (x) => (st >= 1000 ? (x / 1000).toFixed(st % 1000 ? 1 : 0) + ' km' : x >= 1000 ? (x / 1000).toFixed(st % 100 ? 2 : 1) + ' km' : Math.round(x) + ' m')]; }
       if (span >= 0.5 * 1609.344) { const st = nice(span / 1609.344, n), dp = st >= 1 ? 0 : st >= 0.1 ? 1 : 2; return [st * 1609.344, (x) => (x / 1609.344).toFixed(dp) + ' mi']; }
       const st = nice(span * 3.28084, n); return [st / 3.28084, (x) => Math.round(x * 3.28084) + ' ft'];
@@ -1451,7 +1591,7 @@ if (typeof module !== 'undefined') module.exports = RL;
   }
   class Plot {
     constructor(host, o) {
-      this.o = o; this.el = h('div', 'chart' + (o.tall ? ' tall' : '')); host.append(this.el);
+      this.o = o; this.el = h('div', 'chart' + (o.tall ? ' tall' : o.low ? ' low' : '')); host.append(this.el);
       this.cv = h('canvas'); this.el.append(this.cv); this.ro = h('div', 'readout'); this.el.append(this.ro);
       this.ml = 56; this.mr = 14; this.mt = 26; this.mb = 22; this.sel = null;
       const X = (e) => { const r = this.cv.getBoundingClientRect(), [a, b] = this.group.range(); return a + (e.clientX - r.left - this.ml) / (r.width - this.ml - this.mr) * (b - a); };
@@ -1492,6 +1632,14 @@ if (typeof module !== 'undefined') module.exports = RL;
       const [xs, xl] = this.group.ticks(xb - xa, Math.max(2, pw / 110));
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       for (let k = Math.ceil(xa / xs - 1e-9); k * xs <= xb + 1e-9; k++) { const x = k * xs, px = Math.round(X(x)) + 0.5; g.beginPath(); g.moveTo(px, mt); g.lineTo(px, mt + ph); g.stroke(); g.fillText(xl(x), px, H - 6); }
+      if (this.o.marks) {                                     /* 21y: where each lap began */
+        g.font = '600 9px ' + C.font; g.textAlign = 'left'; g.fillStyle = C.off; g.strokeStyle = C.line2; let last = -100;
+        for (const m of this.o.marks()) {
+          if (m.x < xa || m.x > xb) continue;
+          const px = Math.round(X(m.x)) + 0.5; g.beginPath(); g.moveTo(px, mt); g.lineTo(px, mt + ph); g.stroke();
+          if (px - last >= 22) { g.fillText(m.label, px + 3, mt + 8); last = px; }
+        }
+      }
       if (this.o.zero || this.o.delta) { g.strokeStyle = C.line2; const py = Math.round(Y(0)) + 0.5; g.beginPath(); g.moveTo(ml, py); g.lineTo(W - mr, py); g.stroke(); }
       g.save(); g.beginPath(); g.rect(ml, mt - 2, pw, ph + 4); g.clip();
       /* the gap: filled, coral where B is behind, mint where it is ahead */
@@ -1526,7 +1674,10 @@ if (typeof module !== 'undefined') module.exports = RL;
           ro += '<span class="' + cls + '"' + (this.o.names ? ' style="color:' + s.color + '"' : '') + '>' + lab + this.o.fmt(y) + '</span>';
         });
         ro += '<span>' + this.o.unit() + '</span><span>' + this.group.xfmt(cx) + '</span>';
-      } else ro += '<span>' + this.o.unit() + '</span>';
+      } else {
+        ro += '<span>' + this.o.unit() + '</span>';
+        if (this.o.names && this.series.length > 1) for (const sr of this.series) ro += '<span style="color:' + sr.color + '">' + esc(sr.name) + '</span>';   /* 21y: which line is which, before the cursor says */
+      }
       this.ro.innerHTML = ro;
     }
   }
@@ -1564,6 +1715,12 @@ if (typeof module !== 'undefined') module.exports = RL;
   /* the map: lap A (or the whole recording) coloured by speed, lap B in blue, as thick as A, the finish line and the sector cuts; the
      cursor's place on each. Wheel to zoom, drag to move, double click to fit; pointing at the path moves the cursor there */
   const RAMP = [[0, [255, 95, 87]], [0.35, [255, 162, 31]], [0.65, [255, 225, 74]], [1, [175, 220, 250]]];
+  /* what colours the path (21y): the speed; the G along the car (braking coral, accelerating mint); the throttle; or, with a lap
+     B, where lap A gains on it (mint) and where it loses (coral). Kept on this computer */
+  let MAPBY = 'speed'; try { MAPBY = localStorage.getItem('rl.mapby') || 'speed'; } catch (e) { /* the default */ }
+  const mix = (a, b, u) => { u = Math.max(0, Math.min(1, u)); return 'rgb(' + a.map((c, k) => Math.round(c + (b[k] - c) * u)).join(',') + ')'; };
+  const NEUTRAL = [196, 196, 204], GAINC = [77, 242, 176], LOSSC = [255, 116, 102], LOWC = [104, 104, 116];
+  const twoWay = (u) => (isNaN(u) ? mix(NEUTRAL, NEUTRAL, 0) : u < 0 ? mix(NEUTRAL, LOSSC, -u) : mix(NEUTRAL, GAINC, u));
   function ramp(u) {
     u = Math.max(0, Math.min(1, u)); let i = 0; while (i < RAMP.length - 2 && u > RAMP[i + 1][0]) i++;
     const [ua, ca] = RAMP[i], [ub, cb] = RAMP[i + 1], f = (u - ua) / (ub - ua);
@@ -1638,6 +1795,10 @@ if (typeof module !== 'undefined') module.exports = RL;
       const v = this.idx.map((k) => d.ch.speed[k]).sort((p, q) => p - q);
       this.vlo = v[Math.floor(v.length * 0.03)] || 0; this.vhi = v[Math.floor(v.length * 0.97)] || 1;
       this.dr = o.drag && (o.drag.runs.length || o.drag.stops.length) ? o.drag : null;
+      /* the G's two ends, each its own: a car brakes at 1 G and pulls at a third of it, and on one scale the pull would hardly show */
+      const top = (sign) => { const a = this.idx.map((k) => sign * d.ch.gx[k]).filter((q) => q > 0).sort((p, q) => p - q); return Math.max(0.15, a[Math.floor(a.length * 0.95)] || 0); };
+      this.gacc = top(1); this.gbrk = top(-1);
+      this.byEl = h('div', 'mapby'); host.append(this.byEl); this.byControls();
       this.fit(); this.view = null;
       this.cv.addEventListener('wheel', (e) => {
         e.preventDefault(); if (!this.F) return;
@@ -1724,6 +1885,42 @@ if (typeof module !== 'undefined') module.exports = RL;
     mode() {
       const ok = { none: true, ign: this.spain, google: !!GKEY && !GFAIL };
       return BG && ok[BG] ? BG : ok.google ? 'google' : ok.ign ? 'ign' : 'none';
+    }
+    byList() {
+      const d = this.d, l = [['speed', 'SPEED', 'The path coloured by speed']];
+      if (d.hasImu) l.push(['g', 'G', 'Braking in coral, accelerating in mint']);
+      if (d.hasCar) l.push(['thr', 'THROTTLE', 'How far the throttle was open']);
+      if (this.o.b && !this.o.whole) l.push(['gap', 'GAP', 'Where lap A gains on lap B (mint) and where it loses (coral)']);
+      return l;
+    }
+    by() { return !this.dr && this.byList().some(([k]) => k === MAPBY) ? MAPBY : 'speed'; }
+    byControls() {
+      this.byEl.innerHTML = ''; const l = this.byList(); if (this.dr || l.length < 2) return;
+      const seg = h('div', 'seg'), m = this.by(); this.byEl.append(seg);
+      for (const [k, label, tip] of l) {
+        const b = h('button', k === m ? 'on' : '', label); b.type = 'button'; b.title = tip;
+        b.addEventListener('click', () => { MAPBY = k; try { localStorage.setItem('rl.mapby', k); } catch (e) { /* fine */ } this.byControls(); this.draw(); });
+        seg.append(b);
+      }
+    }
+    gapRate() {                                              /* seconds lap A gains on B in each metre, over the 80 m around each fix of A */
+      if (this.rate) return this.rate;
+      const d = this.d, a = this.o.a, q = RL.delta(d, a, this.o.b), n = a.i1 - a.i0 + 1, v = new Float32Array(n), W = 40, last = q.d.length - 1;
+      const at = (x) => {
+        if (x <= q.d[0]) return q.dt[0]; if (x >= q.d[last]) return q.dt[last];
+        let lo = 0, hi = last; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (q.d[m] <= x) lo = m; else hi = m; }
+        return q.dt[lo] + (q.dt[hi] - q.dt[lo]) * (x - q.d[lo]) / Math.max(1e-6, q.d[hi] - q.d[lo]);
+      };
+      for (let i = 0; i < n; i++) { const x = d.lapDist[a.i0 + i]; v[i] = (at(x + W) - at(x - W)) / (2 * W); }
+      const sorted = Array.from(v, Math.abs).sort((p, r) => p - r);
+      return (this.rate = { v, max: Math.max(1e-4, sorted[Math.floor(sorted.length * 0.97)] || 0) });
+    }
+    colorAt(k, by) {
+      const d = this.d;
+      if (by === 'g') { const v = d.ch.gx[k]; return twoWay(v < 0 ? v / this.gbrk : v / this.gacc); }
+      if (by === 'thr') return isNaN(d.ch.thr[k]) ? mix(LOWC, LOWC, 0) : mix(LOWC, GAINC, d.ch.thr[k] / 100);
+      if (by === 'gap') { const r = this.gapRate(); return twoWay(r.v[k - this.o.a.i0] / r.max); }
+      return ramp((d.ch.speed[k] - this.vlo) / Math.max(0.1, this.vhi - this.vlo));
     }
     controls() {                                             /* NO MAP · AERIAL (the IGN, in Spain) · SATELLITE (Google, on the website); ALIGN */
       const opts = [['none', 'NO MAP', 'The path alone, with nothing asked of the internet']];
@@ -1878,12 +2075,12 @@ if (typeof module !== 'undefined') module.exports = RL;
         for (let i = 0; i < this.idx.length; i++) { const k = this.idx[i], [px, py] = this.toS(d.x[k], d.y[k]); if (i && k - this.idx[i - 1] <= 3) g.lineTo(px, py); else g.moveTo(px, py); }
         g.stroke();
       }
-      g.lineWidth = 3.4;
+      g.lineWidth = 3.4; const by = this.by();
       for (let i = 1; i < this.idx.length; i++) {
         const k0 = this.idx[i - 1], k = this.idx[i]; if (k - k0 > 3) continue;
-        const [ax, ay] = this.toS(d.x[k0], d.y[k0]), [bx, by] = this.toS(d.x[k], d.y[k]);
+        const [ax, ay] = this.toS(d.x[k0], d.y[k0]), [bx, by2] = this.toS(d.x[k], d.y[k]);
         g.globalAlpha = inZoom(k) ? 1 : 0.25;
-        g.strokeStyle = ramp((d.ch.speed[k] - this.vlo) / Math.max(0.1, this.vhi - this.vlo)); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+        g.strokeStyle = this.colorAt(k, by); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by2); g.stroke();
       }
       g.globalAlpha = 1;
       /* the finish line, and the cuts between sectors */
@@ -1912,8 +2109,13 @@ if (typeof module !== 'undefined') module.exports = RL;
         if (o.b) dot(o.b, o.scale, C.b);
         dot(o.a, 1, C.acc);
       }
-      this.lg.innerHTML = '<span>' + fmtSpd(this.vlo) + '</span><canvas class="ramp" width="120" height="6"></canvas><span>' + fmtSpd(this.vhi) + ' ' + spdU() + '</span>';
-      const rg = this.lg.querySelector('canvas').getContext('2d'); for (let i = 0; i < 120; i++) { rg.fillStyle = ramp(i / 119); rg.fillRect(i, 0, 1, 6); }
+      const cvs = '<canvas class="ramp" width="120" height="6"></canvas>';
+      this.lg.innerHTML = by === 'g' ? '<span>BRAKING ' + this.gbrk.toFixed(1) + ' G</span>' + cvs + '<span>ACCELERATING ' + this.gacc.toFixed(1) + ' G</span>'
+        : by === 'thr' ? '<span>THROTTLE 0</span>' + cvs + '<span>100 %</span>'
+        : by === 'gap' ? '<span>LAP ' + o.a.n + ' LOSES</span>' + cvs + '<span>GAINS · AGAINST LAP ' + o.b.n + '</span>'
+        : '<span>' + fmtSpd(this.vlo) + '</span>' + cvs + '<span>' + fmtSpd(this.vhi) + ' ' + spdU() + '</span>';
+      const rg = this.lg.querySelector('canvas').getContext('2d');
+      for (let i = 0; i < 120; i++) { const u = i / 119; rg.fillStyle = by === 'speed' ? ramp(u) : by === 'thr' ? mix(LOWC, GAINC, u) : twoWay(u * 2 - 1); rg.fillRect(i, 0, 1, 6); }
     }
   }
 
