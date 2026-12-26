@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>NANO RaceLogger · Firmware update</title>
+<title>NANO Volta Timer · Firmware update</title>
 <link rel="icon" href="../favicon.svg">
 <!-- NANO-RaceLogger web installer (Software/Web/Installer). It writes the firmware's three parts over USB with esptool-js
      (Lib/, pinned), each at its own address, and never the gap between them where the settings live: an update keeps
@@ -101,7 +101,7 @@
 
 <main>
   
-  <div class="eyebrow">NANO MOTORSPORT · RACELOGGER</div>
+  <div class="eyebrow">NANO MOTORSPORT · VOLTA TIMER</div>
   <h1>Firmware update</h1>
   <p class="sub" id="version">Loading…</p>
 
@@ -119,7 +119,7 @@
   <section class="card" id="steps">
     <h2>Update</h2>
     <ol class="steps">
-      <li>Plug the RaceLogger into this computer with a <b>USB-C data cable</b>. It has to be switched on, and not in USB DRIVE.</li>
+      <li>Plug the Volta Timer into this computer with a <b>USB-C data cable</b>. It has to be switched on, and not in USB DRIVE.</li>
       <li>
         <div>Connect to it: choose it in the list the browser opens (<i>USB JTAG/serial debug unit</i> or similar).</div>
         <div class="row">
@@ -130,7 +130,7 @@
       <li>
         <label class="wipe"><input type="checkbox" id="wipe">
           <span>Also reset it as a new device: SETTINGS, the GARAGE (cars and their bests), the paired reader and ZERO G go back to
-            how they came. Sessions, track records and MY TRACKS stay; from 19c the RaceLogger keeps a copy of the rest on its
+            how they came. Sessions, track records and MY TRACKS stay; from 19c the Volta Timer keeps a copy of the rest on its
             memory and asks at its next start whether to bring it back. Leave it unticked to keep everything.</span></label>
         <div class="row">
           <button id="install" disabled>Install</button>
@@ -142,7 +142,7 @@
     <details>
       <summary>If it does not connect</summary>
       <ul>
-        <li>Close anything else using the RaceLogger's port: a terminal with esptool or a serial monitor.</li>
+        <li>Close anything else using the Volta Timer's port: a terminal with esptool or a serial monitor.</li>
         <li>Try another cable: some USB-C cables only charge.</li>
         <li>Put it into download mode by hand: hold <kbd>BOOT</kbd>, press and release <kbd>RESET</kbd>, release <kbd>BOOT</kbd>,
           then Connect again. After installing, press <kbd>RESET</kbd>.</li>
@@ -162,7 +162,7 @@
   </section>
 
   <footer>
-    Each part of the firmware is checked twice: what was downloaded against its published MD5, and the RaceLogger's memory against
+    Each part of the firmware is checked twice: what was downloaded against its published MD5, and the Volta Timer's memory against
     it once written. Uses <a href="https://github.com/espressif/esptool-js">esptool-js</a> 0.7.1
     (<a href="Lib/esptool-js-LICENSE.txt">Apache License 2.0</a>).
   </footer>
@@ -216,11 +216,11 @@ async function connect() {
   }
   try {
     transport = new Transport(port, false);
-    // The RaceLogger's USB is the chip's own (USB Serial/JTAG): the baud rate does not set its speed, and keeping the same
+    // The Volta Timer's USB is the chip's own (USB Serial/JTAG): the baud rate does not set its speed, and keeping the same
     // one for the ROM and the flasher avoids reopening the port.
     loader = new ESPLoader({ transport, baudrate: 115200, romBaudrate: 115200, terminal, debugLogging: false });
     await loader.main();
-    if (loader.chip.CHIP_NAME !== "ESP32-S3") throw new Error(`this is an ${loader.chip.CHIP_NAME}, not a RaceLogger (ESP32-S3)`);
+    if (loader.chip.CHIP_NAME !== "ESP32-S3") throw new Error(`this is an ${loader.chip.CHIP_NAME}, not a Volta Timer (ESP32-S3)`);
     const mac = await loader.chip.readMac(loader);
     setState($("conn-state"), `Connected · ${mac}`, "ok");
     $("install").disabled = !manifest;
@@ -283,11 +283,11 @@ async function install() {
     await release();
     $("steps").style.display = "none";
     $("done").style.display = "block";
-    $("done-text").textContent = `The RaceLogger has ${manifest.version} and is starting again` +
+    $("done-text").textContent = `The Volta Timer has ${manifest.version} and is starting again` +
       (wipe ? ", as a new device." : ", with its settings and cars.") +
       " SETTINGS › ABOUT shows the version. If its screen is still dark a few seconds from now, press RESET, or unplug it and plug it in again.";
   } catch (e) {
-    setState(st, "It did not finish: " + (e.message || e) + ". The RaceLogger is not harmed: connect again and install.", "bad");
+    setState(st, "It did not finish: " + (e.message || e) + ". The Volta Timer is not harmed: connect again and install.", "bad");
     await release();
     setState($("conn-state"), "Not connected");
   } finally {

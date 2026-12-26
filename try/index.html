@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Try the RaceLogger · NANO Motorsport</title>
-<meta name="description" content="The RaceLogger's own firmware running in your browser, on real recordings: a session at Cheste, a road drive and a launch.">
+<title>Try the Volta Timer · NANO Motorsport</title>
+<meta name="description" content="The Volta Timer's own firmware running in your browser, on real recordings: a session at Cheste, a road drive and a launch.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <!-- NANO-RaceLogger's TRY IT page, written by Software/Web/Tools/make_try.py: do not edit here. The device's own core (screens,
-     lap timer) and the simulator's world, compiled to WebAssembly (sim.wasm), with three recordings made by a RaceLogger. -->
+     lap timer) and the simulator's world, compiled to WebAssembly (sim.wasm), with three recordings made by a Volta Timer. -->
 <style>
 @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(../Fonts/chakra-petch-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(../Fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
@@ -87,14 +87,14 @@ NANO MOTORSPORT</a>
 
 <section class="hero">
 <div class="eyebrow">THE REAL FIRMWARE, IN YOUR BROWSER</div>
-<h1>Try the RaceLogger</h1>
-<p class="lead">This is the RaceLogger's own firmware, the same program it runs in the car, playing back real recordings: a session at Cheste, a drive on the road with the car's own data, and a launch to 150 km/h. Use the knob just like you would on the windscreen.</p>
+<h1>Try the Volta Timer</h1>
+<p class="lead">This is the Volta Timer's own firmware, the same program it runs in the car, playing back real recordings: a session at Cheste, a drive on the road with the car's own data, and a launch to 150 km/h. Use the knob just like you would on the windscreen.</p>
 </section>
 
 <div class="dev">
 <div class="stage ch">
-<img src="../Images/device_front.jpg" width="1680" height="610" alt="The RaceLogger from the front: silver aluminium case, the live display, the knob on the right" draggable="false">
-<canvas id="lcd" width="1712" height="568" aria-label="RaceLogger display, 2.66 inch, 428 x 142"></canvas>
+<img src="../Images/device_front.jpg" width="1680" height="610" alt="The Volta Timer from the front: silver aluminium case, the live display, the knob on the right" draggable="false">
+<canvas id="lcd" width="1712" height="568" aria-label="Volta Timer display, 2.66 inch, 428 x 142"></canvas>
 <div class="loading" id="loading">Loading the firmware…</div>
 <div class="knob" id="knob" role="button" tabindex="0" aria-label="The knob: click to push, hold to go back, turn with the mouse wheel or by dragging">
 <svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="58" fill="none" stroke="#FF514A" stroke-width="5" stroke-dasharray="0 400" id="ring" transform="rotate(-90)"/><g class="dot" id="dot"><circle cx="0" cy="-58" r="5" fill="#FF514A"/></g></svg>
@@ -126,9 +126,9 @@ NANO MOTORSPORT</a>
 </div>
 <div class="cols">
 <section><h2>WHAT TO TRY</h2><ol class="try"><li><b>Switch it on.</b> It looks for the satellites and the car. When it's ready, push for <b>LET'S GO</b>.</li><li><b>TRACK › START.</b> A real session at Cheste, with lap times, delta and sectors live. Turn the knob to change page, and try ×20 to get through it quickly.</li><li><b>Hold the knob</b> to bring up the menu: CONTINUE, MENU, SAVE or DISCARD. If you save, the session goes to HISTORY with all its laps.</li><li><b>STREET.</b> A drive on the road with the car's own revs, throttle and temperatures. On STAGE, push to start and stop a timed stretch.</li><li><b>DRAG.</b> A real launch, 0–100 km/h in 6.2 s, on a loop. Wait for READY.</li><li><b>SETTINGS.</b> Units, the cars in the garage, the warnings. It all works like on the device.</li></ol></section>
-<section class="about"><h2>WHAT IT PLAYS</h2><p>This is the RaceLogger's firmware (build 21Y), with its screens and its lap timer, compiled to run in your browser. Nothing leaves your computer.</p><p><b>TRACK:</b> a friend's session at Cheste on 19 Dec 2026, recorded with a RaceLogger (best lap 2:05.317). His car didn't have an OBD reader, so the engine figures are simulated.</p><p><b>STREET:</b> eight minutes on the road in a Mercedes C350, with its OBD data.</p><p><b>DRAG:</b> a launch to 150 km/h in the same car. We added a few seconds standing still before and after so it can loop. The brake test is simulated.</p></section>
+<section class="about"><h2>WHAT IT PLAYS</h2><p>This is the Volta Timer's firmware (build 26A), with its screens and its lap timer, compiled to run in your browser. Nothing leaves your computer.</p><p><b>TRACK:</b> a friend's session at Cheste on 19 Dec 2026, recorded with a Volta Timer (best lap 2:05.317). His car didn't have an OBD reader, so the engine figures are simulated.</p><p><b>STREET:</b> eight minutes on the road in a Mercedes C350, with its OBD data.</p><p><b>DRAG:</b> a launch to 150 km/h in the same car. We added a few seconds standing still before and after so it can loop. The brake test is simulated.</p></section>
 </div>
-<footer><a href="../">← RaceLogger</a></footer>
+<footer><a href="../">← Volta Timer</a></footer>
 </div>
 <script>
 const WASM_URL = "sim.wasm", T = {"play": "PAUSE", "resume": "PLAY", "no_laps": "No complete lap yet", "failed": "The simulator could not start in this browser: ", "state": {"0": "Starting…", "1": "Looking for the satellites and the car. When it's ready, push the knob for LET'S GO.", "2": "Turn to pick a mode and push to go in. Hold to switch off.", "3": "A real session at Cheste. Turn for the pages, hold for the menu. Try ×20.", "4": "Turn and push: CONTINUE, MENU, SAVE or DISCARD.", "5": "Its laps. Push for REPLAY to drive it again.", "6": "Your saved sessions. Push one to open it.", "7": "Driven again from its recording. Turn for the pages, hold for the menu.", "8": "The settings, just like on the device. Hold to go back.", "9": "Turn to change it, push to keep it.", "10": "A real launch on a loop. Wait for READY.", "11": "Power off? Push to confirm.", "12": "It's off. Push the knob to switch it on.", "13": "A drive on the road with the car's own data. Turn for the pages. On STAGE, push to start and stop.", "14": "It's found Cheste. Push START.", "15": "The tracks it knows. Turn and push to pick one.", "other": "Turn, push, hold. The knob does everything."}};

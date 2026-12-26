@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prueba el RaceLogger · NANO Motorsport</title>
-<meta name="description" content="El firmware del RaceLogger funcionando en tu navegador, con grabaciones reales: una tanda en Cheste, un tramo por carretera y una aceleración.">
+<title>Prueba el Volta Timer · NANO Motorsport</title>
+<meta name="description" content="El firmware del Volta Timer funcionando en tu navegador, con grabaciones reales: una tanda en Cheste, un tramo por carretera y una aceleración.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <!-- NANO-RaceLogger's TRY IT page, written by Software/Web/Tools/make_try.py: do not edit here. The device's own core (screens,
-     lap timer) and the simulator's world, compiled to WebAssembly (../../try/sim.wasm), with three recordings made by a RaceLogger. -->
+     lap timer) and the simulator's world, compiled to WebAssembly (../../try/sim.wasm), with three recordings made by a Volta Timer. -->
 <style>
 @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(../../Fonts/chakra-petch-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(../../Fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
@@ -87,14 +87,14 @@ NANO MOTORSPORT</a>
 
 <section class="hero">
 <div class="eyebrow">EL FIRMWARE DE VERDAD, EN TU NAVEGADOR</div>
-<h1>Prueba el RaceLogger</h1>
-<p class="lead">Es el firmware del propio RaceLogger, el mismo programa que lleva en el coche, reproduciendo grabaciones reales: una tanda en Cheste, un tramo por carretera con los datos del coche y una aceleración hasta 150 km/h. Usa el mando igual que lo harías en el parabrisas.</p>
+<h1>Prueba el Volta Timer</h1>
+<p class="lead">Es el firmware del propio Volta Timer, el mismo programa que lleva en el coche, reproduciendo grabaciones reales: una tanda en Cheste, un tramo por carretera con los datos del coche y una aceleración hasta 150 km/h. Usa el mando igual que lo harías en el parabrisas.</p>
 </section>
 
 <div class="dev">
 <div class="stage ch">
-<img src="../../Images/device_front.jpg" width="1680" height="610" alt="El RaceLogger de frente: caja de aluminio plateado, la pantalla en directo y el mando a la derecha" draggable="false">
-<canvas id="lcd" width="1712" height="568" aria-label="RaceLogger display, 2.66 inch, 428 x 142"></canvas>
+<img src="../../Images/device_front.jpg" width="1680" height="610" alt="El Volta Timer de frente: caja de aluminio plateado, la pantalla en directo y el mando a la derecha" draggable="false">
+<canvas id="lcd" width="1712" height="568" aria-label="Volta Timer display, 2.66 inch, 428 x 142"></canvas>
 <div class="loading" id="loading">Cargando el firmware…</div>
 <div class="knob" id="knob" role="button" tabindex="0" aria-label="El mando: clic para pulsar, mantener para volver, girar con la rueda del ratón o arrastrando">
 <svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="58" fill="none" stroke="#FF514A" stroke-width="5" stroke-dasharray="0 400" id="ring" transform="rotate(-90)"/><g class="dot" id="dot"><circle cx="0" cy="-58" r="5" fill="#FF514A"/></g></svg>
@@ -126,9 +126,9 @@ NANO MOTORSPORT</a>
 </div>
 <div class="cols">
 <section><h2>QUÉ PROBAR</h2><ol class="try"><li><b>Enciéndelo.</b> Busca los satélites y el coche. Cuando esté listo, pulsa en <b>LET'S GO</b>.</li><li><b>TRACK › START.</b> Una tanda real en Cheste, con los tiempos, el delta y los sectores en directo. Gira el mando para cambiar de página, y prueba ×20 para que vaya más rápido.</li><li><b>Mantén pulsado el mando</b> y sale el menú: CONTINUE, MENU, SAVE o DISCARD. Si la guardas, la sesión pasa a HISTORY con todas sus vueltas.</li><li><b>STREET.</b> Un tramo por carretera con las revoluciones, el acelerador y las temperaturas del coche. En STAGE, pulsa para empezar y parar un tramo cronometrado.</li><li><b>DRAG.</b> Una aceleración real, 0–100 km/h en 6,2 s, que se repite en bucle. Espera a READY.</li><li><b>SETTINGS.</b> Unidades, los coches del garaje, los avisos. Funciona todo igual que en el aparato.</li></ol></section>
-<section class="about"><h2>QUÉ REPRODUCE</h2><p>Es el firmware del RaceLogger (versión 21Y), con sus pantallas y su cronometraje, compilado para funcionar en tu navegador. Nada sale de tu ordenador.</p><p><b>TRACK:</b> la tanda de un amigo en Cheste el 19 de diciembre de 2026, grabada con un RaceLogger (mejor vuelta 2:05.317). Su coche no llevaba lector OBD, así que los datos del motor son simulados.</p><p><b>STREET:</b> ocho minutos por carretera con un Mercedes C350, con sus datos OBD.</p><p><b>DRAG:</b> una aceleración hasta 150 km/h con el mismo coche. Le añadimos unos segundos parado antes y después para que se pueda repetir. La prueba de frenada es simulada.</p></section>
+<section class="about"><h2>QUÉ REPRODUCE</h2><p>Es el firmware del Volta Timer (versión 26A), con sus pantallas y su cronometraje, compilado para funcionar en tu navegador. Nada sale de tu ordenador.</p><p><b>TRACK:</b> la tanda de un amigo en Cheste el 19 de diciembre de 2026, grabada con un Volta Timer (mejor vuelta 2:05.317). Su coche no llevaba lector OBD, así que los datos del motor son simulados.</p><p><b>STREET:</b> ocho minutos por carretera con un Mercedes C350, con sus datos OBD.</p><p><b>DRAG:</b> una aceleración hasta 150 km/h con el mismo coche. Le añadimos unos segundos parado antes y después para que se pueda repetir. La prueba de frenada es simulada.</p></section>
 </div>
-<footer><a href="../../es/">← RaceLogger</a></footer>
+<footer><a href="../../es/">← Volta Timer</a></footer>
 </div>
 <script>
 const WASM_URL = "../../try/sim.wasm", T = {"play": "PAUSA", "resume": "SEGUIR", "no_laps": "Aún ninguna vuelta completa", "failed": "El simulador no ha podido arrancar en este navegador: ", "state": {"0": "Arrancando…", "1": "Buscando los satélites y el coche. Cuando esté listo, pulsa el mando en LET'S GO.", "2": "Gira para elegir modo y pulsa para entrar. Mantén pulsado para apagar.", "3": "Una tanda real en Cheste. Gira para ver las páginas y mantén para el menú. Prueba ×20.", "4": "Gira y pulsa: CONTINUE, MENU, SAVE o DISCARD.", "5": "Sus vueltas. Pulsa en REPLAY y se vuelve a conducir.", "6": "Tus sesiones guardadas. Pulsa una para abrirla.", "7": "Se vuelve a conducir desde su grabación. Gira para ver las páginas y mantén para el menú.", "8": "Los ajustes, igual que en el aparato. Mantén para volver.", "9": "Gira para cambiarlo y pulsa para guardarlo.", "10": "Una aceleración real en bucle. Espera a READY.", "11": "¿Apagar? Pulsa para confirmar.", "12": "Está apagado. Pulsa el mando para encenderlo.", "13": "Un tramo por carretera con los datos del coche. Gira para ver las páginas. En STAGE, pulsa para empezar y parar.", "14": "Ha encontrado Cheste. Pulsa START.", "15": "Los circuitos que conoce. Gira y pulsa para elegir uno.", "other": "Girar, pulsar, mantener. El mando lo hace todo."}};

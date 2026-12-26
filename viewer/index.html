@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>NANO RaceLogger</title>
+<title>NANO Volta Timer</title>
 <style>/* NANO-RaceLogger viewer - NANO Motorsport's look (20 Dec 2026, firmware 20k): near-black with lighter panels, the red of
    NANO Motorsport (FF 51 4A, the device's accent from 20a) for what matters, corners cut at 45°, Chakra Petch as on the device.
    Mint and coral for time gained and lost, as on the device (Software/Firmware/Core/rl_draw.h); lap B in ice, another device's
@@ -300,7 +300,7 @@ addEventListener('click', async (e) => {
       <button type="button" data-u="0">KM/H</button><button type="button" data-u="1">MPH</button>
     </div>
     <button type="button" class="btn" id="openVbo" title="Recordings from another device (Dragy, RaceChrono, VBOX…), added to the list">ADD VBO</button>
-    <button type="button" class="btn primary" id="open" title="Choose the RACELOGGER drive (or its RL folder) to see its sessions">CHOOSE DRIVE</button>
+    <button type="button" class="btn primary" id="open" title="Choose the VOLTA TIMER drive (or its RL folder) to see its sessions">CHOOSE DRIVE</button>
     <input type="file" id="pickDir" webkitdirectory directory multiple hidden>
     <input type="file" id="pickFiles" multiple hidden accept=".LOG,.SUM,.BST,.VBO,.ZIP,.log,.sum,.bst,.vbo,.zip">
     <input type="file" id="pickVbo" multiple hidden accept=".vbo,.VBO">
@@ -310,21 +310,21 @@ addEventListener('click', async (e) => {
 <main id="app">
   <section id="welcome" class="welcome">
     <svg class="logo" role="img" aria-label="NANO Motorsport" viewBox="0 0 2963.37 1272.98"><g><polygon points="712.45 870.03 807.9 947.05 553.19 947.05 457.74 870.03 712.45 870.03" fill="currentColor"></polygon><polygon points="369.07 870.03 464.52 947.05 209.81 947.05 114.36 870.03 369.07 870.03" fill="currentColor"></polygon><polygon points="707.28 231.72 707.28 807.98 438.81 807.98 438.81 381.7 368 381.7 368 807.98 99.53 807.98 99.53 231.72 222.25 112.94 584.55 112.94 707.28 231.72" fill="currentColor"></polygon><polygon points="1383.01 870.03 1478.46 947.05 1223.76 947.05 1128.31 870.03 1383.01 870.03" fill="currentColor"></polygon><polygon points="1039.63 870.03 1135.08 947.05 880.37 947.05 784.93 870.03 1039.63 870.03" fill="currentColor"></polygon><path d="M1255.11,112.94h-362.3l-122.71,118.78v576.24h268.47v-202.53h70.81v202.53h268.47V231.73l-122.73-118.78ZM1109.37,503.46h-70.81v-121.76h70.81v121.76Z" fill="currentColor"></path><polygon points="1709.44 870.03 1804.89 947.05 1550.18 947.05 1454.74 870.03 1709.44 870.03" fill="currentColor"></polygon><polygon points="2047.66 231.72 2047.66 807.98 1779.18 807.98 1779.18 381.7 1708.38 381.7 1708.38 807.98 1439.91 807.98 1439.91 231.72 1562.63 112.94 1924.92 112.94 2047.66 231.72" fill="currentColor"></polygon><path d="M2594.72,112.93h-362.29l-122.72,118.79v457.47l122.74,118.77h362.29l122.72-118.77V231.73l-122.74-118.79ZM2448.99,539.2h-70.81v-157.5h70.81v157.5Z" fill="currentColor"></path><polygon points="2191.73 851.33 2191.73 947.05 1893.56 947.05 1798.12 870.03 2112.14 870.03 2112.14 772.95 2191.73 851.33" fill="currentColor"></polygon><polygon points="2863.84 369.81 2863.84 771.65 2686.11 949.3 2384.15 949.3 2292.39 872.28 2627.15 872.28 2786.81 717.74 2786.81 293.82 2863.84 369.81" fill="currentColor"></polygon></g><g><path d="M343.94,1011.3L370.72,1011.3L390.97,1107.35L391.39,1107.35L459.75,1011.3L486.53,1011.3L449.44,1160.05L421.6,1160.05L444.17,1069.52L443.75,1069.52L392.16,1139.22L374.31,1139.22L357.69,1069.52L357.26,1069.52L334.69,1160.05L306.85,1160.05Z M556.67,1135.61L581.57,1035.74L612.1,1011.3L688.6,1011.3L706.94,1035.74L682.04,1135.61L651.51,1160.05L575.01,1160.05ZM642.36,1135.4L655.9,1124.56L675.29,1046.79L667.15,1035.95L621.25,1035.95L607.71,1046.79L588.32,1124.56L596.46,1135.4Z M841.86,1035.74L797.45,1035.74L803.54,1011.3L921.27,1011.3L915.18,1035.74L870.76,1035.74L839.77,1160.05L810.87,1160.05Z M980.78,1135.61L1005.68,1035.74L1036.21,1011.3L1112.71,1011.3L1131.06,1035.74L1106.16,1135.61L1075.63,1160.05L999.13,1160.05ZM1066.47,1135.4L1080.01,1124.56L1099.4,1046.79L1091.27,1035.95L1045.37,1035.95L1031.83,1046.79L1012.44,1124.56L1020.57,1135.4Z M1330.36,1110.75L1318.07,1160.05L1289.17,1160.05L1299.82,1117.34L1290.62,1103.1L1244.3,1103.1L1230.1,1160.05L1201.2,1160.05L1238.28,1011.3L1331.57,1011.3L1348.59,1034.25L1337.35,1079.3L1319.25,1093.96ZM1250.23,1079.3L1301.44,1079.3L1310.73,1071.86L1317.94,1042.96L1312.36,1035.52L1261.14,1035.52Z M1422.8,1137.1L1428.1,1115.85L1456.57,1115.85L1453.45,1128.39L1458.71,1135.4L1502.7,1135.4L1511.73,1128.17L1517.87,1103.52L1512.61,1096.51L1456.3,1096.51L1439.07,1073.56L1448.87,1034.25L1477.54,1011.3L1544.69,1011.3L1561.92,1034.25L1556.57,1055.71L1528.09,1055.71L1531.27,1042.96L1526.01,1035.95L1483.93,1035.95L1475.17,1042.96L1469.72,1064.85L1474.98,1071.86L1531.29,1071.86L1548.52,1094.81L1538.08,1136.67L1508.88,1160.05L1440.03,1160.05Z M1668.35,1011.3L1761.64,1011.3L1778.65,1034.25L1765.67,1086.31L1736.95,1109.47L1672.77,1109.47L1660.16,1160.05L1631.26,1160.05ZM1730.02,1085.25L1739.32,1077.81L1748.01,1042.96L1742.42,1035.52L1691.21,1035.52L1678.81,1085.25Z M1848.14,1135.61L1873.04,1035.74L1903.57,1011.3L1980.07,1011.3L1998.41,1035.74L1973.51,1135.61L1942.98,1160.05L1866.48,1160.05ZM1933.83,1135.4L1947.37,1124.56L1966.76,1046.79L1958.62,1035.95L1912.72,1035.95L1899.18,1046.79L1879.79,1124.56L1887.93,1135.4Z M2197.72,1110.75L2185.43,1160.05L2156.53,1160.05L2167.18,1117.34L2157.98,1103.1L2111.65,1103.1L2097.45,1160.05L2068.55,1160.05L2105.64,1011.3L2198.93,1011.3L2215.94,1034.25L2204.71,1079.3L2186.61,1093.96ZM2117.59,1079.3L2168.8,1079.3L2178.09,1071.86L2185.3,1042.96L2179.71,1035.52L2128.5,1035.52Z M2352.41,1035.74L2307.99,1035.74L2314.09,1011.3L2431.81,1011.3L2425.72,1035.74L2381.31,1035.74L2350.31,1160.05L2321.41,1160.05Z" fill="currentColor"></path></g><g><path d="M2587.27,1048.2L2592.98,1025.31C2603.46,1021 2613.13,1018.41 2624.47,1020.52L2618.91,1042.82C2607.48,1040.93 2597.74,1043.74 2587.27,1048.2Z M2521,1070.98L2527.01,1046.9C2538.34,1049.02 2548.02,1046.42 2558.5,1042.12L2552.64,1065.6C2542.17,1070.07 2532.44,1072.87 2521,1070.98Z M2656.52,1013.48L2634.86,1100.32C2626.53,1094.74 2617.91,1089.01 2607.79,1087.43C2596.69,1085.7 2585.78,1089.31 2575.86,1093.99C2557.72,1102.55 2536.87,1118.78 2516.46,1119.57C2503.33,1120.08 2492.42,1113.28 2481.92,1106.24L2492.45,1063.98L2468.5,1160.05L2454.22,1160.05L2492.86,1005.07L2489.38,1000.43L2491.85,990.54L2500.38,983.7L2510.28,983.7L2515.41,990.54L2512.94,1000.43L2507.14,1005.07L2505.52,1011.58L2506.52,1007.56C2515.21,1014.32 2524.28,1021.39 2535.41,1023.32C2565.48,1028.55 2592.64,996.01 2622.71,997.2C2635.93,997.72 2646.49,1005.68 2656.52,1013.48Z M2498.98,1037.8L2500.76,1030.69L2498.98,1037.8Z M2558.5,1042.12L2561.59,1029.7C2550.99,1033.52 2541.59,1034.94 2530.42,1033.22L2527.01,1046.9C2520.4,1045.22 2514.67,1042.24 2509.01,1038.51L2502.91,1062.98C2508.62,1066.6 2514.39,1069.44 2521,1070.98L2515,1095.06C2526.53,1096.72 2536.31,1093.72 2546.78,1089.09L2543.86,1100.83C2555.44,1094.68 2566.6,1087.72 2578.7,1082.6L2581.56,1071.1C2592.03,1066.47 2601.82,1063.46 2613.35,1065.13L2618.91,1042.82C2625.52,1044.36 2631.29,1047.21 2637.01,1050.83L2642.47,1028.92C2636.8,1025.18 2631.07,1022.2 2624.47,1020.52L2627.4,1008.77C2615.88,1005.48 2606.4,1009.02 2595.86,1013.77L2592.98,1025.31C2581.27,1030.47 2570.21,1036.95 2558.5,1042.12Z M2613.35,1065.13L2610.35,1077.16C2617.34,1078.33 2622.58,1080.1 2628.92,1083.27L2631.54,1072.74C2625.78,1069.23 2619.97,1066.53 2613.35,1065.13Z M2515,1095.06C2508.37,1093.66 2502.57,1090.95 2496.8,1087.45L2493.6,1100.32C2499.28,1103.97 2504.98,1107.17 2511.58,1108.77L2515,1095.06Z M2546.78,1089.09L2552.64,1065.6C2564.4,1060.24 2575.51,1053.57 2587.27,1048.2L2581.56,1071.1C2569.75,1076.67 2558.6,1083.52 2546.78,1089.09Z" fill="currentColor"></path></g></svg>
-    <div class="eyebrow">NANO RACELOGGER · SESSION VIEWER</div>
-    <h1>Your sessions, from the RaceLogger</h1>
+    <div class="eyebrow">NANO VOLTA TIMER · SESSION VIEWER</div>
+    <h1>Your sessions, from the Volta Timer</h1>
     <ol class="steps">
-      <li><b>On the RaceLogger</b> open HISTORY and choose <b>USB DRIVE</b>.</li>
-      <li><b>Connect it to this computer</b> with a USB cable. A drive called <b>RACELOGGER</b> appears.</li>
-      <li><b>Choose that drive here:</b> press the button below and pick <b>RACELOGGER</b> in the window that opens.</li>
+      <li><b>On the Volta Timer</b> open HISTORY and choose <b>USB DRIVE</b>.</li>
+      <li><b>Connect it to this computer</b> with a USB cable. A drive called <b>VOLTA TIMER</b> appears.</li>
+      <li><b>Choose that drive here:</b> press the button below and pick <b>VOLTA TIMER</b> in the window that opens.</li>
     </ol>
     <div class="pick">
-      <button type="button" class="btn primary big" id="openBig">CHOOSE THE RACELOGGER DRIVE</button>
-      <p class="hint" id="pickHint">In the window that opens, click <b>RACELOGGER</b>, then confirm.</p>
+      <button type="button" class="btn primary big" id="openBig">CHOOSE THE VOLTA TIMER DRIVE</button>
+      <p class="hint" id="pickHint">In the window that opens, click <b>VOLTA TIMER</b>, then confirm.</p>
       <p class="hint">Or drop its <b>RL</b> folder onto this page · <button type="button" class="link" id="openFiles">open single files instead</button></p>
     </div>
-    <div class="nm-samples"><div class="nm-sh">NO RACELOGGER AT HAND? OPEN ONE OF OURS</div><div class="nm-sg"><button type="button" class="nm-sb" data-id="9"><span class="tag k0">TRACK</span><b>Cheste</b><span class="nm-d">A friend’s session: 6 laps, best 2:05.317</span></button><button type="button" class="nm-sb" data-id="5"><span class="tag k1">STAGE</span><b>On the road</b><span class="nm-d">8 minutes in a C350, with its engine data</span></button><button type="button" class="nm-sb" data-id="18"><span class="tag k2">DRAG</span><b>A launch</b><span class="nm-d">0–100 km/h in 6.23 s, on to 152 km/h</span></button></div><p class="nm-err" hidden></p></div>
+    <div class="nm-samples"><div class="nm-sh">NO VOLTA TIMER AT HAND? OPEN ONE OF OURS</div><div class="nm-sg"><button type="button" class="nm-sb" data-id="9"><span class="tag k0">TRACK</span><b>Cheste</b><span class="nm-d">A friend’s session: 6 laps, best 2:05.317</span></button><button type="button" class="nm-sb" data-id="5"><span class="tag k1">STAGE</span><b>On the road</b><span class="nm-d">8 minutes in a C350, with its engine data</span></button><button type="button" class="nm-sb" data-id="18"><span class="tag k2">DRAG</span><b>A launch</b><span class="nm-d">0–100 km/h in 6.23 s, on to 152 km/h</span></button></div><p class="nm-err" hidden></p></div>
 <p class="note">Your sessions stay on this computer: the page reads the files where they are and sends them nowhere. The one thing it asks the internet for is the photo under the map, from <span id="picfrom">Google or the IGN</span>, who only learn which area you are looking at; NO MAP, on the map, turns it off. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
-    <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the RaceLogger recorded the same laps, the two are set side by side lap by lap.</p>
+    <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the Volta Timer recorded the same laps, the two are set side by side lap by lap.</p>
     <p class="note">A session someone sent you as a <b>.zip</b> (SAVE TO SHARE, on any session) opens here as it is: drop it on the page, or open single files and choose it.</p>
   </section>
   <aside id="list" class="list" hidden></aside>
@@ -558,7 +558,7 @@ const RL = (() => {
     if (units === 'degrees') for (const g of gates) { g.latA *= 60; g.lonA *= 60; g.latB *= 60; g.lonB *= 60; }
     const comments = (sec.comments || []).join(' ');
     const stem = (fileName || 'VBO').replace(/\.vbo$/i, '');
-    const source = /dragy/i.test(comments + ' ' + stem) ? 'DRAGY' : /racechrono/i.test(comments) ? 'RACECHRONO' : /nano racelogger/i.test(comments) ? 'RACELOGGER'
+    const source = /dragy/i.test(comments + ' ' + stem) ? 'DRAGY' : /racechrono/i.test(comments) ? 'RACECHRONO' : /nano (volta timer|racelogger)/i.test(comments) ? 'VOLTA TIMER'   /* ours: also the ones saved before 26a, as NANO RaceLogger */
                  : /vbox|racelogic/i.test(comments + ' ' + head.join(' ')) ? 'VBOX' : 'VBO';
     const log = { G, I, C, bytes: src.length, cut: false, smoothN: 1 };   /* its G is already at the GPS's rate: no extra smoothing */
     /* the summary: the track the car crossed the line of (the device's table), its laps by the device's own lap timer */
@@ -829,8 +829,8 @@ const RL = (() => {
   }
   const xml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function toGPX(s, lapN) {
-    const G = s.log.G, [a, b] = rangeOf(s, lapN), sm = s.sum, name = xml((sm ? (sm.kind === 0 ? sm.track : ['TRACK', 'STAGE', 'DRAG'][sm.kind]) + ' ' + sm.date : 'RaceLogger') + (lapN ? ' lap ' + lapN : ''));
-    const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="NANO RaceLogger" xmlns="http://www.topografix.com/GPX/1/1">', '<trk><name>' + name + '</name><trkseg>'];
+    const G = s.log.G, [a, b] = rangeOf(s, lapN), sm = s.sum, name = xml((sm ? (sm.kind === 0 ? sm.track : ['TRACK', 'STAGE', 'DRAG'][sm.kind]) + ' ' + sm.date : 'Volta Timer') + (lapN ? ' lap ' + lapN : ''));
+    const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="NANO Volta Timer" xmlns="http://www.topografix.com/GPX/1/1">', '<trk><name>' + name + '</name><trkseg>'];
     const base = s.utc0;                                    /* the session's UTC, when the device kept it */
     for (let k = a; k <= b; k++) {
       if (!G.ok[k]) continue;
@@ -860,7 +860,7 @@ const RL = (() => {
     if (s.hasImu) { std.push('long accel g', 'lat accel g'); stdCols.push('longacc', 'latacc'); }
     const own = s.hasCar ? [['rpm', 'rpm', 'rpm'], ['throttle', '%', 'throttle'], ['coolant temp', 'C', 'coolant'], ['oil temp', 'C', 'oiltemp'], ['intake temp', 'C', 'intaketemp']] : [];
     out.push('[header]', ...std, ...own.map((c) => c[0]), '', '[channel units]', ...own.map((c) => c[1]), '');
-    out.push('[comments]', 'NANO RaceLogger', 'Session S' + String(s.id || 0).padStart(7, '0') + (sm.car ? ' - ' + sm.car : ''), 'Log rate 25 Hz', '');
+    out.push('[comments]', 'NANO Volta Timer', 'Session S' + String(s.id || 0).padStart(7, '0') + (sm.car ? ' - ' + sm.car : ''), 'Log rate 25 Hz', '');
     const L = s.lap, T = L && L.track;
     if (T) {
       const kx = 111320 * Math.cos(s.lat0 * Math.PI / 180), ky = 110540, P = (x, y) => [s.lat0 + y / ky, s.lon0 + x / kx];
@@ -1015,7 +1015,7 @@ if (typeof module !== 'undefined') module.exports = RL;
       const inRL = /(^|\/)RL\//i.test(f.path || '');
       if (!m.has(n) || inRL) m.set(n, f.file);
     }
-    if (!m.size && !v.length) { toast('No sessions there: choose the RACELOGGER drive or its RL folder, a .zip of a session, or .vbo files'); return; }
+    if (!m.size && !v.length) { toast('No sessions there: choose the VOLTA TIMER drive or its RL folder, a .zip of a session, or .vbo files'); return; }
     if (m.size) { S.files = m; S.sample = sample; cache.clear(); }
     let first = null;
     for (const f of v) {
@@ -1043,7 +1043,7 @@ if (typeof module !== 'undefined') module.exports = RL;
       next();
     });
   }
-  async function openDrive() {                             /* the RACELOGGER drive, or its RL folder: the browser's own folder window */
+  async function openDrive() {                             /* the VOLTA TIMER drive, or its RL folder: the browser's own folder window */
     if (window.showDirectoryPicker) {
       try { const d = await window.showDirectoryPicker({ id: 'racelogger', mode: 'read' }); const out = []; await walkHandle(d, d.name + '/', out, 0); await take(out); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1058,7 +1058,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     const where = mac ? ' in the sidebar, under <b>Locations</b>' : win ? ' under <b>This PC</b>' : '';
     const ok = fsa ? (win ? '<b>Select Folder</b>' : '<b>Select</b>') + '. If the browser then asks to let the page view the files, allow it'
              : (safari || firefox ? '<b>Upload</b>: nothing is uploaded anywhere, it only lets this page read the drive' : 'confirm');
-    $('#pickHint').innerHTML = 'In the window that opens, click <b>RACELOGGER</b>' + where + ', then ' + ok + '.';
+    $('#pickHint').innerHTML = 'In the window that opens, click <b>VOLTA TIMER</b>' + where + ', then ' + ok + '.';
   }
   $('#openFiles').addEventListener('click', () => $('#pickFiles').click());
   $('#openVbo').addEventListener('click', () => $('#pickVbo').click());
@@ -1158,7 +1158,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     }
     return out;
   }
-  const devName = (s) => (s.vbo ? s.vbo.info.source : 'RACELOGGER');
+  const devName = (s) => (s.vbo ? s.vbo.info.source : 'VOLTA TIMER');   /* 26a: the device's name (it was RACELOGGER) */
   /* ---- the charts shown (21y). A view's first charts are always there (speed, the gap, the throttle, the revs). The rest
      (the Gs, the height, the temperatures, how the GPS saw) come under MORE DATA, a row that folds them away (Jorge, 24 Dec: less
      to the point, so they can be put out of sight; open to begin with, "queda mejor así"). Open, SHOW's chips turn any of them
@@ -1513,9 +1513,9 @@ if (typeof module !== 'undefined') module.exports = RL;
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   const baseName = (s) => (s.vbo ? s.vbo.info.stem.replace(/[^\w.-]+/g, '-')
-    : 'RaceLogger_' + (s.sum.kind === 0 ? s.sum.track : KIND[s.sum.kind]).replace(/\s+/g, '-') + '_' + s.sum.date.replace(/\s+/g, '') + '_S' + String(s.id).padStart(7, '0'));
+    : 'VOLTA_' + (s.sum.kind === 0 ? s.sum.track : KIND[s.sum.kind]).replace(/\s+/g, '-') + '_' + s.sum.date.replace(/\s+/g, '') + '_S' + String(s.id).padStart(7, '0'));
   /* SAVE TO SHARE (20l): the session's own files as a .zip, to send to someone, a tester's sessions to NANO, a friend's to the
-     friend; the .zip opens in this viewer as it is. A RaceLogger session: its .SUM, its .LOG and, on a track, the record of that
+     friend; the .zip opens in this viewer as it is (26a: named VOLTA_..., until then RaceLogger_...). A session of the device: its .SUM, its .LOG and, on a track, the record of that
      track with that car (.BST, where the sectors are cut), in an RL folder. Another device's: its .vbo. A finish line moved
      here by hand is not in the files: the one who opens it moves it again */
   function shareRow(V, s) {
