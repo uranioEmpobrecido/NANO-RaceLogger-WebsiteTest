@@ -1,11 +1,11 @@
 {
   "product": "NANO Volta Timer",
   "chip": "ESP32-S3",
-  "version": "27a",
+  "version": "27b",
   "date": "2026-12-27",
   "notes": [
     "The device is called VOLTA TIMER now: its start screen says so, and on a computer its drive is VOLTA TIMER and the viewer on it VOLTA_LOG.html. The first USB DRIVE changes the names and takes the old RaceLogger.html off; your sessions stay.",
-    "STREET has a new last page, CAT: a cat that reacts to your driving, beside speed, G, revs, height, water and oil. Push the knob to give it the whole screen, push again to go back. To hide it: SETTINGS, STREET PAGES.",
+    "STREET has a new last page, CAT: a cat that reacts to your driving, drawn live (in 27a it moved in jerks), beside speed, G, revs, height, water and oil. Push the knob to give it the whole screen, push again to go back. To hide it: SETTINGS, STREET PAGES.",
     "Switched off and plugged in, it shows its battery, top right, while it charges: bright for 25 seconds, then dim. Push the knob to switch it on.",
     "The battery's percent follows a discharge measured on the device, with a dim screen too.",
     "Holding the knob takes half a second (it was 0.7 s).",
@@ -14,7 +14,7 @@
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_27a_bootloader.bin",
+      "path": "Firmware/RaceLogger_27b_bootloader.bin",
       "offset": 0,
       "size": 20880,
       "md5": "9bad6b36466428873c123c9813be740b",
@@ -22,7 +22,7 @@
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_27a_partitions.bin",
+      "path": "Firmware/RaceLogger_27b_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "024c08c8fe1d424cbd9cb2d6f251300a",
@@ -30,11 +30,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_27a_app.bin",
+      "path": "Firmware/RaceLogger_27b_app.bin",
       "offset": 65536,
-      "size": 3639216,
-      "md5": "5f69f8806899c0536ba34993387e384e",
-      "sha256": "0f7753afe64553a9103b5922702d7fefc600e2a6ee52f04e8d2d529659e5458a"
+      "size": 1731792,
+      "md5": "b671bf3f5ff034a21a072a286e57e3b6",
+      "sha256": "7596be6ddb02dfdf3c6ae668f8e95742b76faec38edc4d66eca2d1b20e015e00"
     }
   ],
   "wipe": {
