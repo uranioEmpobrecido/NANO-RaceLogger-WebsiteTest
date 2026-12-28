@@ -234,6 +234,45 @@ tr.ideal td { color: var(--off); border-bottom: 0; }
   .big .v { font-size: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* 28 Dec 2026: COMPARE and LAP TIMES */
+main.solo { grid-template-columns: 1fr; }
+.btn.on { background: var(--ink); color: #000; }
+.cn { display: inline-block; margin-left: 4px; padding: 0 6px; background: var(--acc); color: var(--on-acc); }
+.sug { margin-top: 20px; } .sug .chips { border-bottom: 0; } .chip b { color: var(--acc); font-weight: 700; margin-left: 4px; }
+.nm { width: 118px; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--line2); color: var(--ink); font: 600 15px var(--disp); padding: 3px 2px; }
+.nm.car { width: 132px; font-weight: 500; font-size: 14px; color: var(--dim); }
+.nm.me { width: 130px; font-size: 13px; }
+.nm:focus { outline: 0; border-color: var(--acc); } .nm::placeholder { color: #6a6a72; letter-spacing: .08em; font-size: 12px; }
+.sw { display: inline-block; width: 12px; height: 12px; margin-right: 10px; vertical-align: -1px; }
+table.cmp td.l, table.cmp th:nth-child(2) { text-align: left; }
+table.cmp.corners th:nth-child(2) { text-align: right; }
+table.cmp .dt { font-size: 12px; margin-left: 4px; }
+table.cmp tr.refl td { background: rgba(255, 255, 255, .035); }
+table.cmp tr td.t { font-weight: 700; }
+.corners .sw { width: 9px; height: 9px; margin-right: 6px; vertical-align: 0; }
+.x { background: none; border: 0; color: var(--off); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 8px; } .x:hover { color: var(--loss); }
+.x:focus-visible { outline: 2px solid var(--ink); }
+@media (max-width: 760px) { .tools { flex-wrap: wrap; } .nm { width: 110px; } .nm.car { width: 120px; } }
+table.cmp td.sb { color: var(--ink); font-weight: 700; } table.cmp td { color: var(--dim); } table.cmp td.gain { color: var(--gain); } table.cmp td.loss { color: var(--loss); } table.cmp td.muted { color: var(--off); }
+table.cmp:not(.corners) th, table.cmp:not(.corners) td { padding-left: 7px; padding-right: 7px; } table.cmp td:first-child, table.cmp th:first-child { padding-left: 16px !important; }
+.form { margin-top: 20px; } .form form, .form .done { padding: 16px; } .form .big { text-align: left; font-size: 40px; font-weight: 700; color: var(--acc); line-height: 1; margin-bottom: 16px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 18px; }
+.fields label, .filters label { display: flex; flex-direction: column; gap: 5px; font: 600 11px var(--disp); letter-spacing: .14em; color: var(--off); min-width: 0; }
+.fields input, .fields select, .filters select { width: 100%; background: var(--track); color: var(--ink); border: 1px solid var(--line2); border-radius: 0; font: 500 15px var(--disp); letter-spacing: 0; padding: 9px 10px; min-width: 0; height: 42px; }
+.fields input:focus, .fields select:focus, .filters select:focus { outline: 2px solid var(--acc); outline-offset: -1px; }
+.form fieldset { border: 0; padding: 0; margin: 20px 0 14px; } .form legend { font: 600 11px var(--disp); letter-spacing: .14em; color: var(--off); padding: 0 0 6px; }
+.form fieldset label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 14px; cursor: pointer; } .form fieldset input { accent-color: var(--acc); margin-top: 4px; } .form fieldset b { color: var(--ink); }
+.form .share { display: flex; gap: 10px; margin-top: 14px; } .nm.url { width: min(100%, 520px); margin-right: 12px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 14px; padding: 14px 16px; margin-top: 20px; } .filters label { flex: 1 1 130px; } .filters label:first-child { flex: 2 1 260px; }
+table.board td.l, table.board th.l { text-align: left; } table.board td b { color: var(--ink); } table.board td.t { color: var(--ink); } table.board .act { white-space: nowrap; } table.board .tag { margin: 0 0 0 6px; vertical-align: 1px; } table.board .chip { margin-left: 4px; }
+@media (min-width: 1250px) { .nm.car { width: 170px; } }
+@media (max-width: 760px) {                                    /* a phone: the driver, the time and the gap first; the rest is in the names */
+  table.cmp:not(.corners):not(.board) th:nth-child(2), table.cmp:not(.corners):not(.board) td:nth-child(2), table.cmp:not(.corners):not(.board) th:nth-child(3), table.cmp:not(.corners):not(.board) td:nth-child(3) { display: none; }
+  table.board td:nth-child(3) .dt { display: block; margin-left: 0; } table.board td:nth-child(3) { white-space: normal; min-width: 120px; font-size: 14px; }
+  table.board th:nth-child(6), table.board td:nth-child(6), table.board th:nth-child(7), table.board td:nth-child(7), table.board th:nth-child(8), table.board td:nth-child(8) { display: none; }
+  .panel > h3 { flex-wrap: wrap; } .panel > h3 .hint { margin-left: 0; }
+}
 </style>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style id="nm-bar">
@@ -299,6 +338,8 @@ addEventListener('click', async (e) => {
     <div class="seg" id="units" role="group" aria-label="Units">
       <button type="button" data-u="0">KM/H</button><button type="button" data-u="1">MPH</button>
     </div>
+    <button type="button" class="btn" id="timesBtn" title="The laps people shared, by track and by car" hidden>LAP TIMES</button>
+    <button type="button" class="btn" id="cmpBtn" title="Laps of any sessions, cars and drivers, side by side">COMPARE</button>
     <button type="button" class="btn" id="openVbo" title="Recordings from another device (Dragy, RaceChrono, VBOX…), added to the list">ADD VBO</button>
     <button type="button" class="btn primary" id="open" title="Choose the VOLTA TIMER drive (or its RL folder) to see its sessions">CHOOSE DRIVE</button>
     <input type="file" id="pickDir" webkitdirectory directory multiple hidden>
@@ -323,9 +364,9 @@ addEventListener('click', async (e) => {
       <p class="hint">Or drop its <b>RL</b> folder onto this page · <button type="button" class="link" id="openFiles">open single files instead</button></p>
     </div>
     <div class="nm-samples"><div class="nm-sh">NO VOLTA TIMER AT HAND? OPEN ONE OF OURS</div><div class="nm-sg"><button type="button" class="nm-sb" data-id="9"><span class="tag k0">TRACK</span><b>Cheste</b><span class="nm-d">A friend’s session: 6 laps, best 2:05.317</span></button><button type="button" class="nm-sb" data-id="5"><span class="tag k1">STAGE</span><b>On the road</b><span class="nm-d">8 minutes in a C350, with its engine data</span></button><button type="button" class="nm-sb" data-id="18"><span class="tag k2">DRAG</span><b>A launch</b><span class="nm-d">0–100 km/h in 6.23 s, on to 152 km/h</span></button></div><p class="nm-err" hidden></p></div>
-<p class="note">Your sessions stay on this computer: the page reads the files where they are and sends them nowhere. The one thing it asks the internet for is the photo under the map, from <span id="picfrom">Google or the IGN</span>, who only learn which area you are looking at; NO MAP, on the map, turns it off. If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
+<p class="note">Your sessions stay on this computer: the page reads the files where they are and sends them nowhere. The one thing it asks the internet for is the photo under the map, from <span id="picfrom">Google or the IGN</span>, who only learn which area you are looking at; NO MAP, on the map, turns it off.<span id="lapsnote" hidden> And a lap leaves it only if you share it, with SHARE MY BEST LAP.</span> If the browser asks whether to “upload” the drive or let the page view its files, that only means letting this page read it.</p>
     <p class="note">Recordings from other devices open here too: <b>VBO</b> files, as Dragy, RaceChrono or a VBOX save them (ADD VBO, or drop them on the page). They get the same laps, map and charts, and if the Volta Timer recorded the same laps, the two are set side by side lap by lap.</p>
-    <p class="note">A session someone sent you as a <b>.zip</b> (SAVE TO SHARE, on any session) opens here as it is: drop it on the page, or open single files and choose it.</p>
+    <p class="note">A session someone sent you as a <b>.zip</b> (SAVE TO SHARE, on any session) opens here as it is: drop it on the page, or open single files and choose it. To see your lap beside theirs, press <b>COMPARE</b>.</p>
   </section>
   <aside id="list" class="list" hidden></aside>
   <section id="view" class="view" hidden></section>
@@ -814,6 +855,105 @@ const RL = (() => {
   }
 
   /* ---------------------------------------------------------------- exports */
+  /* ---------------------------------------------------------------- laps of different sessions, cars and drivers side by side
+     (28 Dec 2026). A lap by itself: its fixes from the line to the line, the two ends worked out on the line. Two cars take
+     different lines, so neither the time nor the distance each adds up puts them at the same place: every lap is laid on the
+     path of the one compared with (onPath), and from there on "the same place" means the same metre of that path */
+  function lapAlone(s, lap) {
+    const G = s.log.G, ch = s.ch, t = [], lat = [], lon = [], c = { v: [], gx: [], gy: [], thr: [], rpm: [] };
+    const src = { v: G.spd, gx: ch.gx, gy: ch.gy, thr: ch.thr, rpm: ch.rpm };
+    const put = (tt, a, b, u) => {
+      const mix = (A) => (isNaN(A[a]) ? A[b] : isNaN(A[b]) ? A[a] : A[a] + (A[b] - A[a]) * u);
+      t.push(tt - lap.t0); lat.push(G.lat[a] + (G.lat[b] - G.lat[a]) * u); lon.push(G.lon[a] + (G.lon[b] - G.lon[a]) * u); for (const k in c) c[k].push(mix(src[k]));
+    };
+    const end = (tc) => {                                    /* the place at a crossing: between the two good fixes around it */
+      let b = 0; while (b < s.n && G.t[b] < tc) b++; let a = b - 1; while (a >= 0 && !G.ok[a]) a--; while (b < s.n && !G.ok[b]) b++;
+      if (a < 0 || b >= s.n || G.t[b] - G.t[a] > 3) return; put(tc, a, b, (tc - G.t[a]) / Math.max(1e-6, G.t[b] - G.t[a]));
+    };
+    end(lap.t0);
+    for (let k = lap.i0; k <= lap.i1; k++) if (G.ok[k] && G.t[k] > lap.t0 + 1e-4 && G.t[k] < lap.t1 - 1e-4) put(G.t[k], k, k, 0);
+    end(lap.t1);
+    if (t.length < 20) return null;
+    const some = (a) => a.some((v) => !isNaN(v));
+    const T = s.lap && s.lap.track;
+    return { time: lap.time, t, lat, lon, v: c.v, gx: some(c.gx) ? c.gx : null, gy: some(c.gy) ? c.gy : null, thr: some(c.thr) ? c.thr : null, rpm: some(c.rpm) ? c.rpm : null,
+             track: T ? { name: T.name, full: T.full, latA: T.latA, lonA: T.lonA, latB: T.latB, lonB: T.lonB, heading: T.heading, lengthKm: T.lengthKm, kart: T.kart } : null };
+  }
+  /* to keep or send: whole numbers, each the change from the one before. 1e-7 degrees (1 cm), ms, cm/s, hundredths of G, %, rpm */
+  const UNIT = { t: 1e3, lat: 1e7, lon: 1e7, v: 1e2, gx: 1e2, gy: 1e2, thr: 1, rpm: 1 };
+  function packLap(g) {
+    const o = { v: 1, time: Math.round(g.time * 1e4) / 1e4, track: g.track, d: {} };
+    for (const k in UNIT) {
+      if (!g[k]) continue; const a = []; let last = 0, val = 0;
+      for (const x of g[k]) { if (!isNaN(x)) val = Math.round(x * UNIT[k]); a.push(val - last); last = val; }
+      o.d[k] = a;
+    }
+    return o;
+  }
+  function unpackLap(o) {
+    if (!o || o.v !== 1 || !o.d || !(o.time > 0)) return null;
+    const g = { time: o.time, track: o.track || null };
+    for (const k in UNIT) { g[k] = null; if (!Array.isArray(o.d[k])) continue; let s = 0; g[k] = o.d[k].map((x) => (s += +x || 0) / UNIT[k]); }
+    if (!g.t || !g.lat || !g.lon || !g.v || g.t.length < 20) return null;
+    for (const k in UNIT) if (g[k] && g[k].length !== g.t.length) return null;
+    return g;
+  }
+  /* a lap as the path the others are laid on: metres east and north of its first point, and how far along it each point is */
+  function pathOf(g) {
+    const n = g.t.length, lat0 = g.lat[0], lon0 = g.lon[0], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110540, x = new Float64Array(n), y = new Float64Array(n), s = new Float64Array(n);
+    for (let i = 0; i < n; i++) { x[i] = (g.lon[i] - lon0) * kx; y[i] = (g.lat[i] - lat0) * ky; if (i) s[i] = s[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]); }
+    return { g, n, lat0, lon0, kx, ky, x, y, s, len: s[n - 1] };
+  }
+  /* a lap timed on another line of the same track: begun again where it passes the path's start. The time of the lap is the same */
+  function begunAt(P, g) {
+    const n = g.t.length; let bd = 1e18, m = 0;
+    for (let i = 0; i < n; i++) { const d = ((g.lon[i] - P.lon0) * P.kx) ** 2 + ((g.lat[i] - P.lat0) * P.ky) ** 2; if (d < bd) { bd = d; m = i; } }
+    if (Math.hypot((g.lon[0] - P.lon0) * P.kx, (g.lat[0] - P.lat0) * P.ky) < 40 || m < 2 || m > n - 3) return g;
+    const o = { time: g.time, track: g.track, moved: true }, t0 = g.t[m];
+    for (const k in UNIT) o[k] = g[k] ? g[k].slice(m).concat(g[k].slice(1, m + 1)) : null;
+    o.t = g.t.slice(m).map((v) => v - t0).concat(g.t.slice(1, m + 1).map((v) => v + g.time - t0));
+    return o;
+  }
+  /* a lap laid on a path: for each of its points, the metre of the path beside it, looked for only a little ahead of the last one,
+     so that two straights side by side are not taken for each other. off: how far from the path it runs, the middle value, m */
+  function onPath(P, g0) {
+    const g = begunAt(P, g0), n = g.t.length, S = new Float64Array(n), off = []; let j = 0, sp = 0, px = 0, py = 0;
+    for (let i = 0; i < n; i++) {
+      const x = (g.lon[i] - P.lon0) * P.kx, y = (g.lat[i] - P.lat0) * P.ky, step = i ? Math.hypot(x - px, y - py) : 0; px = x; py = y;
+      while (j > 0 && P.s[j] > sp - 12) j--;
+      let bd = 1e18, bs = sp, bj = j;
+      for (let k = j; k < P.n - 1 && P.s[k] <= sp + 3 * step + 25; k++) {
+        const ux = P.x[k + 1] - P.x[k], uy = P.y[k + 1] - P.y[k], q = ux * ux + uy * uy, u = q > 0 ? Math.max(0, Math.min(1, ((x - P.x[k]) * ux + (y - P.y[k]) * uy) / q)) : 0;
+        const d = (x - P.x[k] - u * ux) ** 2 + (y - P.y[k] - u * uy) ** 2; if (d < bd) { bd = d; bs = P.s[k] + u * (P.s[k + 1] - P.s[k]); bj = k; }
+      }
+      j = bj; S[i] = sp = Math.max(sp, bs); off.push(Math.sqrt(bd));
+    }
+    const mid = off.slice().sort((a, b) => a - b)[n >> 1], reach = S[n - 1] / P.len;
+    if (P.len - S[n - 1] < 60) S[n - 1] = P.len;              /* both end on the line */
+    return { g, s: S, off: mid, ok: mid < 20 && reach > 0.97 };
+  }
+  function atMetre(L, arr, m) {                              /* what a laid lap had at a metre of the path */
+    const S = L.s; let lo = 0, hi = S.length - 1;
+    if (m <= S[0]) return arr[0]; if (m >= S[hi]) return arr[hi];
+    while (hi - lo > 1) { const q = (lo + hi) >> 1; if (S[q] <= m) lo = q; else hi = q; }
+    return arr[lo] + (arr[hi] - arr[lo]) * (S[hi] > S[lo] ? (m - S[lo]) / (S[hi] - S[lo]) : 0);
+  }
+  /* the corners of a path, by the speed of the lap that drew it: where it slowed down and picked up again by over 6 km/h (4 on a
+     kart track) or 8 %. Each from the top speed before it to the top speed after it, so that together they are the whole lap */
+  function corners(P) {
+    const n = P.n, v = P.g.v, W = 3, f = new Float64Array(n); for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let k = Math.max(0, i - W); k <= Math.min(n - 1, i + W); k++) { a += v[k]; c++; } f[i] = a / c; }
+    const need = (top) => Math.max(P.len < 1800 ? 1.1 : 1.7, top * 0.08), out = [];
+    let hiI = 0, loI = 0, down = false;
+    for (let i = 1; i < n; i++) {
+      if (!down) { if (f[i] > f[hiI]) hiI = i; else if (f[hiI] - f[i] > need(f[hiI])) { down = true; loI = i; } }
+      else { if (f[i] < f[loI]) loI = i; else if (f[i] - f[loI] > need(f[loI])) { out.push({ a: P.s[hiI], m: P.s[loI] }); down = false; hiI = i; } }
+    }
+    if (down) out.push({ a: P.s[hiI], m: P.s[loI] });
+    out.forEach((c, i) => { c.n = i + 1; c.b = i + 1 < out.length ? out[i + 1].a : P.len; }); if (out.length) out[0].a = 0;
+    return out;
+  }
+  function slowest(L, c) { let v = Infinity; const w0 = Math.max(c.a, c.m - 60), w1 = Math.min(c.b, c.m + 60); for (let i = 0; i < L.s.length; i++) if (L.s[i] >= w0 && L.s[i] <= w1 && L.g.v[i] < v) v = L.g.v[i]; return v; }
+
   const fx = (v, n) => (isNaN(v) ? '' : v.toFixed(n));
   function rangeOf(s, lapN) { if (lapN && s.lap) { const l = s.lap.laps.find((q) => q.n === lapN); if (l) return [l.i0, l.i1]; } return [0, s.n - 1]; }
   function toCSV(s, lapN) {
@@ -944,7 +1084,8 @@ const RL = (() => {
     }
     return out;
   }
-  return { init, readSum, readLog, readBst, readVBO, pairLaps, bstName, tracks, laps, session, delta, dragRuns, toCSV, toGPX, toVBO, onFixes, zip, unzip };
+  return { init, readSum, readLog, readBst, readVBO, pairLaps, bstName, tracks, laps, session, delta, dragRuns, toCSV, toGPX, toVBO, onFixes, zip, unzip,
+           lapAlone, packLap, unpackLap, pathOf, onPath, atMetre, corners, slowest };
 })();
 if (typeof module !== 'undefined') module.exports = RL;
 </script>
@@ -987,7 +1128,7 @@ if (typeof module !== 'undefined') module.exports = RL;
   const day = (m) => (m.utc ? when(m).split(' · ')[0] : m.date), hour = (m) => (m.utc ? when(m).split(' · ')[1] + ' · ' : '');
 
   /* ---------------------------------------------------------------- state */
-  const S = { files: new Map(), vbos: new Map(), sessions: [], cur: null, a: null, b: null,
+  const S = { groups: [], vbos: new Map(), sessions: [], cur: null, a: null, b: null, page: 'welcome',   /* groups: { key, files, driver }: the drive, and each .zip someone sent (28 Dec), whose files are named alike */
               lines: new Map(), placing: false };          /* lines: a session's finish line moved by hand on the map (by its id); placing: MOVE THE LINE is on */
   let toastT = 0;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
@@ -995,35 +1136,50 @@ if (typeof module !== 'undefined') module.exports = RL;
   /* ---------------------------------------------------------------- opening the drive: a folder (the drive, or its RL), or files */
   const OURS = /^(S\d{7}\.(LOG|SUM)|T[0-9A-F]{7}\.BST)$/i, VBO = /\.vbo$/i, ZIP = /\.zip$/i;   /* the device's files; another device's recordings; a .zip of either (20l) */
   const wanted = (name) => OURS.test(name) || VBO.test(name) || ZIP.test(name);
-  async function unzipped(files) {                         /* a .zip's files in its place: a session sent with SAVE TO SHARE, or any .zip of them */
-    const out = [];
-    for (const f of files) {
-      if (!ZIP.test(f.name)) { out.push(f); continue; }
-      const z = await RL.unzip(new Uint8Array(await f.file.arrayBuffer()));
-      if (!z) { toast('Not a .zip this page can open: ' + f.name); continue; }
-      for (const e of z) if (OURS.test(e.name) || VBO.test(e.name)) out.push({ name: e.name, path: e.path, file: new File([e.data], e.name, { lastModified: e.time.getTime() }) });
+  const INFO = 'VOLTA_INFO.json';                          /* in a .zip from SAVE TO SHARE (28 Dec): who drove */
+  async function unzipped(f) {                             /* a .zip's files: a session sent with SAVE TO SHARE, or any .zip of them; null = not one */
+    const z = await RL.unzip(new Uint8Array(await f.file.arrayBuffer())), out = [];
+    if (!z) { toast('Not a .zip this page can open: ' + f.name); return null; }
+    for (const e of z) {
+      if (e.name === INFO) { try { out.driver = String(JSON.parse(new TextDecoder().decode(e.data)).driver || '').slice(0, 24); } catch (er) { /* none */ } }
+      else if (OURS.test(e.name) || VBO.test(e.name)) out.push({ name: e.name, path: e.path, file: new File([e.data], e.name, { lastModified: e.time.getTime() }) });
     }
     return out;
   }
-  async function take(files) {                             /* files: [{name, path, file, sample?}]. The drive's files replace the ones open; VBOs add */
-    const m = new Map(), v = [], bad = [], sample = files.some((f) => f.sample);   /* sample: the website's own recordings (make_site.py) */
-    files = await unzipped(files);
-    for (const f of files) {
-      const n = f.name.toUpperCase();
-      if (VBO.test(n)) { v.push(f); continue; }
-      if (!OURS.test(n)) continue;
-      const inRL = /(^|\/)RL\//i.test(f.path || '');
-      if (!m.has(n) || inRL) m.set(n, f.file);
-    }
-    if (!m.size && !v.length) { toast('No sessions there: choose the VOLTA TIMER drive or its RL folder, a .zip of a session, or .vbo files'); return; }
-    if (m.size) { S.files = m; S.sample = sample; cache.clear(); }
-    let first = null;
+  /* files: [{name, path, file, sample?}]. A drive's files replace the drive that was open; a .zip and a VBO add to what is open.
+     sample: the website's own recordings (make_site.py): they replace everything */
+  async function take(files) {
+    const v = [], bad = [], sample = files.some((f) => f.sample), was = S.page; let some = false, firstNew = null;
+    const group = (list, key, driver) => {
+      const m = new Map();
+      for (const f of list) {
+        const n = f.name.toUpperCase();
+        if (VBO.test(n)) { v.push(f); continue; }
+        if (!OURS.test(n)) continue;
+        if (!m.has(n) || /(^|\/)RL\//i.test(f.path || '')) m.set(n, f.file);
+      }
+      if (!m.size) return;
+      if (sample) S.groups = [];
+      const g = { key, files: m, driver: driver || '' }, i = S.groups.findIndex((q) => q.key === key);
+      if (i >= 0) S.groups[i] = g; else if (key === '') S.groups.unshift(g); else S.groups.push(g);
+      S.sample = sample; some = true; if (firstNew === null) firstNew = key;
+    };
+    group(files.filter((f) => !ZIP.test(f.name)), '', '');
+    for (const f of files) if (ZIP.test(f.name)) { const z = await unzipped(f); if (z) group(z, sample ? '' : f.name + '|' + f.file.size + '|' + (z.driver || ''), z.driver); }   /* five devices can give five .zip of one name */
+    if (!some && !v.length) { toast('No sessions there: choose the VOLTA TIMER drive or its RL folder, a .zip of a session, or .vbo files'); return; }
+    if (some) cache.clear();
+    let first = null; const vb = [];
     for (const f of v) {
       let r = null; try { r = RL.readVBO(await f.file.text(), f.name); } catch (e) { r = null; }
-      if (r) { r.file = f.file; S.vbos.set(f.name, r); cache.delete('V:' + f.name); first = first || 'V:' + f.name; } else bad.push(f.name);
+      if (r) { r.file = f.file; S.vbos.set(f.name, r); cache.delete('V:' + f.name); vb.push('V:' + f.name); first = first || 'V:' + f.name; } else bad.push(f.name);
     }
     if (bad.length) toast('Not a recording this page can read: ' + bad.join(', '));
-    await loadList(m.size ? null : first);
+    if (was === 'compare') {                               /* files opened from COMPARE go straight into its list */
+      const before = new Set(S.sessions.map((x) => x.id)); await loadList(null, true); let n = 0;
+      for (const x of S.sessions) if (x.sum.kind === 0 && (vb.includes(x.id) || (!before.has(x.id) && x.group))) if (await cmpAdd(x, null)) n++;
+      viewCompare(); if (n) toast(n === 1 ? 'Added to the list: its best lap' : 'Added to the list: the best lap of ' + n + ' sessions'); return;
+    }
+    await loadList(some ? (firstNew ? firstNew + ':' : null) : first);
   }
   async function walkHandle(dir, path, out, depth) {
     for await (const [name, hd] of dir.entries()) {
@@ -1079,21 +1235,21 @@ if (typeof module !== 'undefined') module.exports = RL;
   });
 
   /* ---------------------------------------------------------------- the list */
-  async function loadList(openId) {
+  async function loadList(openId, stay) {
     const list = [];
-    for (const [name, file] of S.files) {
+    for (const g of S.groups) for (const [name, file] of g.files) {
       if (!name.endsWith('.SUM')) continue;
       const sum = RL.readSum(await file.arrayBuffer()); if (!sum) continue;
-      const id = +name.slice(1, 8);
-      list.push({ id, sum, log: S.files.get(name.replace('.SUM', '.LOG')) || null });
+      const num = +name.slice(1, 8);                       /* a .zip's sessions have the .zip's name before their number */
+      list.push({ id: g.key ? g.key + ':' + num : num, num, group: g.key, driver: g.driver, files: g.files, sum, log: g.files.get(name.replace('.SUM', '.LOG')) || null });
     }
     for (const [name, r] of S.vbos) list.push({ id: 'V:' + name, sum: r.sum, vbo: r });
     /* newest first: by the time of day where it is known (the device's from 16g, a VBO's), else by the device's numbers */
     list.sort((p, q) => (q.sum.utc || 0) - (p.sum.utc || 0) || (typeof q.id === 'number' && typeof p.id === 'number' ? q.id - p.id : 0));
-    S.sessions = list;
-    $('#welcome').hidden = true; $('#list').hidden = false; $('#view').hidden = false;
-    renderList();
-    const go = list.find((x) => x.id === openId) || list[0];
+    S.sessions = list; if (S.cur) S.cur = list.find((x) => x.id === S.cur.id) || null;
+    if (stay) { renderList(); return; }
+    page('session');
+    const go = list.find((x) => x.id === openId || (typeof openId === 'string' && openId.endsWith(':') && String(x.id).startsWith(openId))) || list[0];
     if (go) open(go); else $('#view').innerHTML = '<div class="empty">No saved sessions on this drive yet.</div>';
   }
   function keyFig(s) {
@@ -1112,11 +1268,11 @@ if (typeof module !== 'undefined') module.exports = RL;
     const L = $('#list'); L.innerHTML = '';
     L.append(h('h2', '', '<span>SESSIONS</span><span>' + S.sessions.length + '</span>'));
     for (const s of S.sessions) {
-      const b = h('button', 'item' + (S.cur && S.cur.id === s.id ? ' on' : ''));
+      const b = h('button', 'item' + (S.page === 'session' && S.cur && S.cur.id === s.id ? ' on' : ''));
       const fig = (s.sum.kind === 2 && s.sum.acc[1] > 0 ? '<span class="muted" style="font-size:11px;font-weight:500">0-100 </span>' : '') + keyFig(s);
       const tag = s.vbo ? '<span class="tag k3">' + esc(s.vbo.info.source) + '</span>' : '<span class="tag k' + s.sum.kind + '">' + KIND[s.sum.kind] + '</span>';
       b.innerHTML = '<div class="r1"><span class="name">' + tag + esc(s.sum.kind === 0 ? s.sum.track : day(s.sum) || s.vbo.info.stem) + '</span><span class="fig num">' + fig + '</span></div>'
-                  + '<div class="r2"><span>' + keySub(s) + '</span><span class="num">' + (s.vbo ? 'VBO' : 'S' + String(s.id).padStart(3, '0')) + '</span></div>';
+                  + '<div class="r2"><span>' + keySub(s) + '</span><span class="num">' + (s.vbo ? 'VBO' : (s.driver ? esc(s.driver) : 'S' + String(s.num).padStart(3, '0'))) + '</span></div>';
       if (s.vbo) b.title = s.vbo.info.file;
       b.addEventListener('click', () => open(s));
       L.append(b);
@@ -1133,9 +1289,9 @@ if (typeof module !== 'undefined') module.exports = RL;
     else if (s.log) {
       const log = RL.readLog(await s.log.arrayBuffer());
       if (log) {
-        let bst = null; const bf = S.files.get(RL.bstName(s.sum.track, s.sum.carUid));
+        let bst = null; const bf = s.files.get(RL.bstName(s.sum.track, s.sum.carUid));
         if (bf) bst = RL.readBst(await bf.arrayBuffer());
-        data = RL.session(log, s.sum, bst, line); data.id = s.id;
+        data = RL.session(log, s.sum, bst, line); data.id = s.num;
       }
     }
     if (data) cache.set(s.id, data);
@@ -1214,10 +1370,10 @@ if (typeof module !== 'undefined') module.exports = RL;
   }
   async function open(s, keep) {
     if (S.cur !== s) S.placing = false;                    /* MOVE THE LINE is for the session it was turned on in */
-    S.cur = s; renderList();
+    S.cur = s; page('session');
     const V = $('#view'); if (!keep) V.innerHTML = '<div class="empty">Reading…</div>';
     const data = await dataOf(s), twins = s.sum.kind === 0 ? await twinsOf(s, data) : [];
-    if (S.cur !== s) return;
+    if (S.cur !== s || S.page !== 'session') return;
     V.innerHTML = '';
     if (s.sum.kind === 0) viewTrack(V, s, data, twins);
     else if (s.sum.kind === 1) viewStage(V, s, data);
@@ -1363,7 +1519,7 @@ if (typeof module !== 'undefined') module.exports = RL;
 
   /* the same laps, timed by each device: side by side, and how far apart */
   function comparePanel(V, s, d, tw, A) {
-    const p = tw.p, other = devName(tw.s), me = devName(s) === other ? 'THIS FILE' : devName(s), name = tw.s.vbo ? tw.s.vbo.info.file : 'S' + String(tw.s.id).padStart(7, '0');
+    const p = tw.p, other = devName(tw.s), me = devName(s) === other ? 'THIS FILE' : devName(s), name = tw.s.vbo ? tw.s.vbo.info.file : 'S' + String(tw.s.num).padStart(7, '0');
     const cp = h('div', 'panel'); cp.style.marginTop = '22px'; V.append(cp);
     cp.append(h('h3', '', '<span>AGAINST <span style="color:var(--c)">' + esc(other) + '</span> <span class="muted" style="font-weight:400">' + esc(name) + '</span></span>'
       + '<span class="hint">the same laps, timed by each device · click a lap to make it A</span>'));
@@ -1513,17 +1669,24 @@ if (typeof module !== 'undefined') module.exports = RL;
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   const baseName = (s) => (s.vbo ? s.vbo.info.stem.replace(/[^\w.-]+/g, '-')
-    : 'VOLTA_' + (s.sum.kind === 0 ? s.sum.track : KIND[s.sum.kind]).replace(/\s+/g, '-') + '_' + s.sum.date.replace(/\s+/g, '') + '_S' + String(s.id).padStart(7, '0'));
+    : 'VOLTA_' + (s.sum.kind === 0 ? s.sum.track : KIND[s.sum.kind]).replace(/\s+/g, '-') + '_' + s.sum.date.replace(/\s+/g, '') + '_S' + String(s.num).padStart(7, '0') + (s.driver || myName() ? '_' + (s.driver || myName()).normalize('NFD').replace(/[^\w]+/g, '') : ''));
   /* SAVE TO SHARE (20l): the session's own files as a .zip, to send to someone, a tester's sessions to NANO, a friend's to the
      friend; the .zip opens in this viewer as it is (26a: named VOLTA_..., until then RaceLogger_...). A session of the device: its .SUM, its .LOG and, on a track, the record of that
      track with that car (.BST, where the sectors are cut), in an RL folder. Another device's: its .vbo. A finish line moved
      here by hand is not in the files: the one who opens it moves it again */
   function shareRow(V, s) {
     const left = V.querySelector('.head > div'); if (!left) return;
-    const row = h('div', 'share'), b = h('button', 'btn small primary', 'SAVE TO SHARE'); b.type = 'button';
-    b.title = 'Saves a .zip with this session\'s own files. Send it: it opens in this viewer on any computer.';
+    const row = h('div', 'share'), b = h('button', 'btn small', 'SAVE TO SHARE'); b.type = 'button';
+    b.title = 'Saves a .zip with this session\'s own files. Send it: it opens in this viewer on any computer, and in COMPARE.';
     b.addEventListener('click', () => shareSession(s, b));
-    row.append(b, h('span', 'hint', 'a .zip of this session to send: it opens in this viewer on any computer'));
+    if (s.sum.kind === 0 && S.a && S.lastId === s.id) {      /* 28 Dec: a lap beside anyone's, and shared */
+      const c = h('button', 'btn small primary', 'COMPARE LAP ' + S.a.n); c.type = 'button'; c.title = 'Lap A beside a friend\'s, another car\'s, or your own of another day';
+      c.addEventListener('click', () => compareWith(s, S.a)); row.append(c);
+      if (ONLINE() && !s.driver) { const q = h('button', 'btn small', 'SHARE MY BEST LAP'); q.type = 'button'; q.title = 'Puts your best lap in LAP TIMES'; q.addEventListener('click', () => shareForm(V, s)); row.append(q); }
+    }
+    const me = h('input', 'nm me'); me.maxLength = 24; me.placeholder = 'YOUR NAME'; me.value = s.driver || myName(); me.setAttribute('aria-label', 'Who drove'); me.title = 'Goes in the .zip, so that whoever opens it sees who drove';
+    me.addEventListener('change', () => { if (s.driver) { s.driver = me.value.trim(); const g = S.groups.find((q) => q.key === s.group); if (g) g.driver = s.driver; } else keep('rl.me', JSON.stringify(me.value.trim())); });
+    row.append(b, me, h('span', 'hint', 'a .zip of this session to send: it opens in this viewer on any computer'));
     left.append(row);
   }
   async function shareSession(s, b) {
@@ -1533,11 +1696,12 @@ if (typeof module !== 'undefined') module.exports = RL;
       const add = async (name, f) => { if (f) files.push({ name, data: new Uint8Array(await f.arrayBuffer()), time: f.lastModified ? new Date(f.lastModified) : null }); };
       if (s.vbo) await add(s.vbo.file ? s.vbo.file.name : s.vbo.info.file, s.vbo.file);
       else {
-        const stem = 'S' + String(s.id).padStart(7, '0');
-        await add('RL/' + stem + '.SUM', S.files.get(stem + '.SUM'));
-        await add('RL/' + stem + '.LOG', S.files.get(stem + '.LOG'));
-        if (s.sum.kind === 0) { const bn = RL.bstName(s.sum.track, s.sum.carUid); await add('RL/' + bn, S.files.get(bn)); }
+        const stem = 'S' + String(s.num).padStart(7, '0');
+        await add('RL/' + stem + '.SUM', s.files.get(stem + '.SUM'));
+        await add('RL/' + stem + '.LOG', s.files.get(stem + '.LOG'));
+        if (s.sum.kind === 0) { const bn = RL.bstName(s.sum.track, s.sum.carUid); await add('RL/' + bn, s.files.get(bn)); }
       }
+      const who = s.driver || myName(); if (files.length && who) files.push({ name: 'RL/' + INFO, data: new TextEncoder().encode(JSON.stringify({ driver: who })), time: null });
       if (!files.length) { toast('This session\'s files are not open here any more: choose the drive again'); return; }
       const name = baseName(s) + '.zip';
       save(name, await RL.zip(files), 'application/zip');
@@ -1891,20 +2055,22 @@ if (typeof module !== 'undefined') module.exports = RL;
       const d = this.d, l = [['speed', 'SPEED', 'The path coloured by speed']];
       if (d.hasImu) l.push(['g', 'G', 'Braking in coral, accelerating in mint']);
       if (d.hasCar) l.push(['thr', 'THROTTLE', 'How far the throttle was open']);
+      if (this.o.cmp) { const l2 = [['laps', 'LAPS', 'Each lap in its colour']]; if (this.o.cmp.rate) l2.push(['gap', 'GAP', 'Where ' + this.o.cmp.name + ' gains on ' + this.o.cmp.rival + ' (mint) and where it loses (coral)']); return l2.concat(l); }
       if (this.o.b && !this.o.whole) l.push(['gap', 'GAP', 'Where lap A gains on lap B (mint) and where it loses (coral)']);
       return l;
     }
-    by() { return !this.dr && this.byList().some(([k]) => k === MAPBY) ? MAPBY : 'speed'; }
+    by() { if (this.o.cmp) return this.byList().some(([k]) => k === CMP.mapby) ? CMP.mapby : 'laps'; return !this.dr && this.byList().some(([k]) => k === MAPBY) ? MAPBY : 'speed'; }
     byControls() {
       this.byEl.innerHTML = ''; const l = this.byList(); if (this.dr || l.length < 2) return;
       const seg = h('div', 'seg'), m = this.by(); this.byEl.append(seg);
       for (const [k, label, tip] of l) {
         const b = h('button', k === m ? 'on' : '', label); b.type = 'button'; b.title = tip;
-        b.addEventListener('click', () => { MAPBY = k; try { localStorage.setItem('rl.mapby', k); } catch (e) { /* fine */ } this.byControls(); this.draw(); });
+        b.addEventListener('click', () => { if (this.o.cmp) { CMP.mapby = k; this.byControls(); this.draw(); return; } MAPBY = k; try { localStorage.setItem('rl.mapby', k); } catch (e) { /* fine */ } this.byControls(); this.draw(); });
         seg.append(b);
       }
     }
     gapRate() {                                              /* seconds lap A gains on B in each metre, over the 80 m around each fix of A */
+      if (this.o.cmp) return this.o.cmp.rate;
       if (this.rate) return this.rate;
       const d = this.d, a = this.o.a, q = RL.delta(d, a, this.o.b), n = a.i1 - a.i0 + 1, v = new Float32Array(n), W = 40, last = q.d.length - 1;
       const at = (x) => {
@@ -1918,6 +2084,7 @@ if (typeof module !== 'undefined') module.exports = RL;
     }
     colorAt(k, by) {
       const d = this.d;
+      if (by === 'laps') return this.o.cmp.col;
       if (by === 'g') { const v = d.ch.gx[k]; return twoWay(v < 0 ? v / this.gbrk : v / this.gacc); }
       if (by === 'thr') return isNaN(d.ch.thr[k]) ? mix(LOWC, LOWC, 0) : mix(LOWC, GAINC, d.ch.thr[k] / 100);
       if (by === 'gap') { const r = this.gapRate(); return twoWay(r.v[k - this.o.a.i0] / r.max); }
@@ -2063,6 +2230,12 @@ if (typeof module !== 'undefined') module.exports = RL;
         }
         g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
       }
+      if (o.cmp) for (const q of o.cmp.others) {             /* COMPARE: the others' laps, each in its colour */
+        const line = () => { g.beginPath(); q.x.forEach((x, i) => { const [px, py] = this.toS(x, q.y[i]); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); };
+        g.globalAlpha = this.by() === 'laps' ? 1 : 0.35;
+        if (pic) { g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 5; line(); g.stroke(); }
+        g.strokeStyle = q.col; g.lineWidth = 2.2; line(); g.stroke(); g.globalAlpha = 1;
+      }
       /* lap B */
       if (o.b) {                                             /* as thick as A, on the same dark edge over a picture (21a); under A where they meet */
         const pathB = () => { g.beginPath(); let pen = false; for (let k = o.b.i0; k <= o.b.i1; k++) { if (!d.log.G.ok[k]) { pen = false; continue; } const [px, py] = this.toS(d.x[k], d.y[k]); if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; } } };
@@ -2076,7 +2249,7 @@ if (typeof module !== 'undefined') module.exports = RL;
         for (let i = 0; i < this.idx.length; i++) { const k = this.idx[i], [px, py] = this.toS(d.x[k], d.y[k]); if (i && k - this.idx[i - 1] <= 3) g.lineTo(px, py); else g.moveTo(px, py); }
         g.stroke();
       }
-      g.lineWidth = 3.4; const by = this.by();
+      g.lineWidth = o.cmp ? 2.6 : 3.4; const by = this.by();
       for (let i = 1; i < this.idx.length; i++) {
         const k0 = this.idx[i - 1], k = this.idx[i]; if (k - k0 > 3) continue;
         const [ax, ay] = this.toS(d.x[k0], d.y[k0]), [bx, by2] = this.toS(d.x[k], d.y[k]);
@@ -2099,20 +2272,31 @@ if (typeof module !== 'undefined') module.exports = RL;
         });
         g.shadowBlur = 0;
       }
+      if (o.cmp) for (const [n, k] of o.cmp.corners) {       /* the corners' numbers, beside the path */
+        const k2 = Math.min(d.n - 1, k + 3), k1 = Math.max(0, k - 3), dx = d.x[k2] - d.x[k1], dy = d.y[k2] - d.y[k1], q = Math.hypot(dx, dy) || 1, [px, py] = this.toS(d.x[k], d.y[k]);
+        const sx = px + 17 * dy / q, sy = py + 17 * dx / q;
+        g.fillStyle = 'rgba(11,11,12,.8)'; g.beginPath(); g.arc(sx, sy, 9, 0, 7); g.fill(); g.fillStyle = C.ink; g.font = '700 10.5px ' + C.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), sx, sy + 0.5); g.textBaseline = 'alphabetic';
+      }
       /* the cursor */
       const cx = this.grp.cursor;
       if (cx !== null) {
+        if (o.cmp) for (const q of o.cmp.others) { let i = 0; while (i < q.s.length - 1 && q.s[i + 1] <= cx) i++; const [px, py] = this.toS(q.x[i], q.y[i]); g.fillStyle = q.col; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 5.5, 0, 7); g.fill(); g.stroke(); }
         const dot = (lap, sc, c) => {
           const key = o.whole ? d.dist : d.lapDist, a = o.whole ? 0 : lap.i0, b = o.whole ? d.n - 1 : lap.i1, want = cx / sc;
           let k = a; while (k < b && key[k + 1] <= want) k++;
           const [px, py] = this.toS(d.x[k], d.y[k]); g.fillStyle = c; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.stroke();
         };
         if (o.b) dot(o.b, o.scale, C.b);
-        dot(o.a, 1, C.acc);
+        dot(o.a, 1, o.cmp ? o.cmp.col : C.acc);
+      }
+      if (by === 'laps') {
+        const sw = (c, t) => '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:4px;border-radius:2px;background:' + c + '"></i>' + esc(t) + '</span>';
+        this.lg.innerHTML = sw(o.cmp.col, o.cmp.name) + o.cmp.others.map((q) => sw(q.col, q.name)).join(''); return;
       }
       const cvs = '<canvas class="ramp" width="120" height="6"></canvas>';
       this.lg.innerHTML = by === 'g' ? '<span>BRAKING ' + this.gbrk.toFixed(1) + ' G</span>' + cvs + '<span>ACCELERATING ' + this.gacc.toFixed(1) + ' G</span>'
         : by === 'thr' ? '<span>THROTTLE 0</span>' + cvs + '<span>100 %</span>'
+        : by === 'gap' && o.cmp ? '<span>' + esc(o.cmp.name) + ' LOSES</span>' + cvs + '<span>GAINS · AGAINST ' + esc(o.cmp.rival) + '</span>'
         : by === 'gap' ? '<span>LAP ' + o.a.n + ' LOSES</span>' + cvs + '<span>GAINS · AGAINST LAP ' + o.b.n + '</span>'
         : '<span>' + fmtSpd(this.vlo) + '</span>' + cvs + '<span>' + fmtSpd(this.vhi) + ' ' + spdU() + '</span>';
       const rg = this.lg.querySelector('canvas').getContext('2d');
@@ -2120,16 +2304,320 @@ if (typeof module !== 'undefined') module.exports = RL;
     }
   }
 
+  /* ================================================================ COMPARE: laps of any sessions, cars and drivers (28 Dec 2026)
+     A list of up to eight laps that stays while other drives and files are opened, and between visits on this computer (rl.cmp).
+     Every lap is laid on the path of the one compared with (data.js onPath). Part of ui.js: build.py puts it inside it */
+  const CMPN = 8, CC = [C.acc, C.b, C.gain, '#ffe14a', C.c, '#ff9a3c', '#ff7fc8', '#e6e6ea'];
+  const CMP = { list: [], ref: 0, mapby: 'laps' };           /* list: { id, who, car, when, lap, g, sid, col } */
+  const keep = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const kept = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } };
+  const myName = () => kept('rl.me', '') || '';
+  function cmpSave() {
+    keep('rl.cmp', { ref: CMP.ref, list: CMP.list.map((e) => ({ id: e.id, who: e.who, car: e.car, when: e.when, lap: e.lap, col: e.col, web: e.web || 0, p: RL.packLap(e.g) })) });
+    const b = $('#cmpBtn'); if (b) { b.innerHTML = 'COMPARE' + (CMP.list.length ? ' <span class="cn">' + CMP.list.length + '</span>' : ''); b.classList.toggle('on', S.page === 'compare'); }
+  }
+  function cmpLoad() {
+    const o = kept('rl.cmp', null); if (!o || !Array.isArray(o.list)) return;
+    for (const e of o.list.slice(0, CMPN)) { const g = RL.unpackLap(e.p); if (g) CMP.list.push({ id: String(e.id), who: String(e.who || ''), car: String(e.car || ''), when: String(e.when || ''), lap: +e.lap || 0, col: +e.col || 0, web: e.web, g }); }
+    CMP.ref = Math.min(Math.max(0, +o.ref || 0), Math.max(0, CMP.list.length - 1));
+  }
+  /* a page of its own: the view alone, or beside the sessions if there are any */
+  function page(name) {
+    S.page = name; $('#welcome').hidden = name !== 'welcome'; $('#list').hidden = !S.sessions.length || name === 'welcome'; $('#view').hidden = name === 'welcome';
+    $('#app').classList.toggle('solo', !S.sessions.length);
+    const t = $('#timesBtn'); if (t) t.classList.toggle('on', name === 'times');
+    if (S.sessions.length) renderList(); cmpSave();
+  }
+  function goBack() { if (S.cur) open(S.cur); else if (S.sessions.length) open(S.sessions[0]); else page('welcome'); }
+
+  /* ---- a session's lap for the list. The laps compared have to be timed on one line: when the session's is another (moved by hand,
+     found by driving, a track put by hand), its whole recording is timed again on the line of the lap compared with */
+  const sameLine = (a, b) => a && b && Math.hypot((a.latA + a.latB - b.latA - b.latB) / 2 * 110540, (a.lonA + a.lonB - b.lonA - b.lonB) / 2 * 111320 * Math.cos(a.latA * Math.PI / 180)) < 4;
+  let TABLE = null; const table = () => TABLE || (TABLE = RL.tracks());
+  function onLine(s, d, T) {                                 /* the session timed on the line T, or null */
+    const known = table().find((t) => t.name === T.name && sameLine(t, T));
+    const sum = Object.assign({}, s.sum, { lineKind: 0 }); if (known) sum.track = known.name;
+    const line = known ? null : { lat: (T.latA + T.latB) / 2, lon: (T.lonA + T.lonB) / 2, hdg: T.heading, kmh: 60, kart: T.kart };
+    const q = RL.session(d.log, sum, null, line); return q.lap && q.lap.laps.length ? q : null;
+  }
+  const bestOf = (d) => (d && d.lap && d.lap.laps.length ? d.lap.laps.reduce((a, b) => (b.time < a.time ? b : a)) : null);
+  const whoOf = (s) => s.driver || (s.vbo ? s.vbo.info.stem.slice(0, 24) : myName()) || '';   /* a .vbo says nothing of who drove: its file's name */
+  async function cmpAdd(s, lap) {                            /* lap: one of the session's as it is timed there; without it, its best */
+    if (CMP.list.length >= CMPN) { toast('Eight laps at most: take one off first'); return false; }
+    let d = await dataOf(s); if (!d || !d.lap || !d.lap.laps.length) { toast('That session has no whole lap to compare'); return false; }
+    const R = CMP.list.length ? CMP.list[CMP.ref].g.track : null;
+    if (R && !sameLine(d.lap.track, R)) { const q = onLine(s, d, R); if (q) { d = q; lap = lap ? q.lap.laps.find((l) => Math.abs(l.t0 - lap.t0) < l.time / 2) || null : null; } }
+    const L = lap || bestOf(d), g = L && RL.lapAlone(d, L); if (!g) { toast('That lap can not be compared: its recording has holes'); return false; }
+    const id = (s.vbo ? s.vbo.info.file : s.sum.utc + ':' + s.sum.duration.toFixed(1) + ':' + s.sum.best.toFixed(3)) + ':' + L.n;
+    if (CMP.list.some((e) => e.id === id)) { toast('That lap is already in the list'); return false; }
+    return cmpPut({ id, who: whoOf(s), car: s.sum.car || '', when: when(s.sum, true) || '', lap: L.n, g, sid: s.id });
+  }
+  function cmpPut(e) {                                       /* into the list, if it was made on the same track */
+    if (CMP.list.length >= CMPN) { toast('Eight laps at most: take one off first'); return false; }
+    if (CMP.list.length && !RL.onPath(RL.pathOf(CMP.list[CMP.ref].g), e.g).ok) {
+      const t = CMP.list[CMP.ref].g.track; toast('That lap is from another track' + (t ? ' (the list is at ' + t.name + ')' : '') + ', or another layout or direction'); return false;
+    }
+    const used = new Set(CMP.list.map((q) => q.col)); e.col = 0; while (used.has(e.col)) e.col++;
+    CMP.list.push(e); cmpSave(); return true;
+  }
+  async function compareWith(s, lap) {                       /* COMPARE on a session: into the list, which begins again if it was at another track */
+    if (CMP.list.length) {
+      const d = await dataOf(s), L = lap || bestOf(d), g = L && RL.lapAlone(d, L);
+      if (g && !RL.onPath(RL.pathOf(CMP.list[CMP.ref].g), g).ok) { CMP.list = []; CMP.ref = 0; toast('A new list: the one before was at another track'); }
+    }
+    await cmpAdd(s, lap); viewCompare();
+  }
+
+  /* ---- the page */
+  async function viewCompare() {
+    page('compare'); const V = $('#view'), at = V.scrollTop; V.innerHTML = '';
+    const E = CMP.list, ref = E[CMP.ref], T = ref && ref.g.track;
+    head(V, 'COMPARE', T ? (T.full ? titleCase(T.full) : T.name) : 'Laps of any sessions, cars and drivers', E.length ? ['every lap laid on the same path, metre by metre', 'the gaps are to <b>' + esc(nameOf(ref)) + '</b>'] : [], '', '', '');
+    const bar = h('div', 'share'); V.querySelector('.head > div').append(bar);
+    const btn = (host, label, cls, fn, tip) => { const b = h('button', 'btn small' + (cls ? ' ' + cls : ''), label); b.type = 'button'; if (tip) b.title = tip; b.addEventListener('click', fn); host.append(b); return b; };
+    btn(bar, 'ADD A FILE', 'primary', () => $('#pickFiles').click(), 'A session someone sent you (.zip, from SAVE TO SHARE), or another device\'s .vbo');
+    if (ONLINE()) btn(bar, 'ADD FROM LAP TIMES', '', () => viewTimes(T ? T.name : ''), 'A lap someone shared');
+    if (E.length) btn(bar, 'CLEAR', '', () => { CMP.list = []; CMP.ref = 0; viewCompare(); });
+    if (S.sessions.length) btn(bar, 'BACK TO THE SESSION', '', goBack);
+    /* the open sessions that could go in: at this track, their best lap */
+    const sug = h('div', 'panel sug'); V.append(sug); await suggest(sug);
+    if (S.page !== 'compare') return;
+    if (!E.length) {
+      const p = h('div', 'panel'); p.style.marginTop = '20px'; V.append(p);
+      p.append(h('div', 'empty', '<b>Put two laps side by side: yours and a friend\'s, two cars, last month\'s and today\'s.</b><br>Open your sessions, choose a lap and press COMPARE. Then add your friend\'s: the .zip SAVE TO SHARE gives, dropped here. The laps stay in the list while you open other drives, so several devices can be read one after another.'));
+      return;
+    }
+    const P = RL.pathOf(ref.g), laid = E.map((e) => (e === ref ? { g: e.g, s: P.s, off: 0, ok: true } : RL.onPath(P, e.g)));
+    const nS = 3, cut = [0, 1, 2, 3].map((k) => P.len * k / nS), tAt = (L, m) => (m <= 0 ? 0 : m >= P.len ? L.g.time : RL.atMetre(L, L.g.t, m));
+    const secs = laid.map((L) => [0, 1, 2].map((k) => tAt(L, cut[k + 1]) - tAt(L, cut[k]))), sb = [0, 1, 2].map((k) => Math.min(...secs.map((x) => x[k])));
+    const order = E.map((e, i) => i).sort((a, b) => E[a].g.time - E[b].g.time);
+    const tp = h('div', 'panel'); tp.style.marginTop = '20px'; V.append(tp);
+    tp.append(h('h3', '', 'LAPS <span class="hint">click a lap to measure the others against it · the names can be changed</span>'));
+    const tb = h('table', 'cmp'), tw = h('div', 'tablewrap'); tw.append(tb); tp.append(tw);
+    tb.innerHTML = '<tr><th>DRIVER</th><th>CAR</th><th>LAP</th><th>TIME</th><th>GAP</th><th>S1</th><th>S2</th><th>S3</th><th title="' + spdU() + '">TOP</th><th></th></tr>';
+    for (const i of order) {
+      const e = E[i], tr = h('tr', 'lap' + (e === ref ? ' refl' : '')), gap = e.g.time - ref.g.time, c = CC[e.col];
+      tr.innerHTML = '<td><i class="sw" style="background:' + c + '"></i><input class="nm" aria-label="Driver" maxlength="24" placeholder="DRIVER"></td><td class="l"><input class="nm car" aria-label="Car" maxlength="32" placeholder="CAR"></td>'
+        + '<td class="muted">' + (e.lap || '') + (e.when ? ' <span class="dt">' + esc(e.when.split(' · ')[0]) + '</span>' : '') + '</td><td class="t" style="color:' + c + '">' + fmtLap(e.g.time) + '</td>'
+        + (e === ref ? '<td class="muted">' + (E.length > 1 ? 'AGAINST THIS' : '') + '</td>' : '<td class="' + (gap > 0 ? 'loss' : 'gain') + '">' + fmtDelta(gap) + '</td>')
+        + secs[i].map((x, k) => '<td class="' + (E.length > 1 && x === sb[k] ? 'sb' : '') + '">' + x.toFixed(3) + '</td>').join('') + '<td>' + fmtSpd(Math.max(...e.g.v)) + '</td><td><button type="button" class="x" title="Take it off the list" aria-label="Take it off the list">×</button></td>';
+      const [n1, n2] = tr.querySelectorAll('input'); n1.value = e.who; n2.value = e.car;
+      n1.addEventListener('change', () => { e.who = n1.value.trim(); viewCompare(); }); n2.addEventListener('change', () => { e.car = n2.value.trim(); viewCompare(); });
+      for (const q of [n1, n2]) { q.addEventListener('click', (ev) => ev.stopPropagation()); q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') q.blur(); }); }
+      tr.querySelector('.x').addEventListener('click', (ev) => { ev.stopPropagation(); const was = ref; CMP.list.splice(i, 1); CMP.ref = Math.max(0, CMP.list.indexOf(was)); viewCompare(); });
+      tr.addEventListener('click', () => { CMP.ref = i; viewCompare(); }); tb.append(tr);
+    }
+    const nd = h('div', 'empty', 'The sectors here are three equal lengths of the lap, the same for everyone; a session\'s own page keeps the device\'s.'); nd.style.padding = '10px 14px'; tp.append(nd);
+    /* the map: every lap in its colour; or, against the fastest of the others, where the lap compared with gains and loses */
+    const mp = h('div', 'panel'); mp.style.marginTop = '20px'; V.append(mp); mp.append(h('h3', '', 'MAP <span class="hint">each lap in its colour, the corners numbered · scroll to zoom, drag to move</span>'));
+    const mapHost = h('div', 'map big'); mp.append(mapHost);
+    const cs = RL.corners(P);
+    if (cs.length && E.length > 1) cornersPanel(V, E, order, laid, cs, tAt);
+    const n = P.n, G = { t: Float64Array.from(ref.g.t), lat: Float64Array.from(ref.g.lat), lon: Float64Array.from(ref.g.lon), spd: Float32Array.from(ref.g.v), ok: new Uint8Array(n).fill(1) };
+    const mT = T && { ...T, outline: (table().find((t) => t.name === T.name && sameLine(t, T)) || { outline: [] }).outline };
+    /* x and y from the line's centre, as the table's outlines are drawn */
+    const lat0 = T ? (T.latA + T.latB) / 2 : P.lat0, lon0 = T ? (T.lonA + T.lonB) / 2 : P.lon0, kx = 111320 * Math.cos(lat0 * Math.PI / 180), X = (lon) => (lon - lon0) * kx, Y = (lat) => (lat - lat0) * 110540;
+    const pd = { n, lat0, lon0, x: Float32Array.from(ref.g.lon, X), y: Float32Array.from(ref.g.lat, Y), dist: P.s, lapDist: P.s, log: { G }, hasCar: false, hasImu: false,
+                 ch: { speed: G.spd, gx: new Float32Array(n), thr: new Float32Array(n) }, lap: mT ? { track: mT, cuts: [], laps: [] } : null };
+    const grp = new Group(pd, 'dist'), charts = h('div', 'panel charts'); V.append(charts);
+    charts.append(h('h3', '', 'ALONG THE LAP <span class="hint">drag across a chart to zoom · double click to see the whole lap</span>'));
+    const rest = E.map((e, i) => i).filter((i) => i !== CMP.ref), idx = [CMP.ref, ...rest];
+    const ser = (key, conv, w) => () => idx.filter((i) => E[i].g[key]).map((i) => ({ x: laid[i].s, y: laid[i].g[key].map(conv || ((v) => v)), color: CC[E[i].col], w: i === CMP.ref ? 2 : w || 1.5, name: nameOf(E[i]) }));
+    const has = (key) => E.some((e) => e.g[key]);
+    grp.add(new Plot(charts, { title: 'SPEED', unit: () => spdU(), tall: true, names: true, fmt: (v) => Math.round(v) }), ser('v', spd));
+    const gapOf = (i) => { const x = [], y = []; for (let m = 0; m <= P.len; m += Math.max(4, P.len / 900)) { x.push(m); y.push(tAt(laid[i], m) - tAt(laid[CMP.ref], m)); } x.push(P.len); y.push(E[i].g.time - ref.g.time); return { x, y, color: CC[E[i].col], w: 1.8, name: nameOf(E[i]) }; };
+    if (rest.length) grp.add(new Plot(charts, { title: 'GAP TO ' + nameOf(ref).toUpperCase(), unit: () => 'S', tall: rest.length > 2, zero: true, names: true, fmt: (v) => fmtDelta(v, 2) }), () => rest.map(gapOf));
+    if (has('thr')) grp.add(new Plot(charts, { title: 'THROTTLE', unit: () => '%', names: true, fixed: [0, 100], fmt: (v) => Math.round(v) }), ser('thr'));
+    if (has('rpm')) grp.add(new Plot(charts, { title: 'RPM', unit: () => '', names: true, fmt: (v) => Math.round(v) }), ser('rpm'));
+    more(charts, 'cmp', [
+      ['gx', 'G LONG', has('gx'), () => grp.add(new Plot(charts, { title: 'G LONG', unit: () => 'G', names: true, zero: true, fmt: (v) => v.toFixed(2) }), ser('gx'))],
+      ['gy', 'G LAT', has('gy'), () => grp.add(new Plot(charts, { title: 'G LAT', unit: () => 'G', names: true, zero: true, fmt: (v) => v.toFixed(2) }), ser('gy'))]]);
+    const rival = rest.slice().sort((a, b) => E[a].g.time - E[b].g.time)[0];
+    let rate = null;
+    if (rival !== undefined) {                                /* seconds the lap compared with gains on it in each metre, over the 80 m around */
+      const L = laid[rival], R = laid[CMP.ref], q = (m) => tAt(L, m) - tAt(R, m), W = P.len < 1800 ? 15 : 40, v = Float32Array.from(P.s, (m) => (q(Math.min(P.len, m + W)) - q(Math.max(0, m - W))) / (2 * W));
+      const so = Array.from(v, Math.abs).sort((a, b) => a - b); rate = { v, max: Math.max(1e-4, so[Math.floor(so.length * 0.97)] || 0) };
+    }
+    grp.map = new TrackMap(mapHost, pd, grp, { a: { i0: 0, i1: n - 1, n: '' }, cmp: { col: CC[ref.col], name: nameOf(ref), rival: rate && nameOf(E[rival]), rate, corners: cs.map((c) => { let k = 0; while (k < n - 1 && P.s[k] < c.m) k++; return [c.n, k]; }),
+      others: rest.map((i) => ({ x: laid[i].g.lon.map(X), y: laid[i].g.lat.map(Y), s: laid[i].s, col: CC[E[i].col], name: nameOf(E[i]) })) } });
+    grp.draw(); V.scrollTop = at;
+  }
+  const nameOf = (e) => {                                    /* two laps by one driver: told apart by the car, or the day and the lap */
+    const n = e.who || e.car || 'LAP ' + (e.lap || ''), same = CMP.list.filter((q) => q !== e && (q.who || q.car) === (e.who || e.car));
+    if (!same.length || n.startsWith('LAP ')) return n;
+    if (e.car && n !== e.car && same.every((q) => q.car !== e.car)) return n + ' · ' + e.car;
+    return n + ' · ' + (same.some((q) => q.when.split(' · ')[0] !== e.when.split(' · ')[0]) ? e.when.split(' · ')[0].replace(/ 20\d\d$/, '') + ' ' : '') + 'L' + e.lap;
+  };
+  /* the corners: how slow each went at the slowest point, and what it cost or gave from the top speed before it to the one after */
+  function cornersPanel(V, E, order, laid, cs, tAt) {
+    const p = h('div', 'panel'); p.style.marginTop = '20px'; V.append(p);
+    p.append(h('h3', '', 'CORNER BY CORNER <span class="hint">the slowest speed in it, ' + spdU().toLowerCase() + ', and the time against ' + esc(nameOf(E[CMP.ref])) + ' from the braking before it to the braking for the next</span>'));
+    const tb = h('table', 'cmp corners'), tw = h('div', 'tablewrap'); tw.append(tb); p.append(tw);
+    tb.innerHTML = '<tr><th>CORNER</th>' + order.map((i) => '<th colspan="2"><i class="sw" style="background:' + CC[E[i].col] + '"></i>' + esc(nameOf(E[i])) + '</th>').join('') + '</tr>';
+    for (const c of cs) {
+      const v = laid.map((L) => RL.slowest(L, c)), top = Math.max(...v), t = laid.map((L) => tAt(L, c.b) - tAt(L, c.a));
+      const tr = h('tr'); tr.innerHTML = '<td>' + c.n + ' <span class="muted dt">' + fmtDist(c.m) + '</span></td>' + order.map((i) => {
+        const d = t[i] - t[CMP.ref];
+        return '<td class="' + (v[i] === top ? 'sb' : '') + '">' + fmtSpd(v[i]) + '</td>' + (i === CMP.ref ? '<td class="muted">·</td>' : '<td class="' + (Math.abs(d) < 0.005 ? 'muted' : d > 0 ? 'loss' : 'gain') + '">' + fmtDelta(d, 2) + '</td>');
+      }).join(''); tb.append(tr);
+    }
+  }
+  async function suggest(host) {
+    const R = CMP.list.length ? CMP.list[CMP.ref].g.track : null, row = [];
+    for (const s of S.sessions) {
+      if (s.sum.kind !== 0 || !(s.log || s.vbo)) continue; const d = await dataOf(s); if (!d || !d.lap || !d.lap.track) continue;
+      const T = d.lap.track; if (R && Math.hypot((T.latA - R.latA) * 110540, (T.lonA - R.lonA) * 111320 * Math.cos(R.latA * Math.PI / 180)) > 3000) continue;
+      const b = bestOf(d); if (!b || CMP.list.some((e) => e.sid === s.id && e.lap === b.n)) continue; row.push([s, b]);
+    }
+    host.hidden = !row.length; if (!row.length) return;
+    const c = h('div', 'chips'); host.append(c); c.append(h('span', 'cl', 'OPEN SESSIONS'));
+    for (const [s, b] of row.slice(0, 14)) {
+      const q = h('button', 'chip', '+ ' + esc([R ? '' : s.sum.track, s.driver || '', s.sum.car || (s.vbo ? s.vbo.info.source : ''), day(s.sum)].filter(Boolean).join(' · ')) + ' <b class="num">' + fmtLap(b.time) + '</b>');
+      q.type = 'button'; q.addEventListener('click', async () => { if (await cmpAdd(s, null)) viewCompare(); }); c.append(q);
+    }
+  }
+
+  /* ================================================================ LAP TIMES: the laps people share (28 Dec 2026)
+     Only where the page was told the server's address (window.RL_LAPS, put there by Software/Web/Tools/make_site.py): the device's
+     own copy asks nothing of anyone. The server: Software/Web/Api/index.php. Nothing is sent until SHARE is pressed in the form */
+  const API = (window.RL_LAPS && window.RL_LAPS.api) || '', ONLINE = () => !!API;
+  const TYPES = ['ROAD CAR', 'TRACK CAR', 'SINGLE SEATER', 'KART', 'MOTORBIKE'], TYRES = ['', 'STREET', 'SEMI-SLICK', 'SLICK', 'WET'], SURF = ['DRY', 'DAMP', 'WET'];
+  const MAKES = 'Abarth,Alfa Romeo,Alpine,Aston Martin,Audi,BMW,Caterham,Chevrolet,Citroën,Cupra,Dacia,Ferrari,Fiat,Ford,Honda,Hyundai,Jaguar,KTM,Lamborghini,Lancia,Lexus,Lotus,Maserati,Mazda,McLaren,Mercedes-Benz,Mini,Mitsubishi,Nissan,Opel,Peugeot,Porsche,Radical,Renault,Seat,Skoda,Smart,Subaru,Suzuki,Tesla,Toyota,Volkswagen,Volvo,Birel,CRG,Kosmic,OTK,Praga,Sodi,Tony Kart'.split(',');
+  async function ask(a, o, post) {
+    let r; try {
+      r = await fetch(API + '?a=' + a + (post ? '' : Object.entries(o || {}).map(([k, v]) => '&' + k + '=' + encodeURIComponent(v)).join('')),
+                      post ? { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) } : {});
+    } catch (e) { throw new Error('LAP TIMES can not be reached: is there internet?'); }
+    let j = null; try { j = await r.json(); } catch (e) { /* not ours */ }
+    if (!j || j.error || !r.ok) throw new Error((j && j.error) || 'LAP TIMES is not answering (' + r.status + ')'); return j;
+  }
+  const mineList = () => { const l = kept('rl.shared', []); return Array.isArray(l) ? l : []; };     /* what was shared from this computer: { id, key, track, car, time } */
+  const carOf = (r) => [r.make, r.model].filter(Boolean).join(' ');
+  const specOf = (r) => [r.power ? r.power + ' hp' : '', r.weight ? r.weight + ' kg' : '', r.tyres ? r.tyres.toLowerCase() : ''].filter(Boolean).join(' · ');
+  const linkOf = (id) => location.href.split(/[?#]/)[0] + '?lap=' + id;
+  const T_ = {};                                             /* the table being looked at: track, type, make, model, tyres, surface */
+
+  /* ---- SHARE MY BEST LAP: the form, over the session. The lap is timed on the table's line for the track, so that every lap in a
+     table was timed on the same one */
+  async function shareable(s) {
+    const d = await dataOf(s); if (!d || !d.lap || !d.lap.laps.length) return null;
+    let T = table().find((t) => d.lap.track && t.name === d.lap.track.name && sameLine(t, d.lap.track)), q = d;
+    if (!T) {                                                /* a session on a line of its own at a track of the table: the one whose line its best lap crosses */
+      const g = RL.lapAlone(d, bestOf(d)); if (!g) return null; const P = RL.pathOf(g);
+      T = table().filter((t) => Math.abs(P.len / 1000 / t.lengthKm - 1) < 0.1).find((t) => g.lat.some((la, i) => Math.hypot((la - (t.latA + t.latB) / 2) * 110540, (g.lon[i] - (t.lonA + t.lonB) / 2) * P.kx) < 15));
+      q = T && onLine(s, d, T); if (!q) return { none: true };
+    }
+    const L = bestOf(q), g = L && RL.lapAlone(q, L); return g ? { T, L, g } : null;
+  }
+  async function shareForm(V, s) {
+    const old = $('#shareForm'); if (old) { old.remove(); return; }
+    const b = await shareable(s);
+    if (!b) { toast('That lap can not be shared: its recording has holes'); return; }
+    if (b.none) { toast('LAP TIMES is for the circuits the Volta Timer knows, and this is not one of them yet. SAVE TO SHARE works anywhere'); return; }
+    const cars = kept('rl.cars', {}) || {}, was = cars[s.sum.car || ''] || {}, p = h('div', 'panel form'); p.id = 'shareForm';
+    const opt = (l, v) => l.map((x) => '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + (x || 'NOT SAID') + '</option>').join('');
+    p.innerHTML = '<h3>SHARE MY BEST LAP <span class="hint">' + esc(b.T.full ? titleCase(b.T.full) : b.T.name) + ' · lap ' + b.L.n + '</span></h3><form><div class="big num">' + fmtLap(b.L.time) + '</div><div class="fields">'
+      + '<label>NAME TO SHOW<input name="name" maxlength="24" required autocomplete="off"></label>'
+      + '<label>TYPE<select name="type">' + opt(TYPES, was.type || (b.T.kart ? 'KART' : 'ROAD CAR')) + '</select></label>'
+      + '<label>MAKE<input name="make" maxlength="24" required list="makes" autocomplete="off"></label><label>MODEL<input name="model" maxlength="32" autocomplete="off"></label>'
+      + '<label>POWER, HP<input name="power" type="number" min="1" max="3000" inputmode="numeric"></label><label>WEIGHT, KG<input name="weight" type="number" min="50" max="5000" inputmode="numeric"></label>'
+      + '<label>TYRES<select name="tyres">' + opt(TYRES, was.tyres || '') + '</select></label><label>SURFACE<select name="surface">' + opt(SURF, 'DRY') + '</select></label></div>'
+      + '<fieldset><legend>WHAT OTHERS SEE</legend>'
+      + '<label><input type="radio" name="level" value="telemetry" checked><span><b>The time and the lap</b> · anyone can compare theirs with it: the path, the speed, the throttle</span></label>'
+      + '<label><input type="radio" name="level" value="time"><span><b>The time alone</b> · the telemetry is checked and thrown away</span></label>'
+      + '<label><input type="radio" name="level" value="link"><span><b>Only who has the link</b> · in no table</span></label></fieldset>'
+      + '<p class="note">This publishes the name you write, the car, the lap’s time and its day. Of the recording only this lap is sent, nothing of the rest of the session. You can take it away at any time from LAP TIMES, on this computer.</p>'
+      + '<div class="share"><button type="submit" class="btn primary">SHARE</button><button type="button" class="btn" data-x>CANCEL</button></div></form><datalist id="makes">' + MAKES.map((m) => '<option value="' + esc(m) + '">').join('') + '</datalist>';
+    const f = p.querySelector('form'); f.elements.name.value = myName(); for (const k of ['make', 'model', 'power', 'weight']) f.elements[k].value = was[k] || '';
+    p.querySelector('[data-x]').addEventListener('click', () => p.remove());
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); const v = Object.fromEntries(new FormData(f)), go = f.querySelector('[type=submit]'); go.disabled = true;
+      try {
+        const u = s.sum.utc ? new Date(s.sum.utc * 1000) : null, day = u ? u.getFullYear() + '-' + String(u.getMonth() + 1).padStart(2, '0') + '-' + String(u.getDate()).padStart(2, '0') : '';
+        const car = [v.make.trim(), v.model.trim()].join(' ').trim(), list = mineList(), before = v.level === 'link' ? null : list.find((x) => x.track === b.T.name && x.car.toLowerCase() === car.toLowerCase() && x.level !== 'link');
+        if (before && before.time < b.L.time - 1e-3) { toast('Your ' + fmtLap(before.time) + ' with that car is already there, and it is faster'); return; }
+        const sec = b.L.sectors.every((x) => x > 0) ? b.L.sectors.map((x) => +x.toFixed(3)) : [];
+        const r = await ask('share', { ...v, track: b.T.name, day, sectors: sec, source: s.vbo ? s.vbo.info.source : 'VOLTA TIMER', lap: RL.packLap(b.g), replace: before ? { id: before.id, key: before.key } : null }, true);
+        keep('rl.me', JSON.stringify(v.name.trim())); cars[s.sum.car || ''] = { type: v.type, make: v.make, model: v.model, power: v.power, weight: v.weight, tyres: v.tyres }; keep('rl.cars', cars);
+        const ok = keep('rl.shared', list.filter((x) => x !== before).concat([{ id: r.id, key: r.key, track: b.T.name, car, time: b.L.time, level: v.level }]));
+        T_.type = T_.make = T_.model = T_.tyres = T_.surface = '';
+        if (v.level === 'link') { p.innerHTML = '<h3>SHARED</h3><div class="done"><p>Send this link: it opens your lap, ready to compare.</p><input class="nm url" readonly><button type="button" class="btn small primary">COPY</button></div>'; const i = p.querySelector('input'); i.value = linkOf(r.id); i.select(); p.querySelector('button').addEventListener('click', () => copy(i.value)); return; }
+        await viewTimes(b.T.name); toast(ok ? 'Shared. It stays here until you take it away' : 'Shared. This browser keeps nothing, so it can not be taken away from here: write to us');
+      } catch (er) { toast(er.message); } finally { go.disabled = false; }
+    });
+    const hd = V.querySelector('.head'); hd.after(p); p.scrollIntoView({ block: 'nearest' }); f.elements.name.value ? f.elements.make.focus() : f.elements.name.focus();
+  }
+  async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { toast('Copy it by hand: ' + t); } }
+
+  /* ---- LAP TIMES: a track's table, by type, make, model, tyres and surface; any two laps in it can be compared */
+  async function viewTimes(name) {
+    page('times'); const V = $('#view'); if (typeof name === 'string' && name !== T_.track) { T_.track = name; T_.type = T_.make = T_.model = T_.tyres = T_.surface = ''; }
+    if (!V.querySelector('.times')) V.innerHTML = '<div class="empty">Reading…</div>';
+    let tr, d = null; const turn = (viewTimes.n = (viewTimes.n || 0) + 1);
+    try {
+      tr = (await ask('tracks')).tracks; if (T_.track === undefined || T_.track === '') T_.track = tr.length ? tr[0].name : '';
+      if (T_.track) { const q = {}; for (const k of ['type', 'make', 'model', 'tyres', 'surface']) if (T_[k]) q[k] = T_[k]; d = await ask('laps', { track: T_.track, ...q }); }
+    } catch (e) { if (S.page === 'times' && turn === viewTimes.n) { V.innerHTML = ''; head(V, 'LAP TIMES', '', [], '', '', ''); V.append(h('div', 'empty', esc(e.message))); } return; }
+    if (S.page !== 'times' || turn !== viewTimes.n) return;
+    V.innerHTML = ''; const own = new Map(mineList().map((x) => [x.id, x])), owner = kept('rl.owner', '');
+    head(V, 'LAP TIMES', d ? titleCase(d.full) : 'The laps people share', d ? [d.laps.length + (d.laps.length === 1 ? ' lap' : ' laps')] : [], d && d.laps.length ? 'FASTEST HERE' : '', d && d.laps.length ? fmtLap(d.laps[0].time) : '', d && d.laps.length ? esc(d.laps[0].name + ' · ' + carOf(d.laps[0])) : '');
+    const w = h('div', 'times'); V.append(w);
+    if (!d) { w.append(h('div', 'empty', 'Nobody has shared a lap yet. Open a session at a circuit and press SHARE MY BEST LAP: yours would be the first.')); return; }
+    const bar = h('div', 'panel filters'); w.append(bar);
+    const sel = (label, key, list, all) => {
+      const l = h('label', '', label), e = h('select'); e.innerHTML = (all ? '<option value="">' + all + '</option>' : '') + list.map(([v, t]) => '<option value="' + esc(v) + '"' + (v === (T_[key] || '') ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+      e.addEventListener('change', () => { T_[key] = e.value; if (key === 'track') { T_.type = T_.make = T_.model = T_.tyres = T_.surface = ''; } if (key === 'type') T_.make = T_.model = ''; if (key === 'make') T_.model = ''; viewTimes(); }); l.append(e); bar.append(l);
+    };
+    const uniq = (a) => [...new Set(a)].filter(Boolean).sort().map((x) => [x, x]), cars = d.cars.filter((c) => !T_.type || c.type === T_.type);
+    sel('CIRCUIT', 'track', (tr.some((t) => t.name === T_.track) ? tr : [{ name: T_.track, full: d.full, laps: 0 }, ...tr]).map((t) => [t.name, titleCase(t.full) + ' (' + t.laps + ')']));
+    sel('TYPE', 'type', TYPES.filter((t) => d.cars.some((c) => c.type === t)).map((x) => [x, x]), 'ALL'); sel('MAKE', 'make', uniq(cars.map((c) => c.make)), 'ALL');
+    sel('MODEL', 'model', uniq(cars.filter((c) => !T_.make || c.make === T_.make).map((c) => c.model)), 'ALL'); sel('TYRES', 'tyres', TYRES.slice(1).map((x) => [x, x]), 'ALL'); sel('SURFACE', 'surface', SURF.map((x) => [x, x]), 'ALL');
+    const p = h('div', 'panel'); p.style.marginTop = '20px'; w.append(p);
+    p.append(h('h3', '', 'THE TABLE <span class="hint">+ puts a lap in COMPARE, beside yours or any other</span>'));
+    if (!d.laps.length) { p.append(h('div', 'empty', 'No lap like that here yet.')); return; }
+    const tb = h('table', 'cmp board'), tw = h('div', 'tablewrap'); tw.append(tb); p.append(tw);
+    tb.innerHTML = '<tr><th>#</th><th>DRIVER</th><th class="l">CAR</th><th>TIME</th><th>GAP</th><th title="' + spdU() + '">TOP</th><th>SURFACE</th><th>DAY</th><th></th></tr>';
+    d.laps.forEach((r, i) => {
+      const me = own.get(r.id), t = h('tr', me ? 'refl' : ''), inn = CMP.list.some((e) => e.web === r.id), dy = r.day ? r.day.split('-') : null;
+      t.innerHTML = '<td class="num">' + (i + 1) + '</td><td class="l"><b>' + esc(r.name) + '</b>' + (me ? ' <span class="tag k0">YOU</span>' : '') + '</td><td class="l">' + esc(carOf(r)) + ' <span class="muted dt">' + esc(specOf(r)) + '</span></td><td class="t">' + fmtLap(r.time) + '</td>'
+        + (i ? '<td class="loss">' + fmtDelta(r.time - d.laps[0].time) + '</td>' : '<td class="muted">–</td>') + '<td>' + fmtSpd(r.vmax) + '</td><td class="muted dt">' + esc(r.surface) + '</td><td class="muted dt">' + (dy ? +dy[2] + ' ' + MON[+dy[1] - 1] + ' ' + dy[0] : '') + '</td><td class="act"></td>';
+      const act = t.lastElementChild, btn = (label, cls, tip, fn) => { const b = h('button', cls, label); b.type = 'button'; b.title = tip; b.setAttribute('aria-label', tip); b.addEventListener('click', fn); act.append(b); };
+      if (r.level === 'telemetry') btn(inn ? 'IN COMPARE' : '+ COMPARE', 'chip' + (inn ? ' on' : ''), 'Put this lap in COMPARE', async () => { if (!inn && !(await addShared(r.id))) return; if (inn) viewCompare(); else viewTimes(); });
+      else act.append(h('span', 'muted dt', 'TIME ONLY '));
+      if (me || owner) btn('DELETE', 'chip', 'Take this lap away for good', async (e) => {
+        const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'SURE?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'DELETE'; }, 4000); return; }
+        try { await ask('delete', { id: r.id, key: me ? me.key : owner }, true); keep('rl.shared', mineList().filter((x) => x.id !== r.id)); toast('Taken away'); viewTimes(); } catch (er) { toast(er.message); }
+      });
+      else btn('⚑', 'x', 'Say that this lap looks wrong', async (e) => { e.currentTarget.disabled = true; try { await ask('report', { id: r.id }, true); toast('Thank you: we will look at it'); } catch (er) { toast(er.message); } });
+      tb.append(t);
+    });
+  }
+  async function addShared(id) {
+    try {
+      const r = await ask('lap', { id }), g = r.lap && RL.unpackLap(r.lap); if (!g) { toast('That lap was shared without its telemetry'); return false; }
+      const T = table().find((t) => t.name === r.track); g.track = T ? { name: T.name, full: T.full, latA: T.latA, lonA: T.lonA, latB: T.latB, lonB: T.lonB, heading: T.heading, lengthKm: T.lengthKm, kart: T.kart } : null;
+      if (CMP.list.some((e) => e.web === id)) return true;
+      const dy = r.day ? r.day.split('-') : null; return cmpPut({ id: 'W:' + id, who: r.name, car: carOf(r), when: dy ? +dy[2] + ' ' + MON[+dy[1] - 1] + ' ' + dy[0] : '', lap: 0, g, web: id });
+    } catch (e) { toast(e.message); return false; }
+  }
+  function startOnline() {
+    const b = $('#timesBtn'); b.hidden = !ONLINE(); if (!ONLINE()) return; $('#lapsnote').hidden = false; b.addEventListener('click', () => { if (S.page === 'times') goBack(); else viewTimes(); });
+    const own = /^#owner=([0-9a-f]{24}|off)$/.exec(location.hash); if (own) { keep('rl.owner', JSON.stringify(own[1] === 'off' ? '' : own[1])); history.replaceState(null, '', location.pathname + location.search); }   /* Jorge's key: DELETE on every lap, on this computer */
+    const q = /[?&]lap=([A-Za-z0-9]{12})\b/.exec(location.search); if (q) addShared(q[1]).then((ok) => { if (ok) viewCompare(); });   /* a link someone sent */
+    else if (/[?&]times\b/.test(location.search)) viewTimes();
+  }
+
   /* ---------------------------------------------------------------- units, and the start */
   function setUnits(u) {
     units = u; try { localStorage.setItem('rl.units', String(u)); } catch (e) { /* fine */ }
     document.querySelectorAll('#units button').forEach((b) => b.classList.toggle('on', +b.dataset.u === u));
-    if (S.sessions.length) { renderList(); if (S.cur) open(S.cur); }
+    if (S.page === 'compare') viewCompare(); else if (S.page === 'times') viewTimes(); else if (S.sessions.length) { renderList(); if (S.cur) open(S.cur); }
   }
   document.querySelectorAll('#units button').forEach((b) => b.addEventListener('click', () => setUnits(+b.dataset.u)));
   setUnits(units);
+  $('#cmpBtn').addEventListener('click', () => { if (S.page === 'compare') goBack(); else viewCompare(); });
   const bin = atob(RL_WASM), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  RL.init(bytes).then(() => { window.RL_READY = true; if (window.RL_TEST) window.RL_TEST(take); }).catch((e) => toast('This browser could not start the viewer: ' + e.message));
+  RL.init(bytes).then(() => { window.RL_READY = true; cmpLoad(); cmpSave(); startOnline(); if (window.RL_TEST) window.RL_TEST(take); }).catch((e) => toast('This browser could not start the viewer: ' + e.message));
 })();
 </script>
 </body>

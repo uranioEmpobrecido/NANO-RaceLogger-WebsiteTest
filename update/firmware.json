@@ -1,13 +1,15 @@
 {
   "product": "NANO Volta Timer",
   "chip": "ESP32-S3",
-  "version": "27d",
-  "date": "2026-12-27",
+  "version": "28b",
+  "date": "2026-12-28",
   "notes": [
     "The device is called VOLTA TIMER now: its start screen says so, and on a computer its drive is VOLTA TIMER and the viewer on it VOLTA_LOG.html. The first USB DRIVE changes the names and takes the old RaceLogger.html off; your sessions stay.",
     "STREET has a new last page, CAT: a cat that reacts to your driving, drawn live, beside speed, G, revs, height, water and oil. Push the knob to give it the whole screen, push again to go back. To hide it: SETTINGS, STREET PAGES.",
-    "New since 27b: the cat shows better which way you are pulled, straight lines when you accelerate and red arrows to the side the road turns to; beside the figures you now see its whole head.",
-    "New since 27b: the cat reacts according to what your car can do. SETTINGS, CAT AT: AUTO learns it as you drive, or choose from 0.10 to 0.50 G.",
+    "The cat shows better which way you are pulled, straight lines when you accelerate and red arrows to the side the road turns to; beside the figures you now see its whole head.",
+    "The cat reacts according to what your car can do. SETTINGS, CAT AT: AUTO learns it as you drive, or choose from 0.10 to 0.50 G.",
+    "New since 27d: the cat's picture costs the device less to draw, so it should move more smoothly.",
+    "New since 27d: the viewer on its drive has COMPARE: up to eight laps side by side, of any sessions, cars and drivers, corner by corner. SAVE TO SHARE can carry the driver's name.",
     "Switched off and plugged in, it shows its battery, top right, while it charges: bright for 25 seconds, then dim. Push the knob to switch it on.",
     "The battery's percent follows a discharge measured on the device, with a dim screen too.",
     "Holding the knob takes half a second (it was 0.7 s).",
@@ -16,7 +18,7 @@
   "parts": [
     {
       "name": "bootloader",
-      "path": "Firmware/RaceLogger_27d_bootloader.bin",
+      "path": "Firmware/RaceLogger_28b_bootloader.bin",
       "offset": 0,
       "size": 20880,
       "md5": "9bad6b36466428873c123c9813be740b",
@@ -24,7 +26,7 @@
     },
     {
       "name": "partitions",
-      "path": "Firmware/RaceLogger_27d_partitions.bin",
+      "path": "Firmware/RaceLogger_28b_partitions.bin",
       "offset": 32768,
       "size": 3072,
       "md5": "024c08c8fe1d424cbd9cb2d6f251300a",
@@ -32,11 +34,11 @@
     },
     {
       "name": "app",
-      "path": "Firmware/RaceLogger_27d_app.bin",
+      "path": "Firmware/RaceLogger_28b_app.bin",
       "offset": 65536,
-      "size": 1734080,
-      "md5": "e824a045cba28d28d8c7add9411e84d3",
-      "sha256": "d939260d4f25a9609c21831d72c939be191711305d76e57a301de339144a1b43"
+      "size": 1787584,
+      "md5": "b4634126e1a1bc614e85f4efbb1f210d",
+      "sha256": "388a72cc91275a1698560a35927966ea7da110816ac301db6a5bfc95375579d9"
     }
   ],
   "wipe": {
